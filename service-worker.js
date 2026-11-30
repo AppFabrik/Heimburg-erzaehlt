@@ -1,13 +1,15 @@
-
-const CACHE_NAME = "heimburg-erzaehlt-v1";
+const CACHE_NAME = "heimburg-erzaehlt-v2";
 
 const APP_FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./images/heimburg-pavillon.jpg",
+  "./images/heimburg-luftaufnahme.jpg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png"
 ];
 
-// App-Dateien beim Installieren zwischenspeichern
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -16,7 +18,6 @@ self.addEventListener("install", event => {
   );
 });
 
-// Alte Cache-Versionen entfernen
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
@@ -29,46 +30,36 @@ self.addEventListener("activate", event => {
   );
 });
 
-// Anfragen behandeln
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Nur eigene Dateien und Seiten behandeln
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
-  // Seitenaufrufe: Netzwerk bevorzugen
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then(response => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put("./index.html", copy));
+            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
           }
           return response;
         })
-        .catch(async () => {
-          return await caches.match(request)
-            || await caches.match("./index.html");
-        })
+        .catch(async () =>
+          (await caches.match(request)) || (await caches.match("./index.html"))
+        )
     );
     return;
   }
 
-  // Andere eigene Dateien: Cache bevorzugen
   event.respondWith(
     caches.match(request).then(cached => {
       if (cached) return cached;
-
       return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
         return response;
       });
