@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#35483d">
+  <link rel="manifest" href="./manifest.json">
   <meta name="description" content="Heimburg erzählt – Das digitale Erinnerungsarchiv der Ortschronisten Heimburg.">
   <title>Heimburg erzählt – Digitales Erinnerungsarchiv</title>
 
@@ -461,6 +462,18 @@
       Zur Homepage Heimburg bewegt
     </a>
   </footer>
-
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(registration => {
+          console.log("Heimburg erzählt: Service Worker aktiv", registration.scope);
+        })
+        .catch(error => {
+          console.error("Service Worker konnte nicht gestartet werden:", error);
+        });
+    });
+  }
+</script>
 </body>
 </html>
