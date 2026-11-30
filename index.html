@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35483d">
+  <meta name="description" content="Heimburg erzählt – Das digitale Erinnerungsarchiv der Ortschronisten Heimburg.">
+  <title>Heimburg erzählt – Digitales Erinnerungsarchiv</title>
+
+  <style>
+    :root {
+      --green: #35483d;
+      --green-light: #526b58;
+      --cream: #f5f1e7;
+      --paper: #fffdf7;
+      --gold: #b28a50;
+      --text: #30362f;
+      --muted: #73766d;
+      --border: #e6dfd0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background: var(--cream);
+      line-height: 1.6;
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar {
+      background: var(--green);
+      color: white;
+      text-align: center;
+      padding: 9px 16px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--green);
+      color: white;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+    }
+
+    .brand-name {
+      font-size: 23px;
+      font-weight: bold;
+      color: var(--green);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    nav {
+      display: flex;
+      gap: 25px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    nav a {
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    .hero {
+      min-height: 490px;
+      padding: 85px 20px;
+      text-align: center;
+      background:
+        linear-gradient(rgba(35, 51, 40, .79),
+        rgba(35, 51, 40, .82)),
+        url("https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1800&q=85")
+        center 52% / cover;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-label {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #e5c998;
+      margin-bottom: 15px;
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 7vw, 72px);
+      line-height: 1.1;
+      margin: 0 0 20px;
+      font-weight: normal;
+    }
+
+    .hero p {
+      max-width: 650px;
+      font-size: 19px;
+      margin: 0 auto 30px;
+      color: #f1eee5;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 14px 25px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      transition: .2s;
+    }
+
+    .button-gold {
+      background: var(--gold);
+      color: white;
+    }
+
+    .button-gold:hover {
+      background: #98713c;
+      transform: translateY(-2px);
+    }
+
+    .button-outline {
+      border: 1px solid var(--green);
+      color: var(--green);
+      background: transparent;
+    }
+
+    .button-outline:hover {
+      background: var(--green);
+      color: white;
+    }
+
+    .section {
+      max-width: 1100px;
+      margin: auto;
+      padding: 75px 22px;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .section-heading span {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    .section-heading h2 {
+      color: var(--green);
+      font-size: 36px;
+      font-weight: normal;
+      margin: 8px 0;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      max-width: 650px;
+      margin: auto;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    .card {
+      background: var(--paper);
+      padding: 35px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(50, 50, 30, .04);
+    }
+
+    .card-icon {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 25px;
+      color: var(--green);
+      font-weight: normal;
+      margin: 0 0 12px;
+    }
+
+    .card p {
+      font-family: Arial, sans-serif;
+      color: var(--muted);
+      font-size: 15px;
+      min-height: 70px;
+    }
+
+    .info {
+      background: #eae5d8;
+    }
+
+    .info-content {
+      max-width: 760px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .info-content h2 {
+      color: var(--green);
+      font-size: 32px;
+      font-weight: normal;
+    }
+
+    .info-content p {
+      font-family: Arial, sans-serif;
+      color: #555b52;
+    }
+
+    footer {
+      background: var(--green);
+      color: #f5f1e7;
+      padding: 35px 20px;
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    footer strong {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+
+    footer a {
+      color: #e5c998;
+      text-decoration: none;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 20px;
+      }
+
+      nav {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .hero {
+        min-height: 430px;
+        padding: 60px 20px;
+      }
+
+      .hero p {
+        font-size: 16px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .card p {
+        min-height: auto;
+      }
+
+      .section-heading h2 {
+        font-size: 29px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    STADT BLANKENBURG (HARZ) · ORTSCHRONISTEN HEIMBURG
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⌂</div>
+      <div>
+        <div class="brand-name">Heimburg erzählt</div>
+        <div class="brand-subtitle">DAS DIGITALE ERINNERUNGSARCHIV</div>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#start">Startseite</a>
+      <a href="#mitmachen">Mitmachen</a>
+      <a href="#projekt">Über das Archiv</a>
+      <a href="#chronisten">Chronisten</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="start">
+      <div class="hero-label">Geschichte bewahren · Erinnerungen teilen</div>
+      <h1>Heimburg erzählt.</h1>
+      <p>
+        Jede Erinnerung erzählt ein Stück Heimat.
+        Helfen Sie uns, die Geschichte unseres Ortes
+        für kommende Generationen zu bewahren.
+      </p>
+      <a href="#mitmachen" class="button button-gold">
+        Erinnerung beitragen
+      </a>
+    </section>
+
+    <section class="section" id="mitmachen">
+      <div class="section-heading">
+        <span>Gemeinsam Geschichte bewahren</span>
+        <h2>Wie können Sie mitmachen?</h2>
+        <p>
+          Ob alte Familienfotos, persönliche Erinnerungen
+          oder historische Dokumente – jeder Beitrag
+          hilft, unsere Ortsgeschichte lebendig zu halten.
+        </p>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-icon">📷</div>
+          <h3>Fotos und Bilder</h3>
+          <p>
+            Teilen Sie historische Aufnahmen,
+            Familienfotos und Bilder aus dem früheren
+            und heutigen Dorfleben.
+          </p>
+          <a href="#kontakt" class="button button-outline">
+            Fotos einreichen
+          </a>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">📖</div>
+          <h3>Geschichten und Erinnerungen</h3>
+          <p>
+            Erzählen Sie von früher, berichten Sie
+            von besonderen Ereignissen und teilen
+            Sie Ihre persönlichen Erinnerungen.
+          </p>
+          <a href="#kontakt" class="button button-outline">
+            Geschichte erzählen
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="info" id="projekt">
+      <div class="section">
+        <div class="info-content">
+          <div class="section-heading">
+            <span>Unser gemeinsames Projekt</span>
+            <h2>Erinnerungen sind Heimat.</h2>
+          </div>
+          <p>
+            Das digitale Erinnerungsarchiv sammelt,
+            bewahrt und erschließt Geschichten, Bilder
+            und Zeitzeugnisse aus Heimburg.
+          </p>
+          <p>
+            Gemeinsam mit den Bürgerinnen und Bürgern
+            möchten die Ortschronisten ein lebendiges
+            Gedächtnis unseres Ortes schaffen.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="chronisten">
+      <div class="section-heading">
+        <span>Interner Bereich</span>
+        <h2>Chronistenportal</h2>
+        <p>
+          Der geschützte Arbeitsbereich für die
+          Ortschronisten Heimburg.
+        </p>
+      </div>
+
+      <div style="text-align:center">
+        <a href="#kontakt" class="button button-outline">
+          Zum Chronistenportal
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="kontakt">
+      <div class="section-heading">
+        <span>Vielen Dank für Ihre Unterstützung</span>
+        <h2>Jede Erinnerung zählt.</h2>
+        <p>
+          Die digitalen Einreichungs- und Anmeldefunktionen
+          werden derzeit aufgebaut. Wir freuen uns auf Ihre
+          Unterstützung bei der Bewahrung unserer Geschichte.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Heimburg erzählt</strong>
+    Das digitale Erinnerungsarchiv der Ortschronisten Heimburg
+    <p>Stadt Blankenburg (Harz)</p>
+    <a href="https://heimburg-bewegt.jimdofree.com/">
+      Zur Homepage Heimburg bewegt
+    </a>
+  </footer>
+
+</body>
+</html>
