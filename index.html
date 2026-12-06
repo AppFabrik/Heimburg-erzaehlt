@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -29,7 +30,9 @@
       background: var(--cream);
       line-height: 1.6;
     }
+    body.form-open { overflow: hidden; }
     button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+
     .topbar {
       background: var(--green);
       color: white;
@@ -65,6 +68,7 @@
     nav { display: flex; gap: 25px; font-family: Arial, sans-serif; font-size: 14px; }
     nav a { color: var(--green); text-decoration: none; }
     nav a:hover { color: var(--gold); }
+
     .hero {
       min-height: 490px;
       padding: 85px 20px;
@@ -99,6 +103,7 @@
     .button-outline { border: 1px solid var(--green); color: var(--green); background: transparent; }
     .button-outline:hover { background: var(--green); color: white; }
     .button:disabled { opacity: .6; cursor: wait; transform: none; }
+
     .section { max-width: 1100px; margin: auto; padding: 75px 22px; }
     .section-heading { text-align: center; margin-bottom: 42px; }
     .section-heading span {
@@ -131,6 +136,61 @@
       border-radius: 8px; border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(50, 50, 30, .10); margin-top: 30px;
     }
+
+    /* Bildschirmfüllende Formularebene */
+    #kontakt.form-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--cream);
+      -webkit-overflow-scrolling: touch;
+    }
+    #kontakt.form-overlay.is-open { display: block; }
+    .form-overlay-inner {
+      width: 100%;
+      min-height: 100%;
+      padding: 24px 20px 50px;
+    }
+    .form-top {
+      max-width: 900px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+    .form-top-brand {
+      color: var(--green);
+      font-size: 19px;
+      font-weight: bold;
+    }
+    .form-close {
+      background: var(--green);
+      color: white;
+      border: 0;
+      border-radius: 5px;
+      padding: 11px 17px;
+      font: bold 14px Arial, sans-serif;
+      cursor: pointer;
+    }
+    .form-close:hover { background: var(--green-light); }
+    .form-overlay .section-heading {
+      margin: 0 auto 30px;
+      max-width: 850px;
+    }
+    .form-overlay .section-heading h2 { font-size: 34px; }
+
     .form-wrap {
       max-width: 850px; margin: auto; background: var(--paper);
       padding: clamp(22px, 5vw, 42px); border: 1px solid var(--border);
@@ -188,6 +248,7 @@
     .submit-row { text-align: center; margin-top: 10px; }
     .submit-row .button { min-width: 230px; }
     .info-small { font: 12px/1.5 Arial, sans-serif; color: var(--muted); margin-top: 13px; }
+
     footer {
       background: var(--green); color: #f5f1e7; padding: 35px 20px;
       text-align: center; font-family: Arial, sans-serif; font-size: 13px;
@@ -196,6 +257,7 @@
       display: block; font-family: Georgia, serif; font-size: 21px; margin-bottom: 8px;
     }
     footer a { color: #e5c998; text-decoration: none; }
+
     @media (max-width: 700px) {
       header { flex-direction: column; align-items: flex-start; padding: 18px 20px; }
       nav { width: 100%; flex-wrap: wrap; gap: 15px; }
@@ -206,6 +268,11 @@
       .section-heading h2 { font-size: 29px; }
       .form-grid { grid-template-columns: 1fr; gap: 0; }
       .field.full { grid-column: auto; }
+      .form-overlay-inner { padding: 14px 12px 35px; }
+      .form-top { margin-bottom: 20px; }
+      .form-top-brand { font-size: 16px; }
+      .form-close { padding: 10px 12px; font-size: 13px; }
+      .form-overlay .section-heading h2 { font-size: 28px; }
     }
   </style>
 </head>
@@ -248,13 +315,13 @@
           <div class="card-icon" aria-hidden="true">📷</div>
           <h3>Fotos und Bilder</h3>
           <p>Teilen Sie historische Aufnahmen, Familienfotos und Bilder aus dem früheren und heutigen Dorfleben.</p>
-          <a href="#kontakt" class="button button-outline">Fotos einreichen</a>
+          <a href="#kontakt" class="button button-outline open-form">Fotos einreichen</a>
         </article>
         <article class="card">
           <div class="card-icon" aria-hidden="true">📖</div>
           <h3>Geschichten und Erinnerungen</h3>
           <p>Erzählen Sie von früher, berichten Sie von besonderen Ereignissen und teilen Sie Ihre persönlichen Erinnerungen.</p>
-          <a href="#kontakt" class="button button-outline">Geschichte erzählen</a>
+          <a href="#kontakt" class="button button-outline open-form">Geschichte erzählen</a>
         </article>
       </div>
     </section>
@@ -288,117 +355,125 @@
       </div>
     </section>
 
-    <section class="section" id="kontakt">
-      <div class="section-heading">
-        <span>Vielen Dank für Ihre Unterstützung</span>
-        <h2>Ihre Erinnerung einreichen.</h2>
-        <p>Erzählen Sie uns, was Sie über Heimburg bewahren möchten. Fotos und Angaben werden gemeinsam als ein Vorgang an das Erinnerungsarchiv übermittelt.</p>
-      </div>
-
-      <div class="form-wrap">
-        <div class="test-notice">
-          <strong>Technischer Testbetrieb:</strong> Dieses Formular ist zunächst für kontrollierte Tests vorgesehen. Bitte verwenden Sie noch keine echten personenbezogenen Daten oder privaten Originalfotos. Vor dem öffentlichen Start müssen unter anderem Datenschutzinformationen, Einwilligungstexte und ein Spam-Schutz ergänzt und geprüft werden.
+    <!-- Formular: wird nur bei Auswahl einer Einreichung eingeblendet -->
+    <section class="form-overlay" id="kontakt" role="dialog" aria-modal="true" aria-labelledby="formTitle" aria-hidden="true">
+      <div class="form-overlay-inner">
+        <div class="form-top">
+          <div class="form-top-brand">Heimburg erzählt · Einreichung</div>
+          <button type="button" class="form-close" id="closeFormButton">← Zurück zur Startseite</button>
         </div>
 
-        <form id="submissionForm" enctype="multipart/form-data">
-          <div class="form-grid">
-            <div class="field full">
-              <label for="title">Überschrift Ihrer Erinnerung <span class="required">*</span></label>
-              <input id="title" name="title" type="text" maxlength="180" required placeholder="z. B. Unser Schulweg in den 1960er-Jahren">
-            </div>
+        <div class="section-heading">
+          <span>Vielen Dank für Ihre Unterstützung</span>
+          <h2 id="formTitle">Ihre Erinnerung einreichen.</h2>
+          <p>Erzählen Sie uns, was Sie über Heimburg bewahren möchten. Fotos und Angaben werden gemeinsam als ein Vorgang an das Erinnerungsarchiv übermittelt.</p>
+        </div>
 
-            <div class="field full">
-              <label for="story">Ihre Geschichte / Beschreibung <span class="required">*</span></label>
-              <textarea id="story" name="story" required placeholder="Was ist auf den Bildern zu sehen? An welches Ereignis oder welche Personen erinnern Sie sich?"></textarea>
-            </div>
-
-            <div class="field">
-              <label for="category">Kategorie <span class="required">*</span></label>
-              <select id="category" name="category" required>
-                <option value="">Bitte auswählen</option>
-                <option value="Alltag und Dorfleben">Alltag und Dorfleben</option>
-                <option value="Familien und Personen">Familien und Personen</option>
-                <option value="Gebäude und Orte">Gebäude und Orte</option>
-                <option value="Arbeit und Handwerk">Arbeit und Handwerk</option>
-                <option value="Vereine und Gemeinschaft">Vereine und Gemeinschaft</option>
-                <option value="Schule und Kindheit">Schule und Kindheit</option>
-                <option value="Feste und Ereignisse">Feste und Ereignisse</option>
-                <option value="Natur und Landschaft">Natur und Landschaft</option>
-                <option value="Sonstiges">Sonstiges</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="year_from">Zeitraum – von (Jahr)</label>
-              <input id="year_from" name="year_from" type="number" min="1000" max="2100" placeholder="z. B. 1960">
-            </div>
-
-            <div class="field">
-              <label for="year_to">Zeitraum – bis (Jahr)</label>
-              <input id="year_to" name="year_to" type="number" min="1000" max="2100" placeholder="z. B. 1969">
-            </div>
-
-            <div class="field">
-              <label for="depicted_persons">Abgebildete Personen</label>
-              <input id="depicted_persons" name="depicted_persons" type="text" placeholder="Namen, soweit bekannt">
-            </div>
-
-            <div class="field full">
-              <label for="photos">Fotos / Dateien <span class="required">*</span></label>
-              <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
-              <div class="hint">Bis zu 10 Bilddateien, jeweils maximal 25 MB. Erlaubte Formate: JPG, PNG und WEBP. Für den Test bitte nur unkritische Beispieldateien verwenden.</div>
-            </div>
-
-            <div class="field full">
-              <label for="image_provenance">Herkunft der Bilder / Rechtehinweis</label>
-              <textarea id="image_provenance" name="image_provenance" style="min-height:85px" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie? Sind Urheber oder Rechteinhaber bekannt?"></textarea>
-            </div>
-
-            <div class="field">
-              <label for="full_name">Ihr vollständiger Name <span class="required">*</span></label>
-              <input id="full_name" name="full_name" type="text" autocomplete="name" required>
-            </div>
-
-            <div class="field">
-              <label for="email">Ihre E-Mail-Adresse <span class="required">*</span></label>
-              <input id="email" name="email" type="email" autocomplete="email" required>
-            </div>
-
-            <div class="field">
-              <label for="phone">Telefonnummer (optional)</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel">
-            </div>
-
-            <div class="field">
-              <label for="contact_mode">Umgang mit Ihren Kontaktdaten</label>
-              <select id="contact_mode" name="contact_mode">
-                <option value="normal">Normale Einsendung</option>
-                <option value="confidential">Vertraulich – Identität nur für die Administration</option>
-              </select>
-              <div class="hint">Bei „Vertraulich“ sollen Chronisten die Einsendung ohne Ihre Kontaktdaten bearbeiten können. Die technische Umsetzung wird vor dem öffentlichen Start geprüft.</div>
-            </div>
+        <div class="form-wrap">
+          <div class="test-notice">
+            <strong>Technischer Testbetrieb:</strong> Dieses Formular ist zunächst für kontrollierte Tests vorgesehen. Bitte verwenden Sie noch keine echten personenbezogenen Daten oder privaten Originalfotos. Vor dem öffentlichen Start müssen unter anderem Datenschutzinformationen, Einwilligungstexte und ein Spam-Schutz ergänzt und geprüft werden.
           </div>
 
-          <fieldset>
-            <legend>Freigaben für eine mögliche Veröffentlichung</legend>
-            <p class="hint">Diese Freigaben sind freiwillig und voneinander unabhängig. Ohne Auswahl wird keine der folgenden Veröffentlichungsarten freigegeben.</p>
-            <label><input type="checkbox" name="publish_homepage" value="true"> Veröffentlichung auf der Homepage „Heimburg erzählt“</label>
-            <label><input type="checkbox" name="publish_social_media" value="true"> Veröffentlichung in sozialen Medien</label>
-            <label><input type="checkbox" name="use_in_printed_publications" value="true"> Verwendung in gedruckten Veröffentlichungen</label>
-            <label><input type="checkbox" name="use_at_exhibitions" value="true"> Verwendung bei Ausstellungen und Veranstaltungen</label>
-          </fieldset>
+          <form id="submissionForm" enctype="multipart/form-data">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="title">Überschrift Ihrer Erinnerung <span class="required">*</span></label>
+                <input id="title" name="title" type="text" maxlength="180" required placeholder="z. B. Unser Schulweg in den 1960er-Jahren">
+              </div>
 
-          <div class="privacy-note">
-            Für die technische Testübermittlung werden die eingegebenen Angaben und ausgewählten Dateien an das private Erinnerungsarchiv übertragen. Die interne Archivierung ist technisch als Bestandteil der Einsendung vorgesehen. Die endgültigen Datenschutzinformationen, Verantwortlichkeiten und Einwilligungstexte müssen vor einer öffentlichen Freischaltung noch abgestimmt werden.
-          </div>
+              <div class="field full">
+                <label for="story">Ihre Geschichte / Beschreibung <span class="required">*</span></label>
+                <textarea id="story" name="story" required placeholder="Was ist auf den Bildern zu sehen? An welches Ereignis oder welche Personen erinnern Sie sich?"></textarea>
+              </div>
 
-          <div id="formStatus" class="status-message" role="status" aria-live="polite"></div>
+              <div class="field">
+                <label for="category">Kategorie <span class="required">*</span></label>
+                <select id="category" name="category" required>
+                  <option value="">Bitte auswählen</option>
+                  <option value="Alltag und Dorfleben">Alltag und Dorfleben</option>
+                  <option value="Familien und Personen">Familien und Personen</option>
+                  <option value="Gebäude und Orte">Gebäude und Orte</option>
+                  <option value="Arbeit und Handwerk">Arbeit und Handwerk</option>
+                  <option value="Vereine und Gemeinschaft">Vereine und Gemeinschaft</option>
+                  <option value="Schule und Kindheit">Schule und Kindheit</option>
+                  <option value="Feste und Ereignisse">Feste und Ereignisse</option>
+                  <option value="Natur und Landschaft">Natur und Landschaft</option>
+                  <option value="Sonstiges">Sonstiges</option>
+                </select>
+              </div>
 
-          <div class="submit-row">
-            <button id="submitButton" class="button button-gold" type="submit">Test-Einsendung übertragen</button>
-            <div class="info-small">Pflichtfelder sind mit * gekennzeichnet. Bitte prüfen Sie Ihre Angaben vor dem Absenden.</div>
-          </div>
-        </form>
+              <div class="field">
+                <label for="year_from">Zeitraum – von (Jahr)</label>
+                <input id="year_from" name="year_from" type="number" min="1000" max="2100" placeholder="z. B. 1960">
+              </div>
+
+              <div class="field">
+                <label for="year_to">Zeitraum – bis (Jahr)</label>
+                <input id="year_to" name="year_to" type="number" min="1000" max="2100" placeholder="z. B. 1969">
+              </div>
+
+              <div class="field">
+                <label for="depicted_persons">Abgebildete Personen</label>
+                <input id="depicted_persons" name="depicted_persons" type="text" placeholder="Namen, soweit bekannt">
+              </div>
+
+              <div class="field full">
+                <label for="photos">Fotos / Dateien <span class="required">*</span></label>
+                <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+                <div class="hint">Bis zu 10 Bilddateien, jeweils maximal 25 MB. Erlaubte Formate: JPG, PNG und WEBP. Für den Test bitte nur unkritische Beispieldateien verwenden.</div>
+              </div>
+
+              <div class="field full">
+                <label for="image_provenance">Herkunft der Bilder / Rechtehinweis</label>
+                <textarea id="image_provenance" name="image_provenance" style="min-height:85px" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie? Sind Urheber oder Rechteinhaber bekannt?"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="full_name">Ihr vollständiger Name <span class="required">*</span></label>
+                <input id="full_name" name="full_name" type="text" autocomplete="name" required>
+              </div>
+
+              <div class="field">
+                <label for="email">Ihre E-Mail-Adresse <span class="required">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+              </div>
+
+              <div class="field">
+                <label for="phone">Telefonnummer (optional)</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel">
+              </div>
+
+              <div class="field">
+                <label for="contact_mode">Umgang mit Ihren Kontaktdaten</label>
+                <select id="contact_mode" name="contact_mode">
+                  <option value="normal">Normale Einsendung</option>
+                  <option value="confidential">Vertraulich – Identität nur für die Administration</option>
+                </select>
+                <div class="hint">Bei „Vertraulich“ sollen Chronisten die Einsendung ohne Ihre Kontaktdaten bearbeiten können. Die technische Umsetzung wird vor dem öffentlichen Start geprüft.</div>
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Freigaben für eine mögliche Veröffentlichung</legend>
+              <p class="hint">Diese Freigaben sind freiwillig und voneinander unabhängig. Ohne Auswahl wird keine der folgenden Veröffentlichungsarten freigegeben.</p>
+              <label><input type="checkbox" name="publish_homepage" value="true"> Veröffentlichung auf der Homepage „Heimburg erzählt“</label>
+              <label><input type="checkbox" name="publish_social_media" value="true"> Veröffentlichung in sozialen Medien</label>
+              <label><input type="checkbox" name="use_in_printed_publications" value="true"> Verwendung in gedruckten Veröffentlichungen</label>
+              <label><input type="checkbox" name="use_at_exhibitions" value="true"> Verwendung bei Ausstellungen und Veranstaltungen</label>
+            </fieldset>
+
+            <div class="privacy-note">
+              Für die technische Testübermittlung werden die eingegebenen Angaben und ausgewählten Dateien an das private Erinnerungsarchiv übertragen. Die interne Archivierung ist technisch als Bestandteil der Einsendung vorgesehen. Die endgültigen Datenschutzinformationen, Verantwortlichkeiten und Einwilligungstexte müssen vor einer öffentlichen Freischaltung noch abgestimmt werden.
+            </div>
+
+            <div id="formStatus" class="status-message" role="status" aria-live="polite"></div>
+
+            <div class="submit-row">
+              <button id="submitButton" class="button button-gold" type="submit">Test-Einsendung übertragen</button>
+              <div class="info-small">Pflichtfelder sind mit * gekennzeichnet. Bitte prüfen Sie Ihre Angaben vor dem Absenden.</div>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -419,6 +494,48 @@
     const form = document.getElementById("submissionForm");
     const submitButton = document.getElementById("submitButton");
     const formStatus = document.getElementById("formStatus");
+
+    // Formular als eigenständige Vollbildansicht öffnen und schließen.
+    const formOverlay = document.getElementById("kontakt");
+    const closeFormButton = document.getElementById("closeFormButton");
+    const openFormButtons = document.querySelectorAll(".open-form");
+    let previousScrollPosition = 0;
+
+    function openForm(event) {
+      if (event) event.preventDefault();
+
+      previousScrollPosition = window.scrollY;
+      formOverlay.classList.add("is-open");
+      formOverlay.setAttribute("aria-hidden", "false");
+      document.body.classList.add("form-open");
+
+      // Die Formularansicht beginnt immer ganz oben.
+      formOverlay.scrollTop = 0;
+      history.replaceState(null, "", "#kontakt");
+
+      closeFormButton.focus();
+    }
+
+    function closeForm() {
+      formOverlay.classList.remove("is-open");
+      formOverlay.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("form-open");
+
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.scrollTo({ top: previousScrollPosition, behavior: "instant" });
+    }
+
+    openFormButtons.forEach(button => {
+      button.addEventListener("click", openForm);
+    });
+
+    closeFormButton.addEventListener("click", closeForm);
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && formOverlay.classList.contains("is-open")) {
+        closeForm();
+      }
+    });
 
     function showStatus(message, type) {
       formStatus.textContent = message;
