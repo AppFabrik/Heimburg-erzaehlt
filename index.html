@@ -7,7 +7,6 @@
   <meta name="description" content="Heimburg erzählt – Das digitale Erinnerungsarchiv der Ortschronisten Heimburg.">
   <link rel="manifest" href="./manifest.json">
   <title>Heimburg erzählt – Digitales Erinnerungsarchiv</title>
-
   <style>
     :root {
       --green: #35483d;
@@ -18,6 +17,8 @@
       --text: #30362f;
       --muted: #73766d;
       --border: #e6dfd0;
+      --danger: #9b3028;
+      --success: #28613d;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -28,7 +29,7 @@
       background: var(--cream);
       line-height: 1.6;
     }
-    button, a { -webkit-tap-highlight-color: transparent; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .topbar {
       background: var(--green);
       color: white;
@@ -91,12 +92,13 @@
     .button {
       display: inline-block; padding: 14px 25px; border-radius: 5px;
       text-decoration: none; font-family: Arial, sans-serif; font-size: 15px;
-      font-weight: bold; transition: .2s;
+      font-weight: bold; transition: .2s; border: 0; cursor: pointer;
     }
     .button-gold { background: var(--gold); color: white; }
     .button-gold:hover { background: #98713c; transform: translateY(-2px); }
     .button-outline { border: 1px solid var(--green); color: var(--green); background: transparent; }
     .button-outline:hover { background: var(--green); color: white; }
+    .button:disabled { opacity: .6; cursor: wait; transform: none; }
     .section { max-width: 1100px; margin: auto; padding: 75px 22px; }
     .section-heading { text-align: center; margin-bottom: 42px; }
     .section-heading span {
@@ -129,6 +131,63 @@
       border-radius: 8px; border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(50, 50, 30, .10); margin-top: 30px;
     }
+    .form-wrap {
+      max-width: 850px; margin: auto; background: var(--paper);
+      padding: clamp(22px, 5vw, 42px); border: 1px solid var(--border);
+      border-radius: 9px; box-shadow: 0 5px 22px rgba(50,50,30,.05);
+    }
+    .form-intro {
+      font-family: Arial, sans-serif; color: var(--muted);
+      margin: -15px auto 28px; max-width: 700px; text-align: center;
+    }
+    .test-notice {
+      border-left: 4px solid var(--gold); background: #f4eddf;
+      padding: 13px 16px; margin-bottom: 25px; font: 14px/1.5 Arial, sans-serif;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { margin-bottom: 18px; }
+    .field.full { grid-column: 1 / -1; }
+    label, legend {
+      display: block; color: var(--green); font: bold 14px Arial, sans-serif;
+      margin-bottom: 7px;
+    }
+    .required { color: #9b3028; }
+    input, select, textarea {
+      width: 100%; border: 1px solid #cfc8b9; border-radius: 5px;
+      background: #fff; padding: 12px 13px; color: var(--text);
+      font: 15px Arial, sans-serif;
+    }
+    textarea { min-height: 150px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(178,138,80,.35); border-color: var(--gold);
+    }
+    input[type="file"] { padding: 10px; }
+    .hint { color: var(--muted); font: 12px/1.5 Arial, sans-serif; margin-top: 6px; }
+    fieldset {
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 17px 18px; margin: 8px 0 22px;
+    }
+    fieldset label {
+      display: flex; align-items: flex-start; gap: 10px;
+      color: var(--text); font-weight: normal; line-height: 1.45; margin: 12px 0;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      width: auto; margin: 2px 0 0; flex: 0 0 auto;
+    }
+    .privacy-note {
+      background: #f0eee6; padding: 14px 16px; border-radius: 5px;
+      font: 13px/1.55 Arial, sans-serif; color: #555b52; margin-bottom: 20px;
+    }
+    .status-message {
+      display: none; padding: 14px 16px; border-radius: 5px;
+      margin: 18px 0; font: 14px/1.5 Arial, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .status-message.success { display: block; color: var(--success); background: #e9f2e9; border: 1px solid #b9d4bd; }
+    .status-message.error { display: block; color: var(--danger); background: #f8eae8; border: 1px solid #e3c0bb; }
+    .submit-row { text-align: center; margin-top: 10px; }
+    .submit-row .button { min-width: 230px; }
+    .info-small { font: 12px/1.5 Arial, sans-serif; color: var(--muted); margin-top: 13px; }
     footer {
       background: var(--green); color: #f5f1e7; padding: 35px 20px;
       text-align: center; font-family: Arial, sans-serif; font-size: 13px;
@@ -145,12 +204,13 @@
       .cards { grid-template-columns: 1fr; }
       .card p { min-height: auto; }
       .section-heading h2 { font-size: 29px; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .field.full { grid-column: auto; }
     }
   </style>
 </head>
 <body>
   <div class="topbar">STADT BLANKENBURG (HARZ) · ORTSCHRONISTEN HEIMBURG</div>
-
   <header>
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
@@ -224,15 +284,121 @@
         <p>Der geschützte Arbeitsbereich für die Ortschronisten Heimburg.</p>
       </div>
       <div style="text-align:center">
-        <a href="#kontakt" class="button button-outline">Zum Chronistenportal</a>
+        <a href="./auth.html" class="button button-outline">Zum Chronistenportal</a>
       </div>
     </section>
 
     <section class="section" id="kontakt">
       <div class="section-heading">
         <span>Vielen Dank für Ihre Unterstützung</span>
-        <h2>Jede Erinnerung zählt.</h2>
-        <p>Die digitalen Einreichungs- und Anmeldefunktionen werden derzeit aufgebaut. Wir freuen uns auf Ihre Unterstützung bei der Bewahrung unserer Geschichte.</p>
+        <h2>Ihre Erinnerung einreichen.</h2>
+        <p>Erzählen Sie uns, was Sie über Heimburg bewahren möchten. Fotos und Angaben werden gemeinsam als ein Vorgang an das Erinnerungsarchiv übermittelt.</p>
+      </div>
+
+      <div class="form-wrap">
+        <div class="test-notice">
+          <strong>Technischer Testbetrieb:</strong> Dieses Formular ist zunächst für kontrollierte Tests vorgesehen. Bitte verwenden Sie noch keine echten personenbezogenen Daten oder privaten Originalfotos. Vor dem öffentlichen Start müssen unter anderem Datenschutzinformationen, Einwilligungstexte und ein Spam-Schutz ergänzt und geprüft werden.
+        </div>
+
+        <form id="submissionForm" enctype="multipart/form-data">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="title">Überschrift Ihrer Erinnerung <span class="required">*</span></label>
+              <input id="title" name="title" type="text" maxlength="180" required placeholder="z. B. Unser Schulweg in den 1960er-Jahren">
+            </div>
+
+            <div class="field full">
+              <label for="story">Ihre Geschichte / Beschreibung <span class="required">*</span></label>
+              <textarea id="story" name="story" required placeholder="Was ist auf den Bildern zu sehen? An welches Ereignis oder welche Personen erinnern Sie sich?"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="category">Kategorie <span class="required">*</span></label>
+              <select id="category" name="category" required>
+                <option value="">Bitte auswählen</option>
+                <option value="Alltag und Dorfleben">Alltag und Dorfleben</option>
+                <option value="Familien und Personen">Familien und Personen</option>
+                <option value="Gebäude und Orte">Gebäude und Orte</option>
+                <option value="Arbeit und Handwerk">Arbeit und Handwerk</option>
+                <option value="Vereine und Gemeinschaft">Vereine und Gemeinschaft</option>
+                <option value="Schule und Kindheit">Schule und Kindheit</option>
+                <option value="Feste und Ereignisse">Feste und Ereignisse</option>
+                <option value="Natur und Landschaft">Natur und Landschaft</option>
+                <option value="Sonstiges">Sonstiges</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="year_from">Zeitraum – von (Jahr)</label>
+              <input id="year_from" name="year_from" type="number" min="1000" max="2100" placeholder="z. B. 1960">
+            </div>
+
+            <div class="field">
+              <label for="year_to">Zeitraum – bis (Jahr)</label>
+              <input id="year_to" name="year_to" type="number" min="1000" max="2100" placeholder="z. B. 1969">
+            </div>
+
+            <div class="field">
+              <label for="depicted_persons">Abgebildete Personen</label>
+              <input id="depicted_persons" name="depicted_persons" type="text" placeholder="Namen, soweit bekannt">
+            </div>
+
+            <div class="field full">
+              <label for="photos">Fotos / Dateien <span class="required">*</span></label>
+              <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+              <div class="hint">Bis zu 10 Bilddateien, jeweils maximal 25 MB. Erlaubte Formate: JPG, PNG und WEBP. Für den Test bitte nur unkritische Beispieldateien verwenden.</div>
+            </div>
+
+            <div class="field full">
+              <label for="image_provenance">Herkunft der Bilder / Rechtehinweis</label>
+              <textarea id="image_provenance" name="image_provenance" style="min-height:85px" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie? Sind Urheber oder Rechteinhaber bekannt?"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="full_name">Ihr vollständiger Name <span class="required">*</span></label>
+              <input id="full_name" name="full_name" type="text" autocomplete="name" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Ihre E-Mail-Adresse <span class="required">*</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+              <label for="phone">Telefonnummer (optional)</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel">
+            </div>
+
+            <div class="field">
+              <label for="contact_mode">Umgang mit Ihren Kontaktdaten</label>
+              <select id="contact_mode" name="contact_mode">
+                <option value="normal">Normale Einsendung</option>
+                <option value="confidential">Vertraulich – Identität nur für die Administration</option>
+              </select>
+              <div class="hint">Bei „Vertraulich“ sollen Chronisten die Einsendung ohne Ihre Kontaktdaten bearbeiten können. Die technische Umsetzung wird vor dem öffentlichen Start geprüft.</div>
+            </div>
+          </div>
+
+          <fieldset>
+            <legend>Freigaben für eine mögliche Veröffentlichung</legend>
+            <p class="hint">Diese Freigaben sind freiwillig und voneinander unabhängig. Ohne Auswahl wird keine der folgenden Veröffentlichungsarten freigegeben.</p>
+            <label><input type="checkbox" name="publish_homepage" value="true"> Veröffentlichung auf der Homepage „Heimburg erzählt“</label>
+            <label><input type="checkbox" name="publish_social_media" value="true"> Veröffentlichung in sozialen Medien</label>
+            <label><input type="checkbox" name="use_in_printed_publications" value="true"> Verwendung in gedruckten Veröffentlichungen</label>
+            <label><input type="checkbox" name="use_at_exhibitions" value="true"> Verwendung bei Ausstellungen und Veranstaltungen</label>
+          </fieldset>
+
+          <div class="privacy-note">
+            Für die technische Testübermittlung werden die eingegebenen Angaben und ausgewählten Dateien an das private Erinnerungsarchiv übertragen. Die interne Archivierung ist technisch als Bestandteil der Einsendung vorgesehen. Die endgültigen Datenschutzinformationen, Verantwortlichkeiten und Einwilligungstexte müssen vor einer öffentlichen Freischaltung noch abgestimmt werden.
+          </div>
+
+          <div id="formStatus" class="status-message" role="status" aria-live="polite"></div>
+
+          <div class="submit-row">
+            <button id="submitButton" class="button button-gold" type="submit">Test-Einsendung übertragen</button>
+            <div class="info-small">Pflichtfelder sind mit * gekennzeichnet. Bitte prüfen Sie Ihre Angaben vor dem Absenden.</div>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -245,6 +411,130 @@
   </footer>
 
   <script>
+    // Im Browser darf ausschließlich der öffentliche Publishable Key stehen.
+    const SUPABASE_URL = "https://zxeadmcgfwzycndvjnaj.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI";
+    const SUBMIT_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/submit-entry`;
+
+    const form = document.getElementById("submissionForm");
+    const submitButton = document.getElementById("submitButton");
+    const formStatus = document.getElementById("formStatus");
+
+    function showStatus(message, type) {
+      formStatus.textContent = message;
+      formStatus.className = `status-message ${type}`;
+      formStatus.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function getOptionalInteger(fieldName) {
+      const value = form.elements[fieldName].value.trim();
+      return value === "" ? null : Number(value);
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      formStatus.className = "status-message";
+      formStatus.textContent = "";
+
+      const files = form.elements.photos.files;
+      if (!files || files.length === 0) {
+        showStatus("Bitte wählen Sie mindestens ein Bild aus.", "error");
+        return;
+      }
+      if (files.length > 10) {
+        showStatus("Es können höchstens 10 Bilder gleichzeitig eingereicht werden.", "error");
+        return;
+      }
+
+      let totalBytes = 0;
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      for (const file of files) {
+        totalBytes += file.size;
+        if (!allowedTypes.includes(file.type)) {
+          showStatus(`Die Datei „${file.name}“ hat ein nicht unterstütztes Format. Bitte verwenden Sie JPG, PNG oder WEBP.`, "error");
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          showStatus(`Die Datei „${file.name}“ ist größer als 25 MB.`, "error");
+          return;
+        }
+      }
+      if (totalBytes > 100 * 1024 * 1024) {
+        showStatus("Die ausgewählten Dateien sind zusammen größer als 100 MB.", "error");
+        return;
+      }
+
+      const yearFrom = getOptionalInteger("year_from");
+      const yearTo = getOptionalInteger("year_to");
+      if (yearFrom !== null && yearTo !== null && yearFrom > yearTo) {
+        showStatus("Das erste Jahr darf nicht nach dem letzten Jahr liegen.", "error");
+        return;
+      }
+
+      const data = new FormData();
+      data.append("title", form.elements.title.value.trim());
+      data.append("story", form.elements.story.value.trim());
+      data.append("category", form.elements.category.value);
+      data.append("full_name", form.elements.full_name.value.trim());
+      data.append("email", form.elements.email.value.trim());
+      data.append("phone", form.elements.phone.value.trim());
+      if (yearFrom !== null) data.append("year_from", String(yearFrom));
+      if (yearTo !== null) data.append("year_to", String(yearTo));
+      data.append("depicted_persons", form.elements.depicted_persons.value.trim());
+      data.append("image_provenance", form.elements.image_provenance.value.trim());
+      data.append("contact_mode", form.elements.contact_mode.value);
+
+      for (const file of files) data.append("photos", file, file.name);
+
+      for (const fieldName of [
+        "publish_homepage",
+        "publish_social_media",
+        "use_in_printed_publications",
+        "use_at_exhibitions"
+      ]) {
+        if (form.elements[fieldName].checked) {
+          data.append(fieldName, "true");
+        }
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Übertragung läuft …";
+
+      try {
+        const response = await fetch(SUBMIT_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+          },
+          body: data
+        });
+
+        const responseText = await response.text();
+        let result = {};
+        try { result = responseText ? JSON.parse(responseText) : {}; }
+        catch { result = { message: responseText }; }
+
+        if (!response.ok) {
+          const detail = result.error || result.message || `Serverantwort ${response.status}`;
+          throw new Error(detail);
+        }
+
+        const caseNumber = result.case_number ?? result.caseNumber ?? result.submission?.case_number;
+        const receipt = caseNumber
+          ? `Technische Test-Einsendung erfolgreich übertragen. Vorgangsnummer: HEIM-${new Date().getFullYear()}-${String(caseNumber).padStart(5, "0")}.`
+          : "Technische Test-Einsendung wurde vom Server angenommen.";
+        showStatus(receipt + " Bitte prüfen Sie anschließend im geschützten Archiv, ob Text, Kontaktdaten, Freigaben und alle Bilder korrekt angekommen sind.", "success");
+        form.reset();
+      } catch (error) {
+        console.error("Fehler bei der Einsendung:", error);
+        showStatus(`Die Einsendung konnte nicht bestätigt werden: ${error.message || "Unbekannter Fehler"}. Bitte noch nicht erneut absenden, bevor geprüft wurde, ob der Vorgang bereits im Archiv angekommen ist.`, "error");
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Test-Einsendung übertragen";
+      }
+    });
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
