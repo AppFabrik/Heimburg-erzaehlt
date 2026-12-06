@@ -24,6 +24,11 @@
 
     * { box-sizing: border-box; }
 
+    /* WICHTIG: Steuert die drei Seitenzustände */
+    .hidden {
+      display: none !important;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -225,9 +230,7 @@
       box-shadow: var(--shadow);
     }
 
-    .metric-icon {
-      font-size: 25px;
-    }
+    .metric-icon { font-size: 25px; }
 
     .metric-number {
       margin-top: 12px;
@@ -260,9 +263,7 @@
       box-shadow: var(--shadow);
     }
 
-    .workspace-icon {
-      font-size: 29px;
-    }
+    .workspace-icon { font-size: 29px; }
 
     .workspace-card h3 {
       margin: 13px 0 7px;
@@ -367,9 +368,7 @@
       text-align: center;
     }
 
-    .access-denied h1 {
-      font-size: 29px;
-    }
+    .access-denied h1 { font-size: 29px; }
 
     footer {
       padding: 25px 15px;
@@ -653,11 +652,23 @@
 
     const $ = id => document.getElementById(id);
 
+    function showLoading() {
+      $("loadingView").classList.remove("hidden");
+      $("deniedView").classList.add("hidden");
+      $("dashboard").classList.add("hidden");
+    }
+
     function showDenied(message) {
       $("loadingView").classList.add("hidden");
       $("dashboard").classList.add("hidden");
       $("deniedView").classList.remove("hidden");
       $("deniedText").textContent = message;
+    }
+
+    function showDashboard() {
+      $("loadingView").classList.add("hidden");
+      $("deniedView").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
     }
 
     function showNotice(message, type = "info") {
@@ -727,6 +738,8 @@
     }
 
     async function initializeDashboard() {
+      showLoading();
+
       try {
         const { data: sessionData, error: sessionError } =
           await supabase.auth.getSession();
@@ -776,12 +789,10 @@
           return;
         }
 
-        $("loadingView").classList.add("hidden");
-        $("deniedView").classList.add("hidden");
-        $("dashboard").classList.remove("hidden");
-
         $("userLabel").textContent =
           profile.display_name || user.email || "Administrator";
+
+        showDashboard();
 
         await loadMetrics();
 
