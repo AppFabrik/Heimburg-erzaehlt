@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -345,7 +346,7 @@
             </div>
 
             <div class="field full">
-              <label for="photos" id="photosLabel">Fotos / Dateien <span class="required">*</span></label>
+              <label for="photos" id="photosLabel">Fotos / Dateien <span id="photosRequiredMark" class="required" aria-hidden="true">*</span></label>
               <input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
               <div class="hint" id="photosHint">Für eine Fotoeinsendung ist mindestens ein Bild erforderlich. Bis zu 10 Bilddateien, jeweils maximal 25 MB; zusammen höchstens 100 MB. Erlaubte Formate: JPG, PNG und WEBP. Für den Test bitte nur unkritische Beispieldateien verwenden.</div>
             </div>
@@ -425,6 +426,7 @@
     const formIntro = document.getElementById("formIntro");
     const photosInput = document.getElementById("photos");
     const photosLabel = document.getElementById("photosLabel");
+    const photosRequiredMark = document.getElementById("photosRequiredMark");
     const photosHint = document.getElementById("photosHint");
     const provenanceLabel = document.getElementById("provenanceLabel");
 
@@ -441,10 +443,7 @@
         ? "Erzählen Sie uns Ihre Erinnerungen an Heimburg. Fotos sind willkommen, aber nicht erforderlich."
         : "Reichen Sie historische Fotos und Bilder ein und erzählen Sie uns, was darauf zu sehen ist.";
 
-      photosLabel.innerHTML = isStory
-        ? "Fotos / Dateien (optional)"
-        : 'Fotos / Dateien <span class="required">*</span>';
-
+      photosRequiredMark.hidden = isStory;
       photosInput.required = !isStory;
 
       photosHint.textContent = isStory
