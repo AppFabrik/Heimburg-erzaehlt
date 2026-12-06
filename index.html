@@ -36,6 +36,15 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Gesamten oberen Seitenbereich dauerhaft sichtbar halten */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .12);
+    }
+
     .topbar {
       background: var(--green);
       color: white;
@@ -92,6 +101,14 @@
     }
     nav a { color: var(--green); text-decoration: none; }
     nav a:hover { color: var(--gold); }
+
+    /* Navigationsziele nicht unter dem feststehenden Header verstecken */
+    #start,
+    #mitmachen,
+    #projekt,
+    #chronisten {
+      scroll-margin-top: 170px;
+    }
 
     .hero {
       min-height: 490px;
@@ -443,6 +460,15 @@
         flex-wrap: wrap;
         gap: 15px;
       }
+
+      /* Angepasster Abstand für die Navigation auf Smartphones */
+      #start,
+      #mitmachen,
+      #projekt,
+      #chronisten {
+        scroll-margin-top: 210px;
+      }
+
       .hero { min-height: 430px; padding: 60px 20px; }
       .hero p { font-size: 16px; }
       .cards { grid-template-columns: 1fr; }
@@ -464,26 +490,30 @@
   </style>
 </head>
 <body>
-  <div class="topbar">ORTSCHRONIK HEIMBURG</div>
 
-  <header>
-    <div class="brand">
-      <div class="brand-icon" aria-hidden="true">
-        <img src="./icons/icon-192.png" alt="">
+  <!-- Feststehender oberer Seitenbereich -->
+  <div class="site-header">
+    <div class="topbar">ORTSCHRONIK HEIMBURG</div>
+
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="./icons/icon-192.png" alt="">
+        </div>
+        <div>
+          <div class="brand-name">Heimburg erzählt</div>
+          <div class="brand-subtitle">Die Digitale Ortschronik von Heimburg</div>
+        </div>
       </div>
-      <div>
-        <div class="brand-name">Heimburg erzählt</div>
-        <div class="brand-subtitle">Die Digitale Ortschronik von Heimburg</div>
-      </div>
-    </div>
-    <nav>
-      <a href="#start">Startseite</a>
-      <a href="#mitmachen">Mitmachen</a>
-      <a href="#projekt">Über das Archiv</a>
-      <a href="#chronisten">Chronisten</a>
-      <a href="./admin.html">Admin</a>
-    </nav>
-  </header>
+      <nav>
+        <a href="#start">Startseite</a>
+        <a href="#mitmachen">Mitmachen</a>
+        <a href="#projekt">Über das Archiv</a>
+        <a href="#chronisten">Chronisten</a>
+        <a href="./admin.html">Admin</a>
+      </nav>
+    </header>
+  </div>
 
   <main>
     <section class="hero" id="start">
@@ -683,7 +713,7 @@
 
   <footer>
     <strong>Heimburg erzählt</strong>
-    <p>Die Homepage der Ortschronisten Heimburg</p><br>    
+    <p>Die Homepage der Ortschronisten Heimburg</p><br>
     <a href="https://heimburg.jimdofree.com/">Zur Heimburger Homepage</a>
   </footer>
 
