@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35483d">
+  <title>MFA-Test – Heimburg erzählt</title>
+
+  <style>
+    :root {
+      --green: #35483d;
+      --green-light: #526b58;
+      --cream: #f5f1e7;
+      --paper: #fffdf7;
+      --gold: #b28a50;
+      --text: #30362f;
+      --muted: #73766d;
+      --border: #e6dfd0;
+      --red: #a33d35;
+      --success: #34734a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 30px auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .symbol {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: white;
+      font-size: 30px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--green);
+      font-size: 27px;
+    }
+
+    header p {
+      margin: 7px 0 0;
+      color: var(--muted);
+    }
+
+    .card {
+      padding: 25px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(40, 45, 35, 0.07);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      color: var(--green);
+      font-size: 21px;
+    }
+
+    h3 {
+      color: var(--green);
+      margin-top: 22px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 6px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: white;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--gold);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 17px;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--green-light); }
+
+    button.secondary {
+      background: #e9e4d8;
+      color: var(--green);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden { display: none !important; }
+
+    .message {
+      display: none;
+      margin: 18px 0;
+      padding: 13px;
+      border-radius: 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show { display: block; }
+
+    .message.info {
+      background: #edf1ed;
+      color: var(--green);
+    }
+
+    .message.success {
+      background: #e8f3e9;
+      color: var(--success);
+    }
+
+    .message.error {
+      background: #f8e9e7;
+      color: var(--red);
+    }
+
+    .qr {
+      display: block;
+      width: min(240px, 100%);
+      height: auto;
+      margin: 18px auto;
+      padding: 12px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .secret {
+      padding: 12px;
+      background: #f0ede5;
+      border-radius: 8px;
+      font-family: monospace;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    .code-input {
+      text-align: center;
+      font-size: 24px;
+      letter-spacing: 8px;
+      font-weight: bold;
+    }
+
+    .details {
+      padding: 14px;
+      background: #f3f0e8;
+      border-radius: 9px;
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .details p { margin: 6px 0; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header>
+      <div class="symbol">⌂</div>
+      <h1>Heimburg erzählt</h1>
+      <p>Geschützter Zugang – MFA-Funktionstest</p>
+    </header>
+
+    <section class="card">
+
+      <div id="loginSection">
+        <h2>Anmeldung</h2>
+        <p>Bitte melde dich mit deinem Supabase-Benutzerkonto an.</p>
+
+        <label for="email">E-Mail-Adresse</label>
+        <input id="email" type="email" autocomplete="username"
+               placeholder="Deine E-Mail-Adresse">
+
+        <label for="password">Passwort</label>
+        <input id="password" type="password"
+               autocomplete="current-password"
+               placeholder="Dein Passwort">
+
+        <button id="loginButton" type="button">Anmelden</button>
+      </div>
+
+      <div id="mfaSection" class="hidden">
+        <h2 id="mfaTitle">Zwei-Faktor-Authentifizierung</h2>
+        <div id="mfaDescription"></div>
+
+        <div id="enrollArea" class="hidden">
+          <h3>Authenticator-App einrichten</h3>
+          <p>
+            Scanne den QR-Code mit deiner Authenticator-App.
+            Alternativ kannst du den angezeigten Schlüssel manuell eingeben.
+          </p>
+
+          <img id="qrCode" class="qr" alt="QR-Code zur MFA-Einrichtung">
+
+          <p><strong>Manueller Einrichtungsschlüssel:</strong></p>
+          <div id="secret" class="secret"></div>
+
+          <p class="hint">
+            Bewahre den Schlüssel sicher auf. Zeige ihn niemandem
+            und veröffentliche ihn nicht.
+          </p>
+        </div>
+
+        <div id="verifyArea">
+          <label for="totpCode">Sechsstelliger Bestätigungscode</label>
+          <input id="totpCode" class="code-input"
+                 type="text" inputmode="numeric"
+                 autocomplete="one-time-code"
+                 maxlength="6" placeholder="000000">
+
+          <button id="verifyButton" type="button">
+            Code bestätigen
+          </button>
+        </div>
+      </div>
+
+      <div id="successSection" class="hidden">
+        <h2>Zugang erfolgreich geprüft</h2>
+        <div class="message success show">
+          Die Anmeldung und die Zwei-Faktor-Prüfung waren erfolgreich.
+        </div>
+        <div id="profileDetails" class="details"></div>
+        <button id="logoutButton" type="button" class="secondary">
+          Abmelden
+        </button>
+      </div>
+
+      <div id="message" class="message"></div>
+
+    </section>
+
+    <footer>
+      Heimburg erzählt · Technischer Sicherheitstest
+    </footer>
+
+  </main>
+
+  <script type="module">
+    import { createClient }
+      from "https://esm.sh/@supabase/supabase-js@2";
+
+    // SUPABASE-KONFIGURATION
+
+    const SUPABASE_URL =
+      "https://zxeadmcgfwzycndvjnaj.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    // ELEMENTE
+
+    const loginSection = document.getElementById("loginSection");
+    const mfaSection = document.getElementById("mfaSection");
+    const successSection = document.getElementById("successSection");
+
+    const message = document.getElementById("message");
+    const mfaTitle = document.getElementById("mfaTitle");
+    const mfaDescription = document.getElementById("mfaDescription");
+
+    const enrollArea = document.getElementById("enrollArea");
+    const verifyArea = document.getElementById("verifyArea");
+
+    const qrCode = document.getElementById("qrCode");
+    const secret = document.getElementById("secret");
+
+    const loginButton = document.getElementById("loginButton");
+    const verifyButton = document.getElementById("verifyButton");
+    const logoutButton = document.getElementById("logoutButton");
+
+    let currentFactorId = null;
+    let currentChallengeId = null;
+
+    // HILFSFUNKTIONEN
+
+    function showMessage(text, type = "info") {
+      message.textContent = text;
+      message.className = "message show " + type;
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    function showLogin() {
+      loginSection.classList.remove("hidden");
+      mfaSection.classList.add("hidden");
+      successSection.classList.add("hidden");
+    }
+
+    function showMfa() {
+      loginSection.classList.add("hidden");
+      mfaSection.classList.remove("hidden");
+      successSection.classList.add("hidden");
+    }
+
+    function showSuccess() {
+      loginSection.classList.add("hidden");
+      mfaSection.classList.add("hidden");
+      successSection.classList.remove("hidden");
+    }
+
+    function setBusy(button, busy, text) {
+      button.disabled = busy;
+      if (text) button.textContent = text;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    // ANMELDUNG
+
+    async function login() {
+      clearMessage();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        showMessage("Bitte E-Mail-Adresse und Passwort eingeben.", "error");
+        return;
+      }
+
+      setBusy(loginButton, true, "Anmeldung läuft …");
+
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        await continueAuthentication();
+
+      } catch (error) {
+        showMessage("Anmeldung fehlgeschlagen: " + error.message, "error");
+      } finally {
+        setBusy(loginButton, false, "Anmelden");
+      }
+    }
+
+    // MFA-STATUS PRÜFEN
+
+    async function continueAuthentication() {
+      clearMessage();
+
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (assuranceError) throw assuranceError;
+
+      if (assurance.currentLevel === "aal2") {
+        await checkProfile();
+        return;
+      }
+
+      const { data: factorsData, error: factorsError } =
+        await supabase.auth.mfa.listFactors();
+
+      if (factorsError) throw factorsError;
+
+      const verifiedFactors = factorsData.totp.filter(
+        factor => factor.status === "verified"
+      );
+
+      if (verifiedFactors.length > 0) {
+        await startChallenge(verifiedFactors[0].id);
+      } else {
+        await startEnrollment();
+      }
+    }
+
+    // TOTP EINRICHTEN
+
+    async function startEnrollment() {
+      showMfa();
+
+      mfaTitle.textContent = "Zwei-Faktor-Authentifizierung einrichten";
+
+      mfaDescription.textContent =
+        "Für dieses Benutzerkonto ist noch kein bestätigter Authenticator-Faktor vorhanden.";
+
+      enrollArea.classList.remove("hidden");
+      verifyArea.classList.remove("hidden");
+
+      try {
+        const { data, error } = await supabase.auth.mfa.enroll({
+          factorType: "totp",
+          friendlyName: "Heimburg erzählt"
+        });
+
+        if (error) throw error;
+
+        currentFactorId = data.id;
+
+        // Supabase liefert den QR-Code bereits als Bilddaten-URI.
+        qrCode.src = data.totp.qr_code;
+
+        secret.textContent = data.totp.secret;
+
+        const { data: challenge, error: challengeError } =
+          await supabase.auth.mfa.challenge({
+            factorId: currentFactorId
+          });
+
+        if (challengeError) throw challengeError;
+
+        currentChallengeId = challenge.id;
+
+        showMessage(
+          "Scanne den QR-Code und gib anschließend den aktuellen Code aus deiner Authenticator-App ein.",
+          "info"
+        );
+
+      } catch (error) {
+        showMessage("Einrichtung fehlgeschlagen: " + error.message, "error");
+      }
+    }
+
+    // MFA-CHALLENGE BEI WEITEREN ANMELDUNGEN
+
+    async function startChallenge(factorId) {
+      showMfa();
+
+      mfaTitle.textContent = "Zweiten Faktor bestätigen";
+      mfaDescription.textContent =
+        "Bitte öffne deine Authenticator-App und gib den aktuellen sechsstelligen Code ein.";
+
+      enrollArea.classList.add("hidden");
+      verifyArea.classList.remove("hidden");
+
+      currentFactorId = factorId;
+
+      const { data, error } = await supabase.auth.mfa.challenge({
+        factorId
+      });
+
+      if (error) throw error;
+
+      currentChallengeId = data.id;
+
+      showMessage("Warte auf den Bestätigungscode.", "info");
+    }
+
+    // CODE PRÜFEN
+
+    async function verifyCode() {
+      clearMessage();
+
+      const code = document.getElementById("totpCode").value.trim();
+
+      if (!/^[0-9]{6}$/.test(code)) {
+        showMessage("Bitte einen gültigen sechsstelligen Code eingeben.", "error");
+        return;
+      }
+
+      if (!currentFactorId || !currentChallengeId) {
+        showMessage("Es liegt keine gültige MFA-Prüfung vor. Bitte erneut anmelden.", "error");
+        return;
+      }
+
+      setBusy(verifyButton, true, "Code wird geprüft …");
+
+      try {
+        const { error } = await supabase.auth.mfa.verify({
+          factorId: currentFactorId,
+          challengeId: currentChallengeId,
+          code
+        });
+
+        if (error) throw error;
+
+        const { data: assurance, error: assuranceError } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+        if (assuranceError) throw assuranceError;
+
+        if (assurance.currentLevel !== "aal2") {
+          throw new Error("Die Sitzung hat noch nicht den erforderlichen Sicherheitsstatus AAL2.");
+        }
+
+        await checkProfile();
+
+      } catch (error) {
+        showMessage("MFA-Prüfung fehlgeschlagen: " + error.message, "error");
+      } finally {
+        setBusy(verifyButton, false, "Code bestätigen");
+      }
+    }
+
+    // BENUTZERPROFIL UND ROLLE PRÜFEN
+
+    async function checkProfile() {
+      const { data: assurance, error: assuranceError } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (assuranceError) throw assuranceError;
+
+      if (assurance.currentLevel !== "aal2") {
+        throw new Error("Zugriff verweigert: AAL2 ist nicht erreicht.");
+      }
+
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      if (!userData.user) {
+        throw new Error("Kein angemeldeter Benutzer gefunden.");
+      }
+
+      const { data: profile, error: profileError } =
+        await supabase
+          .from("profiles")
+          .select("id, display_name, role, account_status, two_factor_required")
+          .eq("id", userData.user.id)
+          .single();
+
+      if (profileError) throw profileError;
+
+      if (profile.account_status !== "active") {
+        throw new Error("Das Benutzerkonto ist nicht aktiv.");
+      }
+
+      if (profile.two_factor_required !== true) {
+        throw new Error("Für dieses Konto ist die Zwei-Faktor-Pflicht nicht aktiviert.");
+      }
+
+      showSuccess();
+
+      document.getElementById("profileDetails").innerHTML = `
+        <p><strong>Benutzer:</strong> ${escapeHtml(profile.display_name || userData.user.email)}</p>
+        <p><strong>E-Mail:</strong> ${escapeHtml(userData.user.email || "")}</p>
+        <p><strong>Rolle:</strong> ${escapeHtml(profile.role)}</p>
+        <p><strong>Kontostatus:</strong> ${escapeHtml(profile.account_status)}</p>
+        <p><strong>MFA-Pflicht:</strong> Aktiv</p>
+        <p><strong>Authentifizierungsstufe:</strong> ${escapeHtml(assurance.currentLevel)}</p>
+        <p><strong>Ergebnis:</strong> Anmeldung erfolgreich</p>
+      `;
+    }
+
+    // ABMELDEN
+
+    async function logout() {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        showMessage("Abmeldung fehlgeschlagen: " + error.message, "error");
+        return;
+      }
+
+      currentFactorId = null;
+      currentChallengeId = null;
+
+      document.getElementById("password").value = "";
+      document.getElementById("totpCode").value = "";
+
+      clearMessage();
+      showLogin();
+      showMessage("Du wurdest erfolgreich abgemeldet.", "success");
+    }
+
+    // SCHALTFLÄCHEN
+
+    loginButton.addEventListener("click", login);
+    verifyButton.addEventListener("click", verifyCode);
+    logoutButton.addEventListener("click", logout);
+
+    document.getElementById("totpCode").addEventListener("keydown", event => {
+      if (event.key === "Enter") verifyCode();
+    });
+
+    document.getElementById("password").addEventListener("keydown", event => {
+      if (event.key === "Enter") login();
+    });
+
+    // BESTEHENDE SITZUNG PRÜFEN
+
+    async function checkExistingSession() {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+          await continueAuthentication();
+        }
+      } catch (error) {
+        showLogin();
+        showMessage("Sitzungsprüfung: " + error.message, "error");
+      }
+    }
+
+    checkExistingSession();
+  </script>
+</body>
+</html>
