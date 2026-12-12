@@ -22,7 +22,9 @@
       --error: #f8e9e5;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -109,21 +111,29 @@
       outline-offset: 2px;
     }
 
-    button {
+    button,
+    .button {
+      display: flex;
       width: 100%;
       min-height: 48px;
       margin-top: 20px;
       padding: 12px 18px;
+      align-items: center;
+      justify-content: center;
       border: 0;
       border-radius: 7px;
       background: var(--green);
       color: white;
       font-size: 15px;
       font-weight: bold;
+      text-align: center;
+      text-decoration: none;
       cursor: pointer;
+      font-family: Arial, sans-serif;
     }
 
-    button:hover {
+    button:hover,
+    .button:hover {
       background: var(--green-light);
     }
 
@@ -170,7 +180,9 @@
       color: var(--text);
     }
 
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
 
     .account {
       margin-top: 15px;
@@ -183,7 +195,9 @@
       overflow-wrap: anywhere;
     }
 
-    .account strong { color: var(--green); }
+    .account strong {
+      color: var(--green);
+    }
 
     .footer {
       margin-top: 22px;
@@ -206,10 +220,36 @@
       line-height: 1.5;
     }
 
+    .redirect-hint {
+      margin-top: 12px;
+      color: var(--muted);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .dashboard-button {
+      background: var(--green);
+      color: white;
+    }
+
+    .dashboard-button:hover {
+      background: var(--green-light);
+    }
+
     @media (max-width: 480px) {
-      body { padding: 20px 12px; }
-      .panel { padding: 20px; }
-      h1 { font-size: 25px; }
+      body {
+        padding: 20px 12px;
+      }
+
+      .panel {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
     }
   </style>
 </head>
@@ -293,6 +333,15 @@
 
         <div id="accountDetails" class="account"></div>
 
+        <a
+          id="dashboardButton"
+          class="button dashboard-button hidden"
+          href="#">
+          Zum Dashboard
+        </a>
+
+        <div id="redirectHint" class="redirect-hint hidden"></div>
+
         <button id="logoutButton" class="secondary" type="button">
           Abmelden
         </button>
@@ -337,6 +386,7 @@
     let currentFactorId = null;
     let currentChallengeId = null;
     let busy = false;
+    let redirectTimer = null;
 
     function showMessage(text, type = "info") {
       const box = $("message");
@@ -359,6 +409,13 @@
       busy = value;
       $("loginButton").disabled = value;
       $("verifyButton").disabled = value;
+    }
+
+    function clearRedirect() {
+      if (redirectTimer !== null) {
+        window.clearTimeout(redirectTimer);
+        redirectTimer = null;
+      }
     }
 
     function friendlyError(error) {
@@ -429,6 +486,8 @@
     }
 
     function renderAccount(user, profile, assurance) {
+      clearRedirect();
+
       const roleNames = {
         admin: "Administrator",
         chronist: "Chronist",
@@ -458,6 +517,44 @@
 
       $("accountMessage").textContent =
         "Die Anmeldung und die Zwei-Faktor-Prüfung waren erfolgreich.";
+
+      const destinations = {
+        admin: {
+          url: "./admin.html",
+          label: "Zum Administrator-Dashboard"
+        },
+        chronist: {
+          url: "./chronisten.html",
+          label: "Zum Chronisten-Dashboard"
+        }
+      };
+
+      const destination = destinations[profile.role];
+      const dashboardButton = $("dashboardButton");
+      const redirectHint = $("redirectHint");
+
+      if (destination) {
+        dashboardButton.href = destination.url;
+        dashboardButton.textContent = destination.label;
+        dashboardButton.classList.remove("hidden");
+
+        redirectHint.textContent =
+          "Sie werden in 8 Sekunden automatisch weitergeleitet. Sie können auch direkt auf den Button klicken.";
+
+        redirectHint.classList.remove("hidden");
+
+        redirectTimer = window.setTimeout(() => {
+          window.location.replace(destination.url);
+        }, 8000);
+
+      } else {
+        dashboardButton.classList.add("hidden");
+
+        redirectHint.textContent =
+          "Für leseberechtigte Benutzer wird ein eigener Lesebereich zu einem späteren Zeitpunkt eingerichtet. Bis dahin können Sie hier angemeldet bleiben.";
+
+        redirectHint.classList.remove("hidden");
+      }
 
       showArea("account");
       hideMessage();
@@ -581,6 +678,7 @@
     $("logoutButton").addEventListener("click", async () => {
       if (busy) return;
 
+      clearRedirect();
       setBusy(true);
 
       try {
@@ -592,6 +690,9 @@
         currentChallengeId = null;
         $("password").value = "";
         $("totpCode").value = "";
+        $("dashboardButton").classList.add("hidden");
+        $("redirectHint").classList.add("hidden");
+
         showArea("login");
         showMessage("Sie wurden erfolgreich abgemeldet.", "success");
 
