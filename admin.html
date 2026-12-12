@@ -506,6 +506,22 @@
       box-shadow: var(--shadow);
     }
 
+    /* NEU: Geöffneter Vorgang als eigenständige Ansicht */
+    .submissions-view.detail-open > .eyebrow,
+    .submissions-view.detail-open > h1,
+    .submissions-view.detail-open > .welcome,
+    .submissions-view.detail-open > #submissionNotice,
+    .submissions-view.detail-open > .submissions-toolbar,
+    .submissions-view.detail-open > .section-title,
+    .submissions-view.detail-open > #submissionList {
+      display: none !important;
+    }
+
+    .submissions-view.detail-open > #submissionDetail {
+      display: block;
+      margin-top: 0;
+    }
+
     .detail-header {
       display: flex;
       align-items: flex-start;
@@ -1186,16 +1202,21 @@
     function showHome() {
       $("homeView").classList.remove("hidden");
       $("submissionsView").classList.add("hidden");
+      $("submissionsView").classList.remove("detail-open");
+
       selectedSubmission = null;
       selectedContacts = null;
       selectedMedia = [];
       selectedSignedUrls = [];
+
       $("submissionDetail").classList.add("hidden");
     }
 
     async function openSubmissions() {
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.remove("hidden");
+
+      $("submissionsView").classList.remove("detail-open");
       $("submissionDetail").classList.add("hidden");
 
       await loadSubmissions();
@@ -1282,7 +1303,10 @@
     async function loadSubmissions() {
       const list = $("submissionList");
       list.innerHTML = `<div class="loading">Einsendungen werden geladen …</div>`;
+
       $("submissionDetail").classList.add("hidden");
+      $("submissionsView").classList.remove("detail-open");
+
       hideNotice("submissionNotice");
 
       try {
@@ -1336,6 +1360,10 @@
       selectedSignedUrls = [];
 
       const detail = $("submissionDetail");
+
+      /* NEU: In die eigenständige Vorgangsansicht wechseln */
+      $("submissionsView").classList.add("detail-open");
+
       detail.classList.remove("hidden");
       detail.innerHTML = `<div class="loading">Vorgang und zugehörige Daten werden geladen …</div>`;
 
@@ -1401,8 +1429,14 @@
           <div class="empty-state">
             <strong>Vorgang konnte nicht vollständig geöffnet werden</strong>
             ${escapeHTML(error.message || "Unbekannter Fehler")}
+            <br><br>
+            <button type="button" class="button-light" id="closeSubmissionDetail">
+              Zurück zur Vorgangsliste
+            </button>
           </div>
         `;
+
+        $("closeSubmissionDetail").addEventListener("click", closeSubmissionDetail);
       }
     }
 
@@ -1579,15 +1613,20 @@
         </div>
       `;
 
-      $("closeSubmissionDetail").addEventListener("click", () => {
-        detail.classList.add("hidden");
-        $("submissionList").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
+      $("closeSubmissionDetail").addEventListener("click", closeSubmissionDetail);
 
       $("saveSubmissionStatus").addEventListener("click", saveSubmissionStatus);
+    }
+
+    /* NEU: Einheitliche Rückkehr aus der Vorgangsansicht */
+    function closeSubmissionDetail() {
+      $("submissionDetail").classList.add("hidden");
+      $("submissionsView").classList.remove("detail-open");
+
+      $("submissionList").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     }
 
     async function saveSubmissionStatus() {
