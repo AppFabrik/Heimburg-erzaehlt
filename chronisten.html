@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35483d">
+  <meta name="description" content="Geschützter Arbeitsbereich der Ortschronisten Heimburg.">
+  <title>Chronistenbereich – Heimburg erzählt</title>
+
+  <style>
+    :root {
+      --green: #35483d;
+      --green-light: #526b58;
+      --cream: #f5f1e7;
+      --paper: #fffdf7;
+      --gold: #b28a50;
+      --text: #30362f;
+      --muted: #73766d;
+      --border: #e6dfd0;
+      --red: #9c4035;
+      --shadow: 0 5px 20px rgba(50, 50, 30, .05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cream);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar {
+      padding: 9px 22px;
+      background: var(--green);
+      color: white;
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 19px 5%;
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: white;
+      font-family: Georgia, serif;
+      font-size: 25px;
+    }
+
+    .brand-name {
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .user-label {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    button, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 17px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--green);
+      color: white;
+      font-size: 13px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button:hover, .button:hover {
+      background: var(--green-light);
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .button-light {
+      background: #e9e4d8;
+      color: var(--text);
+    }
+
+    .button-light:hover {
+      background: #ded7c8;
+    }
+
+    main {
+      width: min(1200px, 92%);
+      margin: 0 auto;
+      padding: 38px 0 65px;
+    }
+
+    .welcome {
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    h1 {
+      margin: 7px 0 8px;
+      color: var(--green);
+      font-size: clamp(29px, 4vw, 39px);
+      font-weight: normal;
+    }
+
+    .welcome p {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 17px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: var(--paper);
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #498454;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 15px;
+      margin: 34px 0 15px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: var(--green);
+      font-size: 23px;
+      font-weight: normal;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .metric {
+      min-height: 135px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .metric-icon {
+      font-size: 25px;
+    }
+
+    .metric-number {
+      margin-top: 12px;
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 29px;
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .workspace-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 215px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .workspace-icon {
+      font-size: 29px;
+    }
+
+    .workspace-card h3 {
+      margin: 13px 0 7px;
+      color: var(--green);
+      font-size: 20px;
+      font-weight: normal;
+    }
+
+    .workspace-card p {
+      flex: 1;
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .coming {
+      align-self: flex-start;
+      padding: 6px 9px;
+      border-radius: 4px;
+      background: #f0eee7;
+      color: #777267;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .personal-panel {
+      margin-top: 30px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .personal-panel h2 {
+      margin: 0 0 10px;
+      color: var(--green);
+      font-size: 21px;
+      font-weight: normal;
+    }
+
+    .personal-panel p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .notice {
+      display: none;
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-radius: 7px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notice.error {
+      display: block;
+      background: #f8e9e5;
+      color: #8a3026;
+    }
+
+    .notice.info {
+      display: block;
+      background: #eeece4;
+      color: var(--text);
+    }
+
+    .notice.success {
+      display: block;
+      background: #e8f3e8;
+      color: #285d35;
+    }
+
+    .loading {
+      padding: 45px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .access-denied {
+      max-width: 620px;
+      margin: 70px auto;
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--paper);
+      text-align: center;
+    }
+
+    .access-denied h1 {
+      font-size: 29px;
+    }
+
+    .access-denied p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    footer {
+      padding: 25px 15px;
+      background: var(--green);
+      color: #f5f1e7;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    footer a {
+      color: #e5c998;
+      text-decoration: none;
+    }
+
+    @media (max-width: 850px) {
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px 5%;
+      }
+
+      .header-actions {
+        width: 100%;
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .header-actions button,
+      .header-actions a {
+        width: 100%;
+      }
+
+      main {
+        width: 90%;
+        padding-top: 27px;
+      }
+
+      .metrics, .workspace {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .metric {
+        min-height: 125px;
+        padding: 14px;
+      }
+
+      .metric-number {
+        font-size: 25px;
+      }
+
+      .workspace-card {
+        min-height: 220px;
+        padding: 15px;
+      }
+
+      .workspace-card h3 {
+        font-size: 18px;
+      }
+
+      .section-title {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .metrics, .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    STADT BLANKENBURG (HARZ) · ORTSCHRONISTEN HEIMBURG
+  </div>
+
+  <div id="loadingView" class="loading">
+    Der geschützte Chronistenbereich wird geprüft …
+  </div>
+
+  <div id="deniedView" class="hidden">
+    <div class="access-denied">
+      <div style="font-size:38px">🔒</div>
+      <h1>Kein Zugang</h1>
+      <p id="deniedText">
+        Der Zugriff auf diesen Bereich ist nicht möglich.
+      </p>
+      <a class="button" href="./auth.html">Zur Anmeldung</a>
+      <a class="button button-light" href="./index.html">Startseite</a>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⌂</div>
+        <div>
+          <div class="brand-name">Heimburg erzählt</div>
+          <div class="brand-subtitle">CHRONISTEN-BEREICH</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-label" id="userLabel">Angemeldet</div>
+        <a id="adminButton" class="button button-light hidden"
+           href="./admin.html">
+          Zur Administration
+        </a>
+        <button id="logoutButton" type="button">Abmelden</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div class="eyebrow">Arbeiten · Bewahren · Erzählen</div>
+        <h1>Willkommen im Chronistenbereich.</h1>
+        <p>
+          Hier entsteht der gemeinsame Arbeitsbereich der Ortschronisten
+          Heimburg. Verwalten Sie Ihre persönlichen Projekte, bearbeiten
+          Sie historische Einsendungen und arbeiten Sie gemeinsam an
+          der digitalen Ortschronik.
+        </p>
+
+        <div class="status-line">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            Benutzerkonto aktiv
+          </div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            Zwei-Faktor-Prüfung bestätigt
+          </div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            Geschützter Arbeitsbereich
+          </div>
+        </div>
+      </section>
+
+      <div id="dashboardNotice" class="notice"></div>
+
+      <section>
+        <div class="section-title">
+          <h2>Mein Arbeitsbereich</h2>
+          <span>Persönliche Übersicht</span>
+        </div>
+
+        <div class="metrics">
+          <article class="metric">
+            <div class="metric-icon">📂</div>
+            <div class="metric-number">–</div>
+            <div class="metric-label">Meine Projekte</div>
+          </article>
+
+          <article class="metric">
+            <div class="metric-icon">✍️</div>
+            <div class="metric-number">–</div>
+            <div class="metric-label">In Bearbeitung</div>
+          </article>
+
+          <article class="metric">
+            <div class="metric-icon">📤</div>
+            <div class="metric-number">–</div>
+            <div class="metric-label">Zur Übergabe bereit</div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">
+          <h2>Meine Arbeitsbereiche</h2>
+          <span>Persönlich und gemeinsam</span>
+        </div>
+
+        <div class="workspace">
+
+          <article class="workspace-card">
+            <div class="workspace-icon">📥</div>
+            <h3>Zentrale Bürger-Einsendungen</h3>
+            <p>
+              Neue Erinnerungen, Geschichten und Fotos sichten.
+              Vorgänge übernehmen und die Bearbeitung beginnen.
+            </p>
+            <span class="coming">Im Aufbau</span>
+          </article>
+
+          <article class="workspace-card">
+            <div class="workspace-icon">🗂️</div>
+            <h3>Mein persönlicher Arbeitsbereich</h3>
+            <p>
+              Eigene Projekte und übernommene Themen persönlich
+              bearbeiten, speichern und später fortsetzen.
+            </p>
+            <span class="coming">Im Aufbau</span>
+          </article>
+
+          <article class="workspace-card">
+            <div class="workspace-icon">🤝</div>
+            <h3>Gemeinsamer Arbeitsbereich</h3>
+            <p>
+              Projekte mit anderen Chronisten teilen, übergeben
+              und gemeinsam bis zur Fertigstellung bearbeiten.
+            </p>
+            <span class="coming">Im Aufbau</span>
+          </article>
+
+          <article class="workspace-card">
+            <div class="workspace-icon">📝</div>
+            <h3>Eigenes Chronikprojekt erstellen</h3>
+            <p>
+              Neue historische Themen unabhängig von Bürger-
+              Einsendungen anlegen, Texte schreiben und Bilder hochladen.
+            </p>
+            <span class="coming">Im Aufbau</span>
+          </article>
+
+          <article class="workspace-card">
+            <div class="workspace-icon">📖</div>
+            <h3>Online-Chronik</h3>
+            <p>
+              Fertige Beiträge vorbereiten, Vorschauen gestalten
+              und nach Freigabe auf der Homepage veröffentlichen.
+            </p>
+            <span class="coming">Im Aufbau</span>
+          </article>
+
+          <article class="workspace-card">
+            <div class="workspace-icon">🖨️</div>
+            <h3>Druckwerkstatt</h3>
+            <p>
+              Chronikbeiträge zusammenstellen, gestalten,
+              speichern und als PDF ausgeben.
+            </p>
+            <span class="coming">Späterer Ausbau</span>
+          </article>
+
+        </div>
+      </section>
+
+      <section class="personal-panel">
+        <h2>Gemeinsam an der Geschichte Heimburgs arbeiten</h2>
+        <p>
+          Alle Chronisten sollen künftig sehen können, welche Themen
+          bereits übernommen wurden und wer gerade daran arbeitet.
+          So vermeiden wir doppelte Arbeit und ermöglichen geordnete
+          Übergaben zwischen den persönlichen und gemeinsamen
+          Arbeitsbereichen.
+        </p>
+      </section>
+
+    </main>
+
+    <footer>
+      <strong>Heimburg erzählt</strong><br>
+      Das digitale Erinnerungsarchiv der Ortschronisten Heimburg
+      <br>
+      <a href="./index.html">Zur öffentlichen Startseite</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL =
+      "https://zxeadmcgfwzycndvjnaj.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    const $ = id => document.getElementById(id);
+
+    function showLoading() {
+      $("loadingView").classList.remove("hidden");
+      $("deniedView").classList.add("hidden");
+      $("dashboard").classList.add("hidden");
+    }
+
+    function showDenied(message) {
+      $("loadingView").classList.add("hidden");
+      $("dashboard").classList.add("hidden");
+      $("deniedView").classList.remove("hidden");
+      $("deniedText").textContent = message;
+    }
+
+    function showDashboard() {
+      $("loadingView").classList.add("hidden");
+      $("deniedView").classList.add("hidden");
+      $("dashboard").classList.remove("hidden");
+    }
+
+    async function initializeDashboard() {
+      showLoading();
+
+      try {
+        const { data: sessionData, error: sessionError } =
+          await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        const user = sessionData.session?.user;
+
+        if (!user) {
+          showDenied(
+            "Sie sind nicht angemeldet. Bitte melden Sie sich zuerst an."
+          );
+          return;
+        }
+
+        const { data: assurance, error: assuranceError } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+        if (assuranceError) throw assuranceError;
+
+        if (assurance.currentLevel !== "aal2") {
+          await supabase.auth.signOut();
+
+          showDenied(
+            "Die Zwei-Faktor-Prüfung wurde nicht vollständig bestätigt. Bitte melden Sie sich erneut an."
+          );
+          return;
+        }
+
+        const { data: profile, error: profileError } =
+          await supabase
+            .from("profiles")
+            .select("id, display_name, role, account_status, two_factor_required")
+            .eq("id", user.id)
+            .single();
+
+        if (profileError) throw profileError;
+
+        const allowedRole =
+          profile.role === "admin" ||
+          profile.role === "chronist";
+
+        if (
+          !allowedRole ||
+          profile.account_status !== "active" ||
+          profile.two_factor_required !== true
+        ) {
+          showDenied(
+            "Dieses Benutzerkonto besitzt keine aktive Berechtigung für den Chronistenbereich."
+          );
+          return;
+        }
+
+        $("userLabel").textContent =
+          (profile.display_name || user.email || "Benutzer") +
+          (profile.role === "admin" ? " · Administrator" : " · Chronist");
+
+        if (profile.role === "admin") {
+          $("adminButton").classList.remove("hidden");
+        }
+
+        showDashboard();
+
+      } catch (error) {
+        console.error(
+          "Prüfung des Chronistenbereichs fehlgeschlagen:",
+          error
+        );
+
+        showDenied(
+          "Die Zugangsprüfung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+        );
+      }
+    }
+
+    $("logoutButton").addEventListener("click", async () => {
+      $("logoutButton").disabled = true;
+
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        $("logoutButton").disabled = false;
+        $("dashboardNotice").textContent =
+          "Abmeldung fehlgeschlagen: " + error.message;
+        $("dashboardNotice").className = "notice error";
+        return;
+      }
+
+      window.location.replace("./auth.html");
+    });
+
+    await initializeDashboard();
+  </script>
+</body>
+</html>
