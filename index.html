@@ -36,7 +36,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Gesamten oberen Seitenbereich dauerhaft sichtbar halten */
     .site-header {
       position: sticky;
       top: 0;
@@ -102,7 +101,6 @@
     nav a { color: var(--green); text-decoration: none; }
     nav a:hover { color: var(--gold); }
 
-    /* Navigationsziele nicht unter dem feststehenden Header verstecken */
     #start,
     #mitmachen,
     #projekt,
@@ -254,7 +252,6 @@
       margin-top: 30px;
     }
 
-    /* Formularfenster über der Homepage */
     .submission-dialog {
       width: min(100% - 24px, 1050px);
       max-width: 1050px;
@@ -460,15 +457,12 @@
         flex-wrap: wrap;
         gap: 15px;
       }
-
-      /* Angepasster Abstand für die Navigation auf Smartphones */
       #start,
       #mitmachen,
       #projekt,
       #chronisten {
         scroll-margin-top: 210px;
       }
-
       .hero { min-height: 430px; padding: 60px 20px; }
       .hero p { font-size: 16px; }
       .cards { grid-template-columns: 1fr; }
@@ -491,7 +485,6 @@
 </head>
 <body>
 
-  <!-- Feststehender oberer Seitenbereich -->
   <div class="site-header">
     <div class="topbar">ORTSCHRONIK HEIMBURG</div>
 
@@ -577,7 +570,6 @@
     </section>
   </main>
 
-  <!-- Das Formular liegt in einem Dialog über der Homepage. -->
   <dialog id="submissionDialog" class="submission-dialog" aria-labelledby="formHeading">
     <div class="dialog-topbar">
       <span>HEIMBURG ERZÄHLT · EINSENDUNG</span>
@@ -676,9 +668,22 @@
                   <option value="normal">Normale Einsendung</option>
                   <option value="confidential">Vertraulich – Identität nur für die Administration</option>
                 </select>
-                <div class="hint">Bei „Vertraulich“ sollen Chronisten die Einsendung ohne Ihre Kontaktdaten bearbeiten können. Die technische Umsetzung wird vor dem öffentlichen Start geprüft.</div>
+                <div class="hint">Bei „Vertraulich“ bleiben Ihre Kontaktdaten ausschließlich für die Administration zugänglich. Chronisten können die Einsendung ohne Ihre Kontaktdaten bearbeiten.</div>
               </div>
             </div>
+
+            <fieldset>
+              <legend>Weitergabe Ihrer Kontaktdaten</legend>
+              <label>
+                <input
+                  type="checkbox"
+                  id="contact_sharing_consent"
+                  name="contact_sharing_consent"
+                  value="true">
+                <span>Ich bin damit einverstanden, dass meine Kontaktdaten den zuständigen Ortschronisten zur Bearbeitung meiner Einsendung zugänglich gemacht werden.</span>
+              </label>
+              <p class="hint">Die Einwilligung ist freiwillig und kann jederzeit widerrufen werden. Ohne Einwilligung bleiben meine Kontaktdaten ausschließlich für die Administratoren zugänglich. Die Bearbeitung meiner Einsendung ist auch ohne diese Einwilligung möglich.</p>
+            </fieldset>
 
             <fieldset>
               <legend>Freigaben für eine mögliche Veröffentlichung</legend>
@@ -892,6 +897,13 @@
       data.append("image_provenance", form.elements.image_provenance.value.trim());
       data.append("contact_mode", form.elements.contact_mode.value);
 
+      // Neue, separate Einwilligung zur Weitergabe der Kontaktdaten.
+      // Ohne gesetztes Häkchen wird ausdrücklich "false" übertragen.
+      data.append(
+        "contact_sharing_consent",
+        form.elements.contact_sharing_consent.checked ? "true" : "false"
+      );
+
       for (const file of files) {
         data.append("photos", file, file.name);
       }
@@ -949,7 +961,6 @@
         form.reset();
         setSubmissionType("photos");
 
-        // Der Rückkehr-Button wird erst nach erfolgreicher Übertragung angezeigt.
         successActions.classList.add("visible");
 
       } catch (error) {
