@@ -24,10 +24,7 @@
 
     * { box-sizing: border-box; }
 
-    /* WICHTIG: Steuert die drei Seitenzustände */
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     body {
       margin: 0;
@@ -132,15 +129,16 @@
 
     .button-light:hover { background: #ded7c8; }
 
+    .button-danger { background: var(--red); }
+    .button-danger:hover { background: #7e3028; }
+
     main {
       width: min(1200px, 92%);
       margin: 0 auto;
       padding: 38px 0 65px;
     }
 
-    .welcome {
-      margin-bottom: 30px;
-    }
+    .welcome { margin-bottom: 30px; }
 
     .eyebrow {
       color: var(--gold);
@@ -263,6 +261,22 @@
       box-shadow: var(--shadow);
     }
 
+    .workspace-card.clickable {
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s, border-color .15s;
+    }
+
+    .workspace-card.clickable:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 24px rgba(50, 50, 30, .11);
+    }
+
+    .workspace-card.clickable:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
     .workspace-icon { font-size: 29px; }
 
     .workspace-card h3 {
@@ -288,6 +302,11 @@
       color: #777267;
       font-size: 11px;
       font-weight: bold;
+    }
+
+    .coming.active {
+      background: #e8f3e8;
+      color: #285d35;
     }
 
     .system-panel {
@@ -370,6 +389,227 @@
 
     .access-denied h1 { font-size: 29px; }
 
+    /* Bürger-Einsendungen */
+
+    .submissions-view {
+      margin-top: 28px;
+    }
+
+    .submissions-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    select, input {
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--paper);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .submission-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .submission-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .submission-row h3 {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 19px;
+      font-weight: normal;
+    }
+
+    .submission-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 15px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .submission-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      background: #eeece4;
+      color: #615d52;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .status-new { background: #e8f0fa; color: #28517b; }
+    .status-in_review { background: #fff1d9; color: #855b16; }
+    .status-in_archive { background: #e8f3e8; color: #285d35; }
+    .status-needs_contact { background: #f8e9e5; color: #8a3026; }
+    .status-completed { background: #e3eee6; color: #285d35; }
+    .status-rejected, .status-deleted { background: #eee5e3; color: #813e35; }
+
+    .empty-state {
+      padding: 45px 22px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .empty-state strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 21px;
+      font-weight: normal;
+    }
+
+    .detail-panel {
+      margin-top: 22px;
+      padding: 25px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding-bottom: 17px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-header h2 {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 25px;
+      font-weight: normal;
+    }
+
+    .detail-section {
+      margin-top: 23px;
+    }
+
+    .detail-section h3 {
+      margin: 0 0 12px;
+      color: var(--green);
+      font-size: 19px;
+      font-weight: normal;
+    }
+
+    .detail-text {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 25px;
+    }
+
+    .detail-field {
+      padding: 11px 0;
+      border-bottom: 1px solid #eee9df;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-field strong {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .media-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: white;
+    }
+
+    .media-card img {
+      display: block;
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .media-card a {
+      display: block;
+      padding: 9px;
+      color: var(--green);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .status-editor {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 25px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
     footer {
       padding: 25px 15px;
       background: var(--green);
@@ -404,13 +644,32 @@
 
       .header-actions button { width: 100%; }
       main { width: 90%; padding-top: 27px; }
-      .metrics, .workspace { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      .metrics, .workspace {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
       .metric { min-height: 125px; padding: 14px; }
       .metric-number { font-size: 27px; }
       .workspace-card { min-height: 220px; padding: 15px; }
       .workspace-card h3 { font-size: 18px; }
       .system-list { grid-template-columns: 1fr; }
-      .section-title { align-items: flex-start; flex-direction: column; }
+
+      .section-title {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .submission-row {
+        grid-template-columns: 1fr;
+      }
+
+      .submission-actions { justify-content: flex-start; }
+      .detail-panel { padding: 17px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .toolbar-left select { flex: 1; }
     }
 
     @media (max-width: 380px) {
@@ -458,166 +717,235 @@
     </header>
 
     <main>
-      <section class="welcome">
+
+      <!-- HAUPT-DASHBOARD -->
+
+      <div id="homeView">
+        <section class="welcome">
+          <div class="eyebrow">Verwaltung und Organisation</div>
+          <h1>Willkommen in der Administration.</h1>
+          <p>
+            Hier laufen die Fäden des digitalen Erinnerungsarchivs zusammen.
+            Verwalten Sie Einsendungen, Benutzer, Chronik und die öffentliche
+            Präsentation von Heimburg erzählt.
+          </p>
+
+          <div class="status-line">
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              Administratorkonto aktiv
+            </div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              Zwei-Faktor-Prüfung bestätigt
+            </div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              Geschützter Bereich
+            </div>
+          </div>
+        </section>
+
+        <div id="dashboardNotice" class="notice"></div>
+
+        <section>
+          <div class="section-title">
+            <h2>Archiv auf einen Blick</h2>
+            <span id="lastUpdated">Daten werden geladen …</span>
+          </div>
+
+          <div class="metrics">
+            <article class="metric">
+              <div class="metric-icon">📥</div>
+              <div class="metric-number" id="countSubmissions">–</div>
+              <div class="metric-label">Einsendungen insgesamt</div>
+            </article>
+
+            <article class="metric">
+              <div class="metric-icon">📚</div>
+              <div class="metric-number" id="countArticles">–</div>
+              <div class="metric-label">Chronik-Beiträge</div>
+            </article>
+
+            <article class="metric">
+              <div class="metric-icon">👥</div>
+              <div class="metric-number" id="countProfiles">–</div>
+              <div class="metric-label">Benutzerkonten</div>
+            </article>
+
+            <article class="metric">
+              <div class="metric-icon">🛡️</div>
+              <div class="metric-number" id="countAudit">–</div>
+              <div class="metric-label">Protokolleinträge</div>
+            </article>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <h2>Verwaltungsbereiche</h2>
+            <span>Schrittweise Erweiterung</span>
+          </div>
+
+          <div class="workspace">
+
+            <article
+              class="workspace-card clickable"
+              id="openSubmissions"
+              role="button"
+              tabindex="0"
+              aria-label="Bürger-Einsendungen öffnen"
+            >
+              <div class="workspace-icon">📥</div>
+              <h3>Bürger-Einsendungen</h3>
+              <p>
+                Neue Erinnerungen, Fotos und Dokumente prüfen,
+                Vorgänge bearbeiten und den Bearbeitungsstand verwalten.
+              </p>
+              <span class="coming active">Jetzt öffnen</span>
+            </article>
+
+            <article class="workspace-card">
+              <div class="workspace-icon">👥</div>
+              <h3>Benutzerverwaltung</h3>
+              <p>
+                Chronistenkonten anlegen, Rollen vergeben,
+                Zugänge freischalten und Benutzerkonten verwalten.
+              </p>
+              <span class="coming">Noch im Aufbau</span>
+            </article>
+
+            <article class="workspace-card">
+              <div class="workspace-icon">🏡</div>
+              <h3>Homepage-Verwaltung</h3>
+              <p>
+                Texte, Bilder und Inhaltsbereiche der öffentlichen
+                Projektseite bearbeiten.
+              </p>
+              <span class="coming">Noch im Aufbau</span>
+            </article>
+
+            <article class="workspace-card">
+              <div class="workspace-icon">📖</div>
+              <h3>Online-Chronik</h3>
+              <p>
+                Historische Beiträge erstellen, redaktionell bearbeiten
+                und nach ausdrücklicher Freigabe veröffentlichen.
+              </p>
+              <span class="coming">Noch im Aufbau</span>
+            </article>
+
+            <article class="workspace-card">
+              <div class="workspace-icon">🖨️</div>
+              <h3>Druckwerkstatt</h3>
+              <p>
+                Später ausgewählte Chronik-Inhalte zu gestalteten
+                Druckdokumenten und Publikationen zusammenstellen.
+              </p>
+              <span class="coming">Späterer Ausbau</span>
+            </article>
+
+            <article class="workspace-card">
+              <div class="workspace-icon">📋</div>
+              <h3>Aktivitätsprotokoll</h3>
+              <p>
+                Nachvollziehen, welche Änderungen im Archiv
+                vorgenommen wurden und welche Benutzer beteiligt waren.
+              </p>
+              <span class="coming">Noch im Aufbau</span>
+            </article>
+
+          </div>
+        </section>
+
+        <section class="system-panel">
+          <h2>Sicherheitsstatus</h2>
+          <div class="system-list">
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Anmeldung über Supabase Auth
+            </div>
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Zwei-Faktor-Stufe AAL2 geprüft
+            </div>
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Administratorrolle geprüft
+            </div>
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Kontostatus geprüft
+            </div>
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Datenbankzugriffe über RLS
+            </div>
+            <div class="system-item">
+              <span class="system-check">✓</span>
+              Keine Service- oder Secret-Keys im Frontend
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- BÜRGER-EINSENDUNGEN -->
+
+      <section id="submissionsView" class="submissions-view hidden">
+
         <div class="eyebrow">Verwaltung und Organisation</div>
-        <h1>Willkommen in der Administration.</h1>
-        <p>
-          Hier laufen die Fäden des digitalen Erinnerungsarchivs zusammen.
-          Verwalten Sie Einsendungen, Benutzer, Chronik und die öffentliche
-          Präsentation von Heimburg erzählt.
+        <h1>Bürger-Einsendungen</h1>
+        <p class="welcome">
+          Hier finden Sie alle eingegangenen Erinnerungen, Geschichten
+          und Fotos. Öffnen Sie einen Vorgang, um die Angaben einzusehen
+          und den Bearbeitungsstand zu ändern.
         </p>
 
-        <div class="status-line">
-          <div class="status-pill">
-            <span class="status-dot"></span>
-            Administratorkonto aktiv
+        <div id="submissionNotice" class="notice"></div>
+
+        <div class="submissions-toolbar">
+          <div class="toolbar-left">
+            <select id="statusFilter" aria-label="Nach Status filtern">
+              <option value="all">Alle Bearbeitungsstände</option>
+              <option value="new">Neu</option>
+              <option value="in_review">In Prüfung</option>
+              <option value="in_archive">Im Archiv</option>
+              <option value="needs_contact">Rückfrage erforderlich</option>
+              <option value="completed">Abgeschlossen</option>
+              <option value="rejected">Abgelehnt</option>
+              <option value="deleted">Gelöscht</option>
+            </select>
+
+            <select id="typeFilter" aria-label="Nach Einsendungsart filtern">
+              <option value="all">Alle Einsendungsarten</option>
+              <option value="photos">Fotos und Bilder</option>
+              <option value="story">Geschichten und Erinnerungen</option>
+            </select>
           </div>
-          <div class="status-pill">
-            <span class="status-dot"></span>
-            Zwei-Faktor-Prüfung bestätigt
-          </div>
-          <div class="status-pill">
-            <span class="status-dot"></span>
-            Geschützter Bereich
+
+          <div class="toolbar-right">
+            <button type="button" class="button-light" id="refreshSubmissions">
+              Liste aktualisieren
+            </button>
+            <button type="button" class="button-light" id="backToDashboard">
+              Zurück zum Dashboard
+            </button>
           </div>
         </div>
-      </section>
 
-      <div id="dashboardNotice" class="notice"></div>
-
-      <section>
         <div class="section-title">
-          <h2>Archiv auf einen Blick</h2>
-          <span id="lastUpdated">Daten werden geladen …</span>
+          <h2>Eingegangene Vorgänge</h2>
+          <span id="submissionCount">Wird geladen …</span>
         </div>
 
-        <div class="metrics">
-          <article class="metric">
-            <div class="metric-icon">📥</div>
-            <div class="metric-number" id="countSubmissions">–</div>
-            <div class="metric-label">Einsendungen insgesamt</div>
-          </article>
-
-          <article class="metric">
-            <div class="metric-icon">📚</div>
-            <div class="metric-number" id="countArticles">–</div>
-            <div class="metric-label">Chronik-Beiträge</div>
-          </article>
-
-          <article class="metric">
-            <div class="metric-icon">👥</div>
-            <div class="metric-number" id="countProfiles">–</div>
-            <div class="metric-label">Benutzerkonten</div>
-          </article>
-
-          <article class="metric">
-            <div class="metric-icon">🛡️</div>
-            <div class="metric-number" id="countAudit">–</div>
-            <div class="metric-label">Protokolleinträge</div>
-          </article>
+        <div id="submissionList" class="submission-list">
+          <div class="loading">Einsendungen werden geladen …</div>
         </div>
+
+        <div id="submissionDetail" class="detail-panel hidden"></div>
+
       </section>
 
-      <section>
-        <div class="section-title">
-          <h2>Verwaltungsbereiche</h2>
-          <span>Schrittweise Erweiterung</span>
-        </div>
-
-        <div class="workspace">
-
-          <article class="workspace-card">
-            <div class="workspace-icon">📥</div>
-            <h3>Bürger-Einsendungen</h3>
-            <p>
-              Neue Erinnerungen, Fotos und Dokumente prüfen,
-              Vorgänge bearbeiten und den Bearbeitungsstand verwalten.
-            </p>
-            <span class="coming">Als Nächstes im Aufbau</span>
-          </article>
-
-          <article class="workspace-card">
-            <div class="workspace-icon">👥</div>
-            <h3>Benutzerverwaltung</h3>
-            <p>
-              Chronistenkonten anlegen, Rollen vergeben,
-              Zugänge freischalten und Benutzerkonten verwalten.
-            </p>
-            <span class="coming">Als Nächstes im Aufbau</span>
-          </article>
-
-          <article class="workspace-card">
-            <div class="workspace-icon">🏡</div>
-            <h3>Homepage-Verwaltung</h3>
-            <p>
-              Texte, Bilder und Inhaltsbereiche der öffentlichen
-              Projektseite bearbeiten.
-            </p>
-            <span class="coming">Als Nächstes im Aufbau</span>
-          </article>
-
-          <article class="workspace-card">
-            <div class="workspace-icon">📖</div>
-            <h3>Online-Chronik</h3>
-            <p>
-              Historische Beiträge erstellen, redaktionell bearbeiten
-              und nach ausdrücklicher Freigabe veröffentlichen.
-            </p>
-            <span class="coming">Als Nächstes im Aufbau</span>
-          </article>
-
-          <article class="workspace-card">
-            <div class="workspace-icon">🖨️</div>
-            <h3>Druckwerkstatt</h3>
-            <p>
-              Später ausgewählte Chronik-Inhalte zu gestalteten
-              Druckdokumenten und Publikationen zusammenstellen.
-            </p>
-            <span class="coming">Späterer Ausbau</span>
-          </article>
-
-          <article class="workspace-card">
-            <div class="workspace-icon">📋</div>
-            <h3>Aktivitätsprotokoll</h3>
-            <p>
-              Nachvollziehen, welche Änderungen im Archiv
-              vorgenommen wurden und welche Benutzer beteiligt waren.
-            </p>
-            <span class="coming">Als Nächstes im Aufbau</span>
-          </article>
-
-        </div>
-      </section>
-
-      <section class="system-panel">
-        <h2>Sicherheitsstatus</h2>
-        <div class="system-list">
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Anmeldung über Supabase Auth
-          </div>
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Zwei-Faktor-Stufe AAL2 geprüft
-          </div>
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Administratorrolle geprüft
-          </div>
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Kontostatus geprüft
-          </div>
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Datenbankzugriffe über RLS
-          </div>
-          <div class="system-item">
-            <span class="system-check">✓</span>
-            Keine Service- oder Secret-Keys im Frontend
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer>
@@ -626,6 +954,7 @@
       <br>
       <a href="./index.html">Zur öffentlichen Startseite</a>
     </footer>
+
   </div>
 
   <script type="module">
@@ -652,6 +981,29 @@
 
     const $ = id => document.getElementById(id);
 
+    let currentUser = null;
+    let currentProfile = null;
+    let allSubmissions = [];
+    let selectedSubmission = null;
+    let selectedContacts = null;
+    let selectedMedia = [];
+    let selectedSignedUrls = [];
+
+    const STATUS_LABELS = {
+      new: "Neu",
+      in_review: "In Prüfung",
+      in_archive: "Im Archiv",
+      needs_contact: "Rückfrage erforderlich",
+      completed: "Abgeschlossen",
+      rejected: "Abgelehnt",
+      deleted: "Gelöscht"
+    };
+
+    const TYPE_LABELS = {
+      photos: "Fotos und Bilder",
+      story: "Geschichten und Erinnerungen"
+    };
+
     function showLoading() {
       $("loadingView").classList.remove("hidden");
       $("deniedView").classList.add("hidden");
@@ -671,15 +1023,43 @@
       $("dashboard").classList.remove("hidden");
     }
 
-    function showNotice(message, type = "info") {
-      const notice = $("dashboardNotice");
+    function showNotice(message, type = "info", elementId = "dashboardNotice") {
+      const notice = $(elementId);
       notice.textContent = message;
       notice.className = "notice " + type;
     }
 
-    function hideNotice() {
-      $("dashboardNotice").className = "notice";
-      $("dashboardNotice").textContent = "";
+    function hideNotice(elementId = "dashboardNotice") {
+      $(elementId).className = "notice";
+      $(elementId).textContent = "";
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Keine Angabe";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) return "Keine Angabe";
+
+      return date.toLocaleString("de-DE", {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
+    }
+
+    function displayCount(elementId, value) {
+      $(elementId).textContent =
+        value === null ? "–" : value.toLocaleString("de-DE");
     }
 
     async function getCount(tableName) {
@@ -693,11 +1073,6 @@
       }
 
       return count ?? 0;
-    }
-
-    function displayCount(elementId, value) {
-      $(elementId).textContent =
-        value === null ? "–" : value.toLocaleString("de-DE");
     }
 
     async function loadMetrics() {
@@ -722,7 +1097,7 @@
         showNotice(
           unavailable +
           " Kennzahl(en) konnten nicht geladen werden. " +
-          "Bitte prüfen Sie die Datenbankberechtigungen und RLS-Regeln.",
+          "Einige Statistik-Tabellen sind möglicherweise noch nicht eingerichtet.",
           "info"
         );
       } else {
@@ -789,6 +1164,9 @@
           return;
         }
 
+        currentUser = user;
+        currentProfile = profile;
+
         $("userLabel").textContent =
           profile.display_name || user.email || "Administrator";
 
@@ -804,6 +1182,520 @@
         );
       }
     }
+
+    function showHome() {
+      $("homeView").classList.remove("hidden");
+      $("submissionsView").classList.add("hidden");
+      selectedSubmission = null;
+      selectedContacts = null;
+      selectedMedia = [];
+      selectedSignedUrls = [];
+      $("submissionDetail").classList.add("hidden");
+    }
+
+    async function openSubmissions() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.remove("hidden");
+      $("submissionDetail").classList.add("hidden");
+
+      await loadSubmissions();
+    }
+
+    function statusTag(status) {
+      const label = STATUS_LABELS[status] || status || "Unbekannt";
+      const cssClass = "status-" + String(status || "").replace(/[^a-z_]/g, "");
+
+      return `<span class="status-tag ${cssClass}">${escapeHTML(label)}</span>`;
+    }
+
+    function renderSubmissionList() {
+      const statusFilter = $("statusFilter").value;
+      const typeFilter = $("typeFilter").value;
+
+      const filtered = allSubmissions.filter(item => {
+        const statusMatch =
+          statusFilter === "all" || item.status === statusFilter;
+
+        const typeMatch =
+          typeFilter === "all" || item.submission_type === typeFilter;
+
+        return statusMatch && typeMatch;
+      });
+
+      $("submissionCount").textContent =
+        filtered.length.toLocaleString("de-DE") +
+        " von " +
+        allSubmissions.length.toLocaleString("de-DE") +
+        " Vorgängen";
+
+      if (!filtered.length) {
+        $("submissionList").innerHTML = `
+          <div class="empty-state">
+            <strong>Keine passenden Einsendungen gefunden</strong>
+            Für die gewählte Filtereinstellung liegen derzeit keine Vorgänge vor.
+          </div>
+        `;
+        return;
+      }
+
+      $("submissionList").innerHTML = filtered.map(item => {
+        const caseNumber = item.case_number
+          ? "HEIM-" + new Date(item.created_at || item.submitted_at || Date.now())
+              .getFullYear() + "-" + String(item.case_number).padStart(5, "0")
+          : "Vorgangsnummer nicht verfügbar";
+
+        const typeLabel =
+          TYPE_LABELS[item.submission_type] || "Einsendung";
+
+        const date = formatDate(item.submitted_at || item.created_at);
+
+        return `
+          <article class="submission-row">
+            <div>
+              <h3>${escapeHTML(item.title || "Ohne Titel")}</h3>
+              <div class="submission-meta">
+                <span>${escapeHTML(caseNumber)}</span>
+                <span>${escapeHTML(typeLabel)}</span>
+                <span>${escapeHTML(item.category || "Keine Kategorie")}</span>
+                <span>${escapeHTML(date)}</span>
+                ${statusTag(item.status)}
+              </div>
+            </div>
+            <div class="submission-actions">
+              <button
+                type="button"
+                class="open-submission"
+                data-id="${escapeHTML(item.id)}"
+              >Vorgang öffnen</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".open-submission").forEach(button => {
+        button.addEventListener("click", () => {
+          openSubmissionDetail(button.dataset.id);
+        });
+      });
+    }
+
+    async function loadSubmissions() {
+      const list = $("submissionList");
+      list.innerHTML = `<div class="loading">Einsendungen werden geladen …</div>`;
+      $("submissionDetail").classList.add("hidden");
+      hideNotice("submissionNotice");
+
+      try {
+        const { data, error } = await supabase
+          .from("submissions")
+          .select(
+            "id, case_number, title, story, category, submission_type, year_from, year_to, depicted_persons, image_provenance, contact_mode, status, assigned_to, submitted_at, created_at, updated_at"
+          )
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        allSubmissions = data || [];
+        renderSubmissionList();
+
+      } catch (error) {
+        console.error("Fehler beim Laden der Einsendungen:", error);
+
+        list.innerHTML = `
+          <div class="empty-state">
+            <strong>Einsendungen konnten nicht geladen werden</strong>
+            ${escapeHTML(error.message || "Unbekannter Datenbankfehler")}
+            <br><br>
+            Bitte prüfen Sie die RLS-Berechtigungen für die Tabelle submissions.
+          </div>
+        `;
+
+        showNotice(
+          "Die Einsendungen konnten nicht geladen werden. Bitte prüfen Sie die Datenbankberechtigungen.",
+          "error",
+          "submissionNotice"
+        );
+      }
+    }
+
+    async function openSubmissionDetail(id) {
+      const submission = allSubmissions.find(item => item.id === id);
+
+      if (!submission) {
+        showNotice(
+          "Der ausgewählte Vorgang wurde in der Liste nicht gefunden.",
+          "error",
+          "submissionNotice"
+        );
+        return;
+      }
+
+      selectedSubmission = submission;
+      selectedContacts = null;
+      selectedMedia = [];
+      selectedSignedUrls = [];
+
+      const detail = $("submissionDetail");
+      detail.classList.remove("hidden");
+      detail.innerHTML = `<div class="loading">Vorgang und zugehörige Daten werden geladen …</div>`;
+
+      try {
+        const [contactResult, mediaResult] = await Promise.all([
+          supabase
+            .from("submission_contacts")
+            .select("full_name, email, phone")
+            .eq("submission_id", id)
+            .maybeSingle(),
+
+          supabase
+            .from("submission_media")
+            .select("id, kind, original_filename, storage_path, mime_type, file_size_bytes, caption, recorded_year, sort_order")
+            .eq("submission_id", id)
+            .order("sort_order", { ascending: true })
+        ]);
+
+        if (contactResult.error) throw contactResult.error;
+        if (mediaResult.error) throw mediaResult.error;
+
+        selectedContacts = contactResult.data || null;
+        selectedMedia = mediaResult.data || [];
+
+        const mediaCards = [];
+
+        for (const media of selectedMedia) {
+          let signedUrl = null;
+
+          const { data: signedData, error: signedError } =
+            await supabase.storage
+              .from("heimburg-private")
+              .createSignedUrl(media.storage_path, 3600);
+
+          if (!signedError && signedData?.signedUrl) {
+            signedUrl = signedData.signedUrl;
+          } else {
+            console.error(
+              "Geschützter Bildlink konnte nicht erstellt werden:",
+              signedError
+            );
+          }
+
+          selectedSignedUrls.push({
+            id: media.id,
+            url: signedUrl
+          });
+
+          mediaCards.push(renderMediaCard(media, signedUrl));
+        }
+
+        renderSubmissionDetail(submission, selectedContacts, mediaCards);
+
+        detail.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+      } catch (error) {
+        console.error("Fehler beim Öffnen des Vorgangs:", error);
+
+        detail.innerHTML = `
+          <div class="empty-state">
+            <strong>Vorgang konnte nicht vollständig geöffnet werden</strong>
+            ${escapeHTML(error.message || "Unbekannter Fehler")}
+          </div>
+        `;
+      }
+    }
+
+    function renderMediaCard(media, signedUrl) {
+      const filename = escapeHTML(
+        media.original_filename || "Datei ohne Namen"
+      );
+
+      if (!signedUrl) {
+        return `
+          <div class="media-card">
+            <div style="padding:20px;text-align:center;color:#8a3026">
+              Bildvorschau nicht verfügbar
+            </div>
+            <div style="padding:9px;font-size:12px">${filename}</div>
+          </div>
+        `;
+      }
+
+      const safeUrl = escapeHTML(signedUrl);
+      const isImage = String(media.mime_type || "").startsWith("image/");
+
+      if (!isImage) {
+        return `
+          <div class="media-card">
+            <div style="padding:20px;text-align:center;font-size:30px">📄</div>
+            <a href="${safeUrl}" target="_blank" rel="noopener">
+              ${filename} – Datei öffnen
+            </a>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="media-card">
+          <a href="${safeUrl}" target="_blank" rel="noopener">
+            <img src="${safeUrl}" alt="${filename}" loading="lazy">
+          </a>
+          <a href="${safeUrl}" target="_blank" rel="noopener">
+            ${filename} – Original öffnen
+          </a>
+        </div>
+      `;
+    }
+
+    function renderSubmissionDetail(item, contact, mediaCards) {
+      const detail = $("submissionDetail");
+
+      const caseNumber = item.case_number
+        ? "HEIM-" + new Date(item.created_at || item.submitted_at || Date.now())
+            .getFullYear() + "-" + String(item.case_number).padStart(5, "0")
+        : "Nicht verfügbar";
+
+      const yearRange = [
+        item.year_from || null,
+        item.year_to || null
+      ].filter(Boolean).join(" bis ") || "Keine Angabe";
+
+      const contactMode = item.contact_mode === "confidential"
+        ? "Vertrauliche Kontaktaufnahme"
+        : "Normale Kontaktaufnahme";
+
+      const contactHTML = contact
+        ? `
+          <div class="detail-grid">
+            <div class="detail-field">
+              <strong>Name</strong>
+              ${escapeHTML(contact.full_name || "Keine Angabe")}
+            </div>
+            <div class="detail-field">
+              <strong>E-Mail</strong>
+              ${escapeHTML(contact.email || "Keine Angabe")}
+            </div>
+            <div class="detail-field">
+              <strong>Telefon</strong>
+              ${escapeHTML(contact.phone || "Keine Angabe")}
+            </div>
+            <div class="detail-field">
+              <strong>Kontaktart</strong>
+              ${escapeHTML(contactMode)}
+            </div>
+          </div>
+        `
+        : `
+          <div class="empty-state">
+            Für diesen Vorgang sind keine Kontaktdaten verfügbar.
+          </div>
+        `;
+
+      const mediaHTML = mediaCards.length
+        ? `<div class="media-grid">${mediaCards.join("")}</div>`
+        : `
+          <div class="empty-state">
+            Für diese Einsendung wurden keine Dateien hochgeladen.
+          </div>
+        `;
+
+      detail.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <h2>${escapeHTML(item.title || "Ohne Titel")}</h2>
+            <div class="submission-meta">
+              <span>${escapeHTML(caseNumber)}</span>
+              <span>${escapeHTML(TYPE_LABELS[item.submission_type] || "Einsendung")}</span>
+              <span>${escapeHTML(formatDate(item.submitted_at || item.created_at))}</span>
+            </div>
+          </div>
+          <div>${statusTag(item.status)}</div>
+        </div>
+
+        <section class="detail-section">
+          <h3>Inhalt der Einsendung</h3>
+          <div class="detail-grid">
+            <div class="detail-field">
+              <strong>Kategorie</strong>
+              ${escapeHTML(item.category || "Keine Angabe")}
+            </div>
+            <div class="detail-field">
+              <strong>Zeitraum</strong>
+              ${escapeHTML(yearRange)}
+            </div>
+            <div class="detail-field">
+              <strong>Abgebildete Personen</strong>
+              ${escapeHTML(item.depicted_persons || "Keine Angabe")}
+            </div>
+            <div class="detail-field">
+              <strong>Herkunft der Bilder</strong>
+              ${escapeHTML(item.image_provenance || "Keine Angabe")}
+            </div>
+          </div>
+          <div class="detail-field">
+            <strong>Beschreibung / Geschichte</strong>
+            <div class="detail-text">${escapeHTML(item.story || "Keine Beschreibung übermittelt.")}</div>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <h3>Kontaktdaten des Einsenders</h3>
+          ${contactHTML}
+        </section>
+
+        <section class="detail-section">
+          <h3>Hochgeladene Bilder und Dateien</h3>
+          ${mediaHTML}
+        </section>
+
+        <section class="detail-section">
+          <h3>Bearbeitungsstand ändern</h3>
+          <p style="color:var(--muted);font-size:13px;line-height:1.5">
+            Wählen Sie den neuen Status für diesen Vorgang aus.
+            Die Änderung wird in der Statushistorie dokumentiert.
+          </p>
+
+          <div class="status-editor">
+            <select id="newSubmissionStatus" aria-label="Neuer Bearbeitungsstand">
+              ${Object.entries(STATUS_LABELS).map(([value, label]) => `
+                <option value="${value}" ${item.status === value ? "selected" : ""}>
+                  ${escapeHTML(label)}
+                </option>
+              `).join("")}
+            </select>
+            <button type="button" id="saveSubmissionStatus">
+              Status speichern
+            </button>
+          </div>
+        </section>
+
+        <div id="detailNotice" class="notice"></div>
+
+        <div class="detail-actions">
+          <button type="button" class="button-light" id="closeSubmissionDetail">
+            Zurück zur Vorgangsliste
+          </button>
+        </div>
+      `;
+
+      $("closeSubmissionDetail").addEventListener("click", () => {
+        detail.classList.add("hidden");
+        $("submissionList").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+
+      $("saveSubmissionStatus").addEventListener("click", saveSubmissionStatus);
+    }
+
+    async function saveSubmissionStatus() {
+      if (!selectedSubmission || !currentUser) return;
+
+      const newStatus = $("newSubmissionStatus").value;
+      const oldStatus = selectedSubmission.status;
+
+      if (newStatus === oldStatus) {
+        showNotice(
+          "Der ausgewählte Status entspricht bereits dem aktuellen Bearbeitungsstand.",
+          "info",
+          "detailNotice"
+        );
+        return;
+      }
+
+      const button = $("saveSubmissionStatus");
+      button.disabled = true;
+      button.textContent = "Wird gespeichert …";
+
+      try {
+        const { error: updateError } = await supabase
+          .from("submissions")
+          .update({
+            status: newStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", selectedSubmission.id);
+
+        if (updateError) throw updateError;
+
+        const { error: historyError } = await supabase
+          .from("submission_status_history")
+          .insert({
+            submission_id: selectedSubmission.id,
+            old_status: oldStatus,
+            new_status: newStatus,
+            changed_by: currentUser.id,
+            change_note: "Statusänderung über die Administratorverwaltung."
+          });
+
+        if (historyError) {
+          console.error("Statushistorie konnte nicht ergänzt werden:", historyError);
+
+          showNotice(
+            "Der Status wurde geändert. Die zusätzliche Statushistorie konnte jedoch nicht gespeichert werden. Bitte prüfen Sie die Berechtigungen der Tabelle submission_status_history.",
+            "info",
+            "detailNotice"
+          );
+        } else {
+          showNotice(
+            "Der Bearbeitungsstand wurde erfolgreich geändert.",
+            "success",
+            "detailNotice"
+          );
+        }
+
+        selectedSubmission.status = newStatus;
+
+        const index = allSubmissions.findIndex(
+          item => item.id === selectedSubmission.id
+        );
+
+        if (index >= 0) {
+          allSubmissions[index].status = newStatus;
+        }
+
+        renderSubmissionList();
+
+        const currentDetail = selectedSubmission;
+        await openSubmissionDetail(currentDetail.id);
+
+      } catch (error) {
+        console.error("Statusänderung fehlgeschlagen:", error);
+
+        showNotice(
+          "Der Status konnte nicht geändert werden: " +
+          (error.message || "Unbekannter Fehler"),
+          "error",
+          "detailNotice"
+        );
+
+      } finally {
+        const currentButton = $("saveSubmissionStatus");
+
+        if (currentButton) {
+          currentButton.disabled = false;
+          currentButton.textContent = "Status speichern";
+        }
+      }
+    }
+
+    $("openSubmissions").addEventListener("click", openSubmissions);
+
+    $("openSubmissions").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openSubmissions();
+      }
+    });
+
+    $("backToDashboard").addEventListener("click", showHome);
+
+    $("refreshSubmissions").addEventListener("click", loadSubmissions);
+
+    $("statusFilter").addEventListener("change", renderSubmissionList);
+    $("typeFilter").addEventListener("change", renderSubmissionList);
 
     $("logoutButton").addEventListener("click", async () => {
       $("logoutButton").disabled = true;
