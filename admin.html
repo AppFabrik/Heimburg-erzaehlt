@@ -1289,6 +1289,10 @@
       Lädt die Einwilligungs- und Freigabeinformationen für einen Vorgang.
       Die Tabelle wird bewusst mit select("*") gelesen, damit keine
       unbekannten oder abweichenden Spaltennamen fest verdrahtet werden.
+
+      WICHTIG:
+      Die Historientabelle besitzt keine Spalte "created_at".
+      Deshalb wird hier bewusst keine Sortierung nach created_at verwendet.
     */
     async function loadContactAccessData(submissionId) {
       const [accessResult, historyResult] = await Promise.all([
@@ -1302,7 +1306,6 @@
           .from("submission_contact_access_history")
           .select("*")
           .eq("submission_id", submissionId)
-          .order("created_at", { ascending: false })
           .limit(20)
       ]);
 
