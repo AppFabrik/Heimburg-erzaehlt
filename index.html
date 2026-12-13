@@ -568,6 +568,7 @@
         <a href="./auth.html" class="button button-outline">Zum Chronistenportal</a>
       </div>
     </section>
+    <div id="managedHomepageSections" aria-live="polite"></div>
   </main>
 
   <dialog id="submissionDialog" class="submission-dialog" aria-labelledby="formHeading">
@@ -721,6 +722,51 @@
     <p>Die Homepage der Ortschronisten Heimburg</p><br>
     <a href="https://heimburg.jimdofree.com/">Zur Heimburger Homepage</a>
   </footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const publicHomepageClient = createClient(
+      "https://zxeadmcgfwzycndvjnaj.supabase.co",
+      "sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI"
+    );
+    const homepageTarget = document.getElementById("managedHomepageSections");
+    const safeText = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[c]);
+    const safeImage = value => {
+      const path = String(value || "").trim();
+      if (!path) return "";
+      if (/^https:\/\//i.test(path) || path.startsWith("./") || path.startsWith("../") || path.startsWith("/")) return path;
+      return "";
+    };
+    async function renderManagedHomepageSections() {
+      try {
+        const { data, error } = await publicHomepageClient
+          .from("homepage_sections")
+          .select("section_key,title,content,image_path,sort_order")
+          .eq("is_enabled", true).eq("is_published", true)
+          .order("sort_order", { ascending: true });
+        if (error) throw error;
+        if (!data?.length) return;
+        homepageTarget.innerHTML = data.map(section => {
+          const image = safeImage(section.image_path);
+          return `<section class="section managed-homepage-section" id="inhalt-${safeText(section.section_key)}">
+            <div class="section-inner">
+              <div class="section-heading">
+                <span>Heimburg erzählt</span>
+                <h2>${safeText(section.title || "Aus Heimburg")}</h2>
+              </div>
+              ${image ? `<img src="${safeText(image)}" alt="" loading="lazy" style="display:block;width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin:0 0 22px">` : ""}
+              <div class="managed-section-copy" style="white-space:pre-line;line-height:1.75">${safeText(section.content || "")}</div>
+            </div>
+          </section>`;
+        }).join("");
+      } catch (error) {
+        console.warn("Zusätzliche Homepage-Inhalte konnten nicht geladen werden:", error);
+      }
+    }
+    renderManagedHomepageSections();
+  </script>
 
   <script>
     // Im Browser darf ausschließlich der öffentliche Publishable Key stehen.
