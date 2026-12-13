@@ -299,28 +299,20 @@
       </div>
 
       <div id="mfaArea" class="hidden">
-        <h2>Zwei-Faktor-Authentifizierung</h2>
-
-        <p>
-          Bitte öffnen Sie Ihre Authenticator-App und geben Sie
-          den aktuellen sechsstelligen Sicherheitscode ein.
-        </p>
-
+        <h2 id="mfaTitle">Zwei-Faktor-Authentifizierung</h2>
+        <p id="mfaDescription">Bitte öffnen Sie Ihre Authenticator-App und geben Sie den aktuellen sechsstelligen Sicherheitscode ein.</p>
+        <div id="enrollmentArea" class="hidden">
+          <p><strong>Authenticator jetzt einrichten</strong></p>
+          <p>Scannen Sie diesen QR-Code mit Ihrer Authenticator-App.</p>
+          <img id="totpQrCode" alt="QR-Code zur Einrichtung" style="display:block;max-width:240px;width:100%;margin:16px auto;background:#fff;padding:10px;border-radius:8px">
+          <p>Alternativer Einrichtungsschlüssel:</p>
+          <p id="totpSecret" style="font-weight:700;overflow-wrap:anywhere;letter-spacing:1px"></p>
+          <p>Geben Sie anschließend den aktuell angezeigten sechsstelligen Code ein.</p>
+        </div>
         <form id="mfaForm">
           <label for="totpCode">Sicherheitscode</label>
-          <input
-            id="totpCode"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxlength="6"
-            required
-            placeholder="000000">
-
-          <button id="verifyButton" type="submit">
-            Code bestätigen
-          </button>
+          <input id="totpCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="000000">
+          <button id="verifyButton" type="submit">Code bestätigen</button>
         </form>
       </div>
 
@@ -561,40 +553,39 @@
     }
 
     async function beginMfa() {
-      const { data: factorData, error: factorError } =
-        await supabase.auth.mfa.listFactors();
-
+      const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
       if (factorError) throw factorError;
-
-      const verifiedFactors = factorData.totp.filter(
-        factor => factor.status === "verified"
-      );
-
-      if (!verifiedFactors.length) {
-        throw new Error(
-          "Für dieses Konto ist noch kein bestätigter Authenticator eingerichtet. Die Administration muss die MFA-Einrichtung prüfen."
-        );
+      const verified = factorData.totp.filter(f => f.status === "verified");
+      if (!verified.length) {
+        for (const factor of factorData.totp.filter(f => f.status !== "verified")) {
+          const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
+          if (error) throw error;
+        }
+        const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Heimburg erzählt" });
+        if (error) throw error;
+        currentFactorId = data.id;
+        currentChallengeId = null;
+        $("totpQrCode").src = data.totp.qr_code;
+        $("totpSecret").textContent = data.totp.secret;
+        $("enrollmentArea").classList.remove("hidden");
+        $("mfaTitle").textContent = "Authenticator erstmalig einrichten";
+        $("mfaDescription").textContent = "Scannen Sie den QR-Code und bestätigen Sie die Einrichtung mit dem sechsstelligen Code. Ohne Bestätigung bleibt der Zugang gesperrt.";
+      } else {
+        currentFactorId = verified[0].id;
+        const { data, error } = await supabase.auth.mfa.challenge({ factorId: currentFactorId });
+        if (error) throw error;
+        currentChallengeId = data.id;
+        $("enrollmentArea").classList.add("hidden");
+        $("mfaTitle").textContent = "Zwei-Faktor-Authentifizierung";
+        $("mfaDescription").textContent = "Bitte öffnen Sie Ihre Authenticator-App und geben Sie den aktuellen sechsstelligen Sicherheitscode ein.";
       }
-
-      const factor = verifiedFactors[0];
-      currentFactorId = factor.id;
-
-      const { data: challengeData, error: challengeError } =
-        await supabase.auth.mfa.challenge({
-          factorId: currentFactorId
-        });
-
-      if (challengeError) throw challengeError;
-
-      currentChallengeId = challengeData.id;
-
       showArea("mfa");
       hideMessage();
       $("totpCode").value = "";
       $("totpCode").focus();
     }
 
-    $("loginForm").addEventListener("submit", async event => {
+        $("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
 
       if (busy) return;
@@ -647,21 +638,16 @@
           throw new Error("Bitte geben Sie einen sechsstelligen Code ein.");
         }
 
-        if (!currentFactorId || !currentChallengeId) {
-          throw new Error(
-            "Die Sicherheitsabfrage ist nicht mehr gültig. Bitte melden Sie sich erneut an."
-          );
+        if (!currentFactorId) throw new Error("Die Authenticator-Einrichtung ist nicht mehr gültig. Bitte melden Sie sich erneut an.");
+        let challengeId = currentChallengeId;
+        if (!challengeId) {
+          const { data, error } = await supabase.auth.mfa.challenge({ factorId: currentFactorId });
+          if (error) throw error;
+          challengeId = data.id;
         }
-
-        const { error: verifyError } =
-          await supabase.auth.mfa.verify({
-            factorId: currentFactorId,
-            challengeId: currentChallengeId,
-            code
-          });
-
+        const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: currentFactorId, challengeId, code });
         if (verifyError) throw verifyError;
-
+        $("enrollmentArea").classList.add("hidden");
         await checkProfile();
 
       } catch (error) {
