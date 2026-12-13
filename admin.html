@@ -2864,6 +2864,18 @@
     $("refreshHomepage").addEventListener("click", loadHomepageSections);
     $("siteSettingsForm").addEventListener("submit", saveSiteSettings);
     $("uploadHomepageMedia").addEventListener("click", uploadHomepageMedia);
+    $("chooseHomepageMedia").addEventListener("click", async () => {
+      const {data,error}=await supabase.storage.from("homepage-media").list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});
+      if(error){showNotice(error.message,"error","homepageNotice");return;}
+      const files=(data||[]).filter(x=>x.name);
+      if(!files.length){showNotice("Bitte zuerst ein Bild im Medienbereich hochladen.","error","homepageNotice");return;}
+      const choice=prompt("Dateiname eines hochgeladenen Bildes eingeben:\n"+files.map(x=>x.name).join("\n"));
+      if(!choice)return;
+      if(!files.some(x=>x.name===choice)){showNotice("Dateiname wurde nicht gefunden.","error","homepageNotice");return;}
+      const {data:url}=supabase.storage.from("homepage-media").getPublicUrl(choice);
+      $("homepageImage").value=url.publicUrl;
+      showNotice("Bild wurde dem Inhaltsbereich zugeordnet. Jetzt den Bereich speichern.","success","homepageNotice");
+    });
     $("backHomepageDashboard").addEventListener("click", showHome);
     $("newHomepageSection").addEventListener("click", () => editHomepageSection(null));
     $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; });
