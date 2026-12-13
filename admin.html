@@ -854,14 +854,14 @@
               <span class="coming active">Jetzt öffnen</span>
             </article>
 
-            <article class="workspace-card">
+            <article class="workspace-card clickable" id="openArticles" role="button" tabindex="0" aria-label="Chronik-Beiträge öffnen">
               <div class="workspace-icon">📖</div>
               <h3>Online-Chronik</h3>
               <p>
                 Historische Beiträge erstellen, redaktionell bearbeiten
                 und nach ausdrücklicher Freigabe veröffentlichen.
               </p>
-              <span class="coming">Noch im Aufbau</span>
+              <span class="coming active">Jetzt öffnen</span>
             </article>
 
             <article class="workspace-card">
@@ -2646,6 +2646,10 @@
     $("auditTableFilter").addEventListener("change", () => renderAudit());
     $("backAuditDashboard").addEventListener("click", showHome);
     $("refreshArticles").addEventListener("click", loadArticles);
+    $("openArticles").addEventListener("click", openArticles);
+    $("openArticles").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openArticles(); }
+    });
     $("newArticle").addEventListener("click", () => editArticle(null));
     $("articleForm").addEventListener("submit", saveArticle);
     $("cancelArticleEdit").addEventListener("click", () => $("articleEditor").classList.add("hidden"));
