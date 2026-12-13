@@ -1222,6 +1222,11 @@
       $("dashboard").classList.add("hidden");
     }
 
+    function setLoadingMessage(message) {
+      const paragraph = $("loadingView")?.querySelector("p");
+      if (paragraph) paragraph.textContent = message;
+    }
+
     function showDenied(message) {
       $("loadingView").classList.add("hidden");
       $("dashboard").classList.add("hidden");
@@ -1353,13 +1358,26 @@
           return;
         }
 
-        const { data: profile, error: profileError } =
-          await supabase
+        setLoadingMessage("Zwei-Faktor-Prüfung erfolgreich. Administratorprofil wird geladen …");
+        const profileController = new AbortController();
+        const profileTimeout = window.setTimeout(() => profileController.abort(), 12000);
+        let profileResult;
+        try {
+          profileResult = await supabase
             .from("profiles")
             .select("id, display_name, role, account_status, two_factor_required")
             .eq("id", user.id)
+            .abortSignal(profileController.signal)
             .single();
-
+        } catch (requestError) {
+          if (profileController.signal.aborted) {
+            throw new Error("Die Datenbank antwortet beim Laden des Administratorprofils nicht innerhalb von 12 Sekunden. Bitte prüfen Sie die Verbindung und die Profil-Berechtigungen (RLS).");
+          }
+          throw requestError;
+        } finally {
+          window.clearTimeout(profileTimeout);
+        }
+        const { data: profile, error: profileError } = profileResult;
         if (profileError) throw profileError;
 
         if (
