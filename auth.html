@@ -801,19 +801,30 @@
     // Passwort-Wiederherstellung erkennen und ausschließlich das deutsche
     // Formular anzeigen. Die normale Anmeldung/MFA bleibt davon getrennt.
     let recoveryMode = false;
+    let recoveryMfaStarted = false;
 
     supabase.auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY") {
         recoveryMode = true;
+        recoveryMfaStarted = false;
         clearRedirect();
+        // Erst nach Abschluss der internen Supabase-Verarbeitung die MFA-Challenge starten.
         window.setTimeout(async () => {
+          if (recoveryMfaStarted) return;
+          recoveryMfaStarted = true;
           try {
             await beginRecoveryMfa();
           } catch (error) {
+            recoveryMfaStarted = false;
             showArea("recovery");
-            showMessage(friendlyError(error), "error");
+            showMessage(
+              "Die Sicherheitsprüfung konnte nicht gestartet werden: " +
+              friendlyError(error) +
+              " Bitte laden Sie die Seite neu und öffnen Sie einen neuen Wiederherstellungslink.",
+              "error"
+            );
           }
-        }, 0);
+        }, 250);
       }
     });
 
@@ -824,20 +835,9 @@
 
         if (error) throw error;
 
-        // Ein gültiger Recovery-Link erzeugt eine Sitzung. Diese darf nicht
-        // in die normale Anmeldung oder MFA-Prüfung umgeleitet werden.
-        const hashParams = new URLSearchParams(
-          window.location.hash.replace(/^#/, "")
-        );
-        const isRecoveryLink =
-          hashParams.get("type") === "recovery" ||
-          new URLSearchParams(window.location.search).get("type") === "recovery";
-
-        if (isRecoveryLink || recoveryMode) {
-          recoveryMode = true;
-          await beginRecoveryMfa();
-          return;
-        }
+        // Recovery-Links werden ausschließlich über PASSWORD_RECOVERY verarbeitet.
+        // So wird die MFA-Challenge nicht doppelt gestartet.
+        if (recoveryMode) return;
 
         if (!data.session) {
           showArea("login");
