@@ -570,6 +570,28 @@
       hideMessage();
     }
 
+    async function beginRecoveryMfa() {
+      const { data: factorData, error: factorError } =
+        await supabase.auth.mfa.listFactors();
+      if (factorError) throw factorError;
+      const verified = factorData.totp.filter(f => f.status === "verified");
+      if (!verified.length) {
+        throw new Error("Für dieses Benutzerkonto ist noch kein bestätigter Authenticator vorhanden. Bitte wenden Sie sich an die Administration.");
+      }
+      currentFactorId = verified[0].id;
+      const { data, error } = await supabase.auth.mfa.challenge({ factorId: currentFactorId });
+      if (error) throw error;
+      currentChallengeId = data.id;
+      $("enrollmentArea").classList.add("hidden");
+      $("mfaTitle").textContent = "Identität bestätigen";
+      $("mfaDescription").textContent = "Bevor das neue Passwort gespeichert werden kann, bestätigen Sie bitte Ihre Identität mit dem sechsstelligen Code aus Ihrer Authenticator-App.";
+      $("verifyButton").textContent = "Identität bestätigen";
+      showArea("mfa");
+      hideMessage();
+      $("totpCode").value = "";
+      $("totpCode").focus();
+    }
+
     async function beginMfa() {
       const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
       if (factorError) throw factorError;
@@ -683,6 +705,12 @@
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
         if (!sessionData.session) throw new Error("Der Wiederherstellungslink ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen Link an.");
+        const { data: assurance, error: assuranceError } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (assuranceError) throw assuranceError;
+        if (assurance.currentLevel !== "aal2") {
+          throw new Error("Bitte bestätigen Sie zuerst den Sicherheitscode aus Ihrer Authenticator-App.");
+        }
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
         $("newPassword").value = "";
@@ -722,7 +750,14 @@
         const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: currentFactorId, challengeId, code });
         if (verifyError) throw verifyError;
         $("enrollmentArea").classList.add("hidden");
-        await checkProfile();
+        if (recoveryMode) {
+          $("verifyButton").textContent = "Code bestätigen";
+          showArea("recovery");
+          hideMessage();
+          $("newPassword").focus();
+        } else {
+          await checkProfile();
+        }
 
       } catch (error) {
         showMessage(friendlyError(error), "error");
@@ -771,8 +806,14 @@
       if (event === "PASSWORD_RECOVERY") {
         recoveryMode = true;
         clearRedirect();
-        showArea("recovery");
-        hideMessage();
+        window.setTimeout(async () => {
+          try {
+            await beginRecoveryMfa();
+          } catch (error) {
+            showArea("recovery");
+            showMessage(friendlyError(error), "error");
+          }
+        }, 0);
       }
     });
 
@@ -794,8 +835,7 @@
 
         if (isRecoveryLink || recoveryMode) {
           recoveryMode = true;
-          showArea("recovery");
-          hideMessage();
+          await beginRecoveryMfa();
           return;
         }
 
