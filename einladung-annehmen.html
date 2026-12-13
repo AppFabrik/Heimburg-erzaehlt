@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#35483d">
+  <title>Einladung annehmen – Heimburg erzählt</title>
+  <style>
+    :root{--green:#35483d;--cream:#f5f1e7;--paper:#fffdf7;--gold:#b28a50;--text:#30362f;--muted:#73766d;--border:#e6dfd0;--red:#9b3028}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--cream);color:var(--text);font-family:Arial,sans-serif;display:grid;place-items:center;padding:22px}
+    main{width:min(100%,520px);background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:clamp(24px,5vw,42px);box-shadow:0 8px 30px #0000000d}
+    .eyebrow{color:var(--gold);font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase}
+    h1{font:normal 32px Georgia,serif;color:var(--green);margin:9px 0}
+    p{line-height:1.6;color:var(--muted);font-size:14px}
+    label{display:block;color:var(--green);font-weight:bold;font-size:13px;margin:18px 0 7px}
+    input{width:100%;padding:13px;border:1px solid #cfc8b9;border-radius:6px;font-size:15px}
+    button{width:100%;margin-top:22px;padding:14px;border:0;border-radius:6px;background:var(--green);color:white;font-weight:bold;font-size:14px;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    #status{display:none;margin-top:18px;padding:13px;border-radius:6px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+    #status.error{display:block;background:#f8e9e5;color:var(--red)}#status.success{display:block;background:#e8f3e8;color:#285d35}
+    .hidden{display:none!important}.hint{font-size:12px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Ortschronik Heimburg</div>
+  <h1>Einladung annehmen</h1>
+  <p>Willkommen bei „Heimburg erzählt“. Lege hier dein persönliches Passwort fest, um deinen Zugang einzurichten.</p>
+  <section id="setup" class="hidden">
+    <label for="password">Neues Passwort</label>
+    <input id="password" type="password" autocomplete="new-password" minlength="12" placeholder="Mindestens 12 Zeichen">
+    <label for="password2">Passwort wiederholen</label>
+    <input id="password2" type="password" autocomplete="new-password" minlength="12" placeholder="Passwort erneut eingeben">
+    <p class="hint">Verwende ein persönliches, nur hier genutztes Passwort.</p>
+    <button id="save" type="button">Passwort festlegen und Einladung abschließen</button>
+  </section>
+  <div id="status">Einladung wird geprüft …</div>
+</main>
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+  const supabase = createClient(
+    "https://zxeadmcgfwzycndvjnaj.supabase.co",
+    "sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI",
+    { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+  );
+  const setup = document.getElementById("setup");
+  const statusBox = document.getElementById("status");
+  const saveButton = document.getElementById("save");
+  const showStatus = (message, type="error") => {
+    statusBox.textContent = message;
+    statusBox.className = type;
+  };
+  let ready = false;
+  try {
+    const params = new URLSearchParams(location.search);
+    const code = params.get("code");
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+      history.replaceState({}, document.title, location.pathname);
+    }
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (!data.session) throw new Error("Der Einladungslink ist ungültig oder abgelaufen. Bitte lass dir eine neue Einladung senden.");
+    ready = true;
+    setup.classList.remove("hidden");
+    statusBox.className = "";
+    statusBox.textContent = "";
+  } catch (error) {
+    showStatus(error?.message || "Die Einladung konnte nicht geprüft werden.");
+  }
+  saveButton.addEventListener("click", async () => {
+    if (!ready) return;
+    const password = document.getElementById("password").value;
+    const password2 = document.getElementById("password2").value;
+    if (password.length < 12) return showStatus("Das Passwort muss mindestens 12 Zeichen lang sein.");
+    if (password !== password2) return showStatus("Die beiden Passwörter stimmen nicht überein.");
+    saveButton.disabled = true;
+    saveButton.textContent = "Wird gespeichert …";
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setup.classList.add("hidden");
+      showStatus("Dein Passwort wurde gespeichert. Deine Einladung ist angenommen. Dein Konto bleibt zunächst ausstehend, bis die Administration es freischaltet. Du kannst jetzt zur Startseite wechseln.", "success");
+      const link = document.createElement("a");
+      link.href = "./";
+      link.textContent = "Zur Startseite";
+      link.style.cssText = "display:inline-block;margin-top:18px;color:#35483d;font-weight:bold";
+      statusBox.appendChild(document.createElement("br"));
+      statusBox.appendChild(link);
+    } catch (error) {
+      showStatus(error?.message || "Das Passwort konnte nicht gespeichert werden.");
+      saveButton.disabled = false;
+      saveButton.textContent = "Passwort festlegen und Einladung abschließen";
+    }
+  });
+</script>
+</body>
+</html>
