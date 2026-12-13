@@ -291,11 +291,26 @@
             Anmelden
           </button>
         </form>
+        <button id="forgotPasswordButton" class="secondary" type="button" style="margin-top:10px">
+          Passwort vergessen?
+        </button>
 
         <div class="hint">
           Der Zugang ist ausschließlich für freigeschaltete
           Benutzerkonten der Ortschronisten vorgesehen.
         </div>
+      </div>
+
+      <div id="recoveryArea" class="hidden">
+        <h2>Neues Passwort festlegen</h2>
+        <p>Bitte vergeben Sie ein neues persönliches Passwort. Verwenden Sie mindestens 12 Zeichen.</p>
+        <form id="recoveryForm">
+          <label for="newPassword">Neues Passwort</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="12" required placeholder="Mindestens 12 Zeichen">
+          <label for="confirmPassword">Neues Passwort wiederholen</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required placeholder="Passwort erneut eingeben">
+          <button id="savePasswordButton" type="submit">Neues Passwort speichern</button>
+        </form>
       </div>
 
       <div id="mfaArea" class="hidden">
@@ -394,6 +409,7 @@
     function showArea(area) {
       $("loginArea").classList.toggle("hidden", area !== "login");
       $("mfaArea").classList.toggle("hidden", area !== "mfa");
+      $("recoveryArea").classList.toggle("hidden", area !== "recovery");
       $("accountArea").classList.toggle("hidden", area !== "account");
     }
 
@@ -401,6 +417,8 @@
       busy = value;
       $("loginButton").disabled = value;
       $("verifyButton").disabled = value;
+      $("forgotPasswordButton").disabled = value;
+      $("savePasswordButton").disabled = value;
     }
 
     function clearRedirect() {
@@ -617,6 +635,62 @@
 
       } catch (error) {
         showArea("login");
+        showMessage(friendlyError(error), "error");
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    $("forgotPasswordButton").addEventListener("click", async () => {
+      const email = $("email").value.trim();
+      if (!email) {
+        showMessage("Bitte geben Sie zuerst Ihre E-Mail-Adresse ein.", "info");
+        $("email").focus();
+        return;
+      }
+      if (busy) return;
+      setBusy(true);
+      hideMessage();
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://appfabrik.github.io/Heimburg-erzaehlt/auth.html"
+        });
+        if (error) throw error;
+        showMessage("Wenn für diese E-Mail-Adresse ein Benutzerkonto besteht, wurde eine E-Mail mit einem sicheren Link zum Zurücksetzen des Passworts versendet. Bitte prüfen Sie auch Ihren Spam-Ordner.", "success");
+      } catch (error) {
+        showMessage(friendlyError(error), "error");
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    $("recoveryForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (busy) return;
+      const password = $("newPassword").value;
+      const confirmation = $("confirmPassword").value;
+      if (password.length < 12) {
+        showMessage("Das neue Passwort muss mindestens 12 Zeichen lang sein.", "error");
+        return;
+      }
+      if (password !== confirmation) {
+        showMessage("Die beiden Passwörter stimmen nicht überein.", "error");
+        return;
+      }
+      setBusy(true);
+      hideMessage();
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!sessionData.session) throw new Error("Der Wiederherstellungslink ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen Link an.");
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        $("newPassword").value = "";
+        $("confirmPassword").value = "";
+        await supabase.auth.signOut();
+        showArea("login");
+        showMessage("Ihr neues Passwort wurde gespeichert. Bitte melden Sie sich jetzt mit Ihrem neuen Passwort an und bestätigen Sie anschließend Ihren Authenticator-Code.", "success");
+      } catch (error) {
         showMessage(friendlyError(error), "error");
       } finally {
         setBusy(false);
