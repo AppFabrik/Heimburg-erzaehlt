@@ -23,6 +23,7 @@
 
     * { box-sizing: border-box; }
     .hidden { display: none !important; }
+    .homepage-settings-panel{margin:0 0 22px;padding:24px}.homepage-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}.homepage-media-item{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--paper);min-width:0}.homepage-media-item img{width:100%;height:145px;object-fit:cover;border-radius:5px}.homepage-media-item strong{display:block;overflow-wrap:anywhere;margin:8px 0}.homepage-media-item .row-actions{display:flex;flex-wrap:wrap;gap:6px}.homepage-media-item button{font-size:12px;padding:8px}
 
     body {
       margin: 0;
@@ -1047,6 +1048,23 @@
         <h1>Homepage-Verwaltung</h1>
         <p class="welcome">Hier verwaltest du zusätzliche Inhaltsbereiche der öffentlichen Startseite. Entwürfe bleiben intern; erst „Veröffentlichen“ macht einen Bereich für Besucher sichtbar.</p>
         <div id="homepageNotice" class="notice"></div>
+        <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Allgemeine Homepage-Einstellungen</h2><span>Gesamter öffentlicher Auftritt</span></div>
+        <p class="welcome">Texte, Farben, Suchmaschinenangaben und zentrale Bilder der gesamten Homepage verwalten. Änderungen werden nach dem Speichern öffentlich sichtbar.</p>
+        <form id="siteSettingsForm"><div class="form-grid">
+        <label>Seitentitel<input id="siteTitle" maxlength="120"></label><label>Unterzeile / Slogan<input id="siteTagline" maxlength="180"></label>
+        <label>Text der oberen Leiste<input id="siteTopbar" maxlength="240"></label><label>Kennzeichnung im Titelbild<input id="siteHeroLabel" maxlength="120"></label>
+        <label>Überschrift im Titelbild<input id="siteHeroTitle" maxlength="180"></label><label>Einleitung im Titelbild<textarea id="siteHeroText" rows="3" maxlength="800"></textarea></label>
+        <label>Text des Hauptbuttons<input id="siteHeroButton" maxlength="80"></label><label>Ziel des Hauptbuttons<input id="siteHeroButtonTarget" maxlength="160"></label>
+        <label>Kontakt-E-Mail<input id="siteEmail" type="email" maxlength="180"></label><label>Fußzeile<input id="siteFooter" maxlength="300"></label>
+        <label>Hauptfarbe<input id="siteColorPrimary" type="color" value="#35483d"></label><label>Akzentfarbe<input id="siteColorAccent" type="color" value="#b28a50"></label>
+        <label>Hintergrundfarbe<input id="siteColorBackground" type="color" value="#f5f1e7"></label><label>Flächenfarbe<input id="siteColorSurface" type="color" value="#fffdf7"></label>
+        <label>SEO-Meta-Beschreibung<textarea id="siteMetaDescription" rows="3" maxlength="320"></textarea></label>
+        <label>Logo-/Kopfbild-URL<input id="siteLogoUrl" maxlength="1000"></label><label>Startbild-URL<input id="siteHeroImageUrl" maxlength="1000"></label>
+        </div><div class="toolbar-right" style="margin-top:18px"><button class="button-primary" type="submit" id="saveSiteSettings">Globale Einstellungen speichern</button></div></form></div>
+        <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Homepage-Bilder und Medien</h2><span>Direkt hochladen</span></div>
+        <p class="welcome">Bilder hier hochladen und anschließend direkt für Logo, Titelbild oder Inhaltsbereiche verwenden.</p>
+        <div class="form-grid"><label>Bilddatei<input type="file" id="homepageMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></label><label>Bildbeschreibung<input id="homepageMediaAlt" maxlength="180"></label></div>
+        <div class="toolbar-right" style="margin-top:14px"><button type="button" class="button-primary" id="uploadHomepageMedia">Bild hochladen</button></div><div id="homepageMediaNotice" class="notice"></div><div id="homepageMediaList" class="homepage-media-grid"></div></div>
         <div class="submissions-toolbar">
           <div class="toolbar-left"><button type="button" class="button-primary" id="newHomepageSection">＋ Neuen Bereich anlegen</button></div>
           <div class="toolbar-right">
@@ -1065,9 +1083,7 @@
               <label>Überschrift
                 <input id="homepageTitle" maxlength="160" placeholder="Überschrift des Bereichs">
               </label>
-              <label>Bildpfad oder Bild-URL
-                <input id="homepageImage" maxlength="1000" placeholder="./images/beispiel.jpg">
-              </label>
+              <label>Bildpfad oder Bild-URL<input id="homepageImage" maxlength="1000" placeholder="Bildadresse einfügen oder aus Medien auswählen"></label><div class="full-width"><button type="button" class="button-light" id="chooseHomepageMedia">Bild aus Medien auswählen</button></div>
               <label>Reihenfolge
                 <input id="homepageOrder" type="number" step="1" value="0">
               </label>
@@ -1397,7 +1413,7 @@
       $("submissionDetail").classList.add("hidden");
     }
 
-    async function openSubmissions() {
+    async async function openSubmissions() {
       $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("usersView").classList.add("hidden");
@@ -2200,7 +2216,7 @@
     }
 
 
-    async function openPrint() {
+    async async function openPrint() {
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
       $("usersView").classList.add("hidden");
@@ -2311,7 +2327,7 @@
       w.document.close();
     }
 
-    async function openAudit() {
+    async async function openAudit() {
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2356,7 +2372,7 @@
         </article>`).join("") : '<div class="empty-state"><strong>Keine Protokolleinträge</strong>Für diese Auswahl liegen keine Aktivitäten vor.</div>';
     }
 
-    async function openHomepage() {
+    async async function openHomepage() {
       $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2368,7 +2384,34 @@
       await loadHomepageSections();
     }
 
-    async function loadHomepageSections() {
+    let homepageSettings = {};
+    async function loadSiteSettings(){
+      const {data,error}=await supabase.from("site_settings").select("settings").eq("id",1).maybeSingle();if(error)throw error;
+      homepageSettings=data?.settings||{};
+      const m={siteTitle:"site_title",siteTagline:"tagline",siteTopbar:"topbar",siteHeroLabel:"hero_label",siteHeroTitle:"hero_title",siteHeroText:"hero_text",siteHeroButton:"hero_button",siteHeroButtonTarget:"hero_button_target",siteEmail:"email",siteFooter:"footer",siteColorPrimary:"color_primary",siteColorAccent:"color_accent",siteColorBackground:"color_background",siteColorSurface:"color_surface",siteMetaDescription:"meta_description",siteLogoUrl:"logo_url",siteHeroImageUrl:"hero_image_url"};
+      for(const [id,k] of Object.entries(m))$(id).value=homepageSettings[k]||$(id).value||"";
+    }
+    async function saveSiteSettings(e){
+      e.preventDefault();const m={siteTitle:"site_title",siteTagline:"tagline",siteTopbar:"topbar",siteHeroLabel:"hero_label",siteHeroTitle:"hero_title",siteHeroText:"hero_text",siteHeroButton:"hero_button",siteHeroButtonTarget:"hero_button_target",siteEmail:"email",siteFooter:"footer",siteColorPrimary:"color_primary",siteColorAccent:"color_accent",siteColorBackground:"color_background",siteColorSurface:"color_surface",siteMetaDescription:"meta_description",siteLogoUrl:"logo_url",siteHeroImageUrl:"hero_image_url"};
+      const settings={...homepageSettings};for(const[id,k]of Object.entries(m))settings[k]=$(id).value.trim();
+      const b=$("saveSiteSettings");b.disabled=true;try{const{error}=await supabase.from("site_settings").upsert({id:1,settings,updated_by:currentProfile.id,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;homepageSettings=settings;showNotice("Homepage-Einstellungen gespeichert.","success","homepageNotice");}catch(x){showNotice("Speichern fehlgeschlagen: "+x.message,"error","homepageNotice");}finally{b.disabled=false;}
+    }
+    async function loadHomepageMedia(){
+      const box=$("homepageMediaList");box.innerHTML='<div class="loading">Medien werden geladen …</div>';
+      try{const{data,error}=await supabase.storage.from("homepage-media").list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});if(error)throw error;
+        box.innerHTML=(data||[]).filter(x=>x.name).map(f=>{const{data:u}=supabase.storage.from("homepage-media").getPublicUrl(f.name);return '<article class="homepage-media-item"><img src="'+escapeHTML(u.publicUrl)+'" alt=""><div><strong>'+escapeHTML(f.name)+'</strong><div class="row-actions"><button type="button" class="button-light" data-use-image="'+escapeHTML(u.publicUrl)+'">Als Startbild</button><button type="button" class="button-light" data-copy-image="'+escapeHTML(u.publicUrl)+'">URL kopieren</button><button type="button" class="button-danger" data-delete-image="'+escapeHTML(f.name)+'">Löschen</button></div></div></article>';}).join("")||'<div class="empty-state">Noch keine Bilder hochgeladen.</div>';
+        box.querySelectorAll("[data-use-image]").forEach(b=>b.onclick=()=>{$("siteHeroImageUrl").value=b.dataset.useImage;showNotice("Startbild ausgewählt. Jetzt globale Einstellungen speichern.","success","homepageMediaNotice");});
+        box.querySelectorAll("[data-copy-image]").forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copyImage);showNotice("Bildadresse kopiert.","success","homepageMediaNotice");});
+        box.querySelectorAll("[data-delete-image]").forEach(b=>b.onclick=async()=>{if(!confirm("Bild endgültig löschen? Bereits verwendete Bildadressen funktionieren danach nicht mehr."))return;const{error}=await supabase.storage.from("homepage-media").remove([b.dataset.deleteImage]);if(error)showNotice(error.message,"error","homepageMediaNotice");else await loadHomepageMedia();});
+      }catch(x){box.innerHTML='<div class="empty-state">Medien konnten nicht geladen werden: '+escapeHTML(x.message)+'</div>';}
+    }
+    async function uploadHomepageMedia(){
+      const file=$("homepageMediaFile").files[0];if(!file)return showNotice("Bitte Bilddatei auswählen.","error","homepageMediaNotice");
+      if(!file.type.startsWith("image/")||file.size>25*1024*1024)return showNotice("Bitte ein Bild bis maximal 25 MB auswählen.","error","homepageMediaNotice");
+      const path=Date.now()+"-"+file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"-");const b=$("uploadHomepageMedia");b.disabled=true;
+      try{const{error}=await supabase.storage.from("homepage-media").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(error)throw error;$("homepageMediaFile").value="";showNotice("Bild erfolgreich hochgeladen.","success","homepageMediaNotice");await loadHomepageMedia();}catch(x){showNotice("Upload fehlgeschlagen: "+x.message,"error","homepageMediaNotice");}finally{b.disabled=false;}
+    }
+        async function loadHomepageSections() {
       $("homepageList").innerHTML = '<div class="loading">Inhaltsbereiche werden geladen …</div>';
       $("refreshHomepage").disabled = true;
       try {
@@ -2484,7 +2527,7 @@
       } catch (error) { showNotice("Löschen fehlgeschlagen: " + error.message, "error", "homepageNotice"); }
     }
 
-    async function openArticles() {
+    async async function openArticles() {
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2624,7 +2667,7 @@
       return data;
     }
 
-    async function openUsers() {
+    async async function openUsers() {
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2819,6 +2862,8 @@
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openHomepage(); }
     });
     $("refreshHomepage").addEventListener("click", loadHomepageSections);
+    $("siteSettingsForm").addEventListener("submit", saveSiteSettings);
+    $("uploadHomepageMedia").addEventListener("click", uploadHomepageMedia);
     $("backHomepageDashboard").addEventListener("click", showHome);
     $("newHomepageSection").addEventListener("click", () => editHomepageSection(null));
     $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; });
