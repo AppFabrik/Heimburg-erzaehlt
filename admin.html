@@ -1331,8 +1331,15 @@
       showLoading();
 
       try {
-        const { data: sessionData, error: sessionError } =
-          await supabase.auth.getSession();
+        setLoadingMessage("Anmeldesitzung wird geladen …");
+        const sessionResult = await Promise.race([
+          supabase.auth.getSession(),
+          new Promise((_, reject) => window.setTimeout(
+            () => reject(new Error("Die Anmeldesitzung antwortet nicht innerhalb von 12 Sekunden. Bitte öffnen Sie die Seite in einem privaten Browserfenster und melden Sie sich erneut an.")),
+            12000
+          ))
+        ]);
+        const { data: sessionData, error: sessionError } = sessionResult;
 
         if (sessionError) throw sessionError;
 
@@ -1345,8 +1352,15 @@
           return;
         }
 
-        const { data: assurance, error: assuranceError } =
-          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        setLoadingMessage("Sicherheitsstufe der Zwei-Faktor-Anmeldung wird geprüft …");
+        const assuranceResult = await Promise.race([
+          supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+          new Promise((_, reject) => window.setTimeout(
+            () => reject(new Error("Die Sicherheitsprüfung antwortet nicht innerhalb von 12 Sekunden. Bitte melden Sie sich erneut an.")),
+            12000
+          ))
+        ]);
+        const { data: assurance, error: assuranceError } = assuranceResult;
 
         if (assuranceError) throw assuranceError;
 
