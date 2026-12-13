@@ -864,14 +864,11 @@
               <span class="coming active">Jetzt öffnen</span>
             </article>
 
-            <article class="workspace-card">
+            <article class="workspace-card clickable" id="openPrint" role="button" tabindex="0" aria-label="Druckwerkstatt öffnen">
               <div class="workspace-icon">🖨️</div>
               <h3>Druckwerkstatt</h3>
-              <p>
-                Später ausgewählte Chronik-Inhalte zu gestalteten
-                Druckdokumenten und Publikationen zusammenstellen.
-              </p>
-              <span class="coming">Späterer Ausbau</span>
+              <p>Chronik-Beiträge zu Druckprojekten zusammenstellen und als druckfähige Dokumente ausgeben.</p>
+              <span class="coming active">Jetzt öffnen</span>
             </article>
 
             <article class="workspace-card clickable" id="openAudit" role="button" tabindex="0" aria-label="Aktivitätsprotokoll öffnen">
@@ -996,6 +993,37 @@
         <div id="userList" class="user-list">
           <div class="empty-state">Benutzer werden geladen …</div>
         </div>
+      </section>
+
+      <section id="printView" class="submissions-view hidden">
+        <div class="eyebrow">Publikationen und Ausdrucke</div>
+        <h1>Druckwerkstatt</h1>
+        <p class="welcome">Stelle Chronik-Beiträge in Projekten zusammen. Projekte bleiben gespeichert und können später weiterbearbeitet und erneut gedruckt werden.</p>
+        <div id="printNotice" class="notice"></div>
+        <div class="submissions-toolbar">
+          <div class="toolbar-left"><button type="button" class="button-primary" id="newPrintProject">＋ Neues Druckprojekt</button></div>
+          <div class="toolbar-right"><button type="button" class="button-light" id="refreshPrint">Aktualisieren</button><button type="button" class="button-light" id="backPrintDashboard">Zurück zum Dashboard</button></div>
+        </div>
+        <div id="printEditor" class="detail-card hidden" style="margin-bottom:22px">
+          <h2 id="printEditorTitle">Druckprojekt anlegen</h2>
+          <form id="printForm">
+            <input type="hidden" id="printProjectId">
+            <label>Titel *<input id="printTitle" maxlength="240" required></label>
+            <label>Beschreibung<textarea id="printDescription" rows="3" maxlength="2000"></textarea></label>
+            <div class="toolbar-right"><button class="button-primary" id="savePrintProject" type="submit">Projekt speichern</button><button class="button-light" id="cancelPrintEdit" type="button">Abbrechen</button></div>
+          </form>
+        </div>
+        <div id="printDetail" class="detail-card hidden" style="margin-bottom:22px">
+          <h2 id="printDetailTitle">Projektinhalt</h2>
+          <div class="submissions-toolbar">
+            <label>Freigegebenen Chronik-Beitrag hinzufügen<select id="printArticleSelect"><option value="">Beitrag auswählen …</option></select></label>
+            <button type="button" class="button-primary" id="addPrintArticle">Beitrag hinzufügen</button>
+            <button type="button" class="button-light" id="printDocument">Druckansicht öffnen</button>
+          </div>
+          <div id="printItemList" class="submission-list"></div>
+        </div>
+        <div class="section-title"><h2>Gespeicherte Druckprojekte</h2><span id="printCount">Wird geladen …</span></div>
+        <div id="printProjectList" class="submission-list"><div class="loading">Projekte werden geladen …</div></div>
       </section>
 
       <section id="auditView" class="submissions-view hidden">
@@ -1153,6 +1181,9 @@
     let selectedSignedUrls = [];
     let selectedContactAccess = null;
     let selectedContactHistory = [];
+    let activePrintProject = null;
+    let activePrintItems = [];
+    let activePrintArticles = [];
 
     const STATUS_LABELS = {
       new: "Neu",
@@ -1351,6 +1382,7 @@
       $("submissionsView").classList.remove("detail-open");
       $("usersView").classList.add("hidden");
       $("auditView").classList.add("hidden");
+      $("printView").classList.add("hidden");
       $("articlesView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homepageEditor").classList.add("hidden");
@@ -1366,6 +1398,7 @@
     }
 
     async function openSubmissions() {
+      $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("usersView").classList.add("hidden");
       $("auditView").classList.add("hidden");
@@ -2167,7 +2200,119 @@
     }
 
 
+    async function openPrint() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.add("hidden");
+      $("usersView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
+      $("homepageView").classList.add("hidden");
+      $("printView").classList.remove("hidden");
+      $("printEditor").classList.add("hidden");
+      $("printDetail").classList.add("hidden");
+      await loadPrintProjects();
+    }
+
+    async function loadPrintProjects() {
+      $("printProjectList").innerHTML='<div class="loading">Druckprojekte werden geladen …</div>';
+      try {
+        const {data,error}=await supabase.from("print_projects").select("id,title,description,is_archived,updated_at").order("updated_at",{ascending:false});
+        if(error) throw error;
+        const rows=data||[];
+        $("printCount").textContent=rows.length+" Projekte";
+        $("printProjectList").innerHTML=rows.length?rows.map(p=>`<article class="submission-row"><div><h3>${escapeHTML(p.title)}</h3><div class="submission-meta"><span>${p.is_archived?"Archiviert":"Aktiv"}</span><span>Geändert: ${escapeHTML(formatDate(p.updated_at))}</span></div><p>${escapeHTML(p.description||"Keine Beschreibung")}</p></div><div class="row-actions"><button class="button-light" type="button" data-print-open="${p.id}">Öffnen</button><button class="button-light" type="button" data-print-edit="${p.id}">Bearbeiten</button><button class="button-light" type="button" data-print-archive="${p.id}">${p.is_archived?"Reaktivieren":"Archivieren"}</button></div></article>`).join(""):'<div class="empty-state"><strong>Noch keine Druckprojekte</strong>Lege ein Projekt an, um Beiträge für eine Publikation zu sammeln.</div>';
+        $("printProjectList").querySelectorAll("[data-print-open]").forEach(b=>b.addEventListener("click",()=>openPrintProject(rows.find(x=>x.id===b.dataset.printOpen))));
+        $("printProjectList").querySelectorAll("[data-print-edit]").forEach(b=>b.addEventListener("click",()=>editPrintProject(rows.find(x=>x.id===b.dataset.printEdit))));
+        $("printProjectList").querySelectorAll("[data-print-archive]").forEach(b=>b.addEventListener("click",()=>togglePrintArchive(rows.find(x=>x.id===b.dataset.printArchive))));
+      } catch(e) { $("printProjectList").innerHTML='<div class="empty-state">Druckprojekte konnten nicht geladen werden: '+escapeHTML(e.message)+'</div>'; }
+    }
+
+    function editPrintProject(p) {
+      $("printEditor").classList.remove("hidden"); $("printDetail").classList.add("hidden");
+      $("printEditorTitle").textContent=p?"Druckprojekt bearbeiten":"Neues Druckprojekt";
+      $("printProjectId").value=p?.id||""; $("printTitle").value=p?.title||""; $("printDescription").value=p?.description||"";
+      $("printEditor").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function savePrintProject(e) {
+      e.preventDefault();
+      const id=$("printProjectId").value;
+      const payload={title:$("printTitle").value.trim(),description:$("printDescription").value.trim()||null,updated_at:new Date().toISOString()};
+      if(!payload.title){showNotice("Bitte einen Projekttitel eingeben.","error","printNotice");return;}
+      $("savePrintProject").disabled=true;
+      try {
+        const q=id?supabase.from("print_projects").update(payload).eq("id",id):supabase.from("print_projects").insert({...payload,created_by:currentUser.id});
+        const {error}=await q;if(error)throw error;
+        $("printEditor").classList.add("hidden");showNotice("Druckprojekt gespeichert.","success","printNotice");await loadPrintProjects();
+      } catch(e){showNotice("Speichern fehlgeschlagen: "+e.message,"error","printNotice");}
+      finally{$("savePrintProject").disabled=false;}
+    }
+
+    async function togglePrintArchive(p) {
+      if(!p||!confirm(p.is_archived?"Projekt reaktivieren?":"Projekt archivieren?"))return;
+      const {error}=await supabase.from("print_projects").update({is_archived:!p.is_archived,updated_at:new Date().toISOString()}).eq("id",p.id);
+      if(error)showNotice(error.message,"error","printNotice");else await loadPrintProjects();
+    }
+
+    async function openPrintProject(p) {
+      if(!p)return;
+      activePrintProject=p;
+      $("printDetail").classList.remove("hidden");$("printEditor").classList.add("hidden");
+      $("printDetailTitle").textContent=p.title;
+      const [{data:items,error},{data:articles,error:articleError}]=await Promise.all([
+        supabase.from("print_project_items").select("id,article_id,sort_order,item_type,custom_content").eq("project_id",p.id).order("sort_order"),
+        supabase.from("chronicle_articles").select("id,title,subtitle,article_text,category,historical_date,location").eq("status","published").eq("release_confirmed",true).order("title")
+      ]);
+      if(error||articleError){showNotice((error||articleError).message,"error","printNotice");return;}
+      activePrintItems=items||[];activePrintArticles=articles||[];
+      $("printArticleSelect").innerHTML='<option value="">Beitrag auswählen …</option>'+activePrintArticles.map(a=>'<option value="'+a.id+'">'+escapeHTML(a.title)+'</option>').join("");
+      renderPrintItems();
+      $("printDetail").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    function renderPrintItems() {
+      const byId=new Map(activePrintArticles.map(a=>[a.id,a]));
+      $("printItemList").innerHTML=activePrintItems.length?activePrintItems.map((it,index)=>{
+        const a=byId.get(it.article_id);const title=a?.title||it.custom_content?.title||"Inhalt";
+        return `<article class="submission-row"><div><h3>${escapeHTML(title)}</h3><div class="submission-meta"><span>Position ${index+1}</span><span>${escapeHTML(it.item_type)}</span></div></div><div class="row-actions"><button class="button-light" data-print-up="${it.id}" type="button" ${index===0?"disabled":""}>↑</button><button class="button-light" data-print-down="${it.id}" type="button" ${index===activePrintItems.length-1?"disabled":""}>↓</button><button class="button-danger" data-print-remove="${it.id}" type="button">Entfernen</button></div></article>`;
+      }).join(""):'<div class="empty-state">Noch keine Inhalte im Projekt.</div>';
+      $("printItemList").querySelectorAll("[data-print-remove]").forEach(b=>b.addEventListener("click",()=>removePrintItem(b.dataset.printRemove)));
+      $("printItemList").querySelectorAll("[data-print-up]").forEach(b=>b.addEventListener("click",()=>movePrintItem(b.dataset.printUp,-1)));
+      $("printItemList").querySelectorAll("[data-print-down]").forEach(b=>b.addEventListener("click",()=>movePrintItem(b.dataset.printDown,1)));
+    }
+
+    async function addPrintArticle() {
+      const articleId=$("printArticleSelect").value;if(!articleId||!activePrintProject)return;
+      if(activePrintItems.some(x=>x.article_id===articleId)){showNotice("Dieser Beitrag ist bereits enthalten.","info","printNotice");return;}
+      const {error}=await supabase.from("print_project_items").insert({project_id:activePrintProject.id,article_id:articleId,item_type:"article",sort_order:activePrintItems.length});
+      if(error)showNotice("Beitrag konnte nicht hinzugefügt werden: "+error.message,"error","printNotice");else await openPrintProject(activePrintProject);
+    }
+
+    async function removePrintItem(id) {
+      if(!confirm("Diesen Inhalt aus dem Druckprojekt entfernen?"))return;
+      const {error}=await supabase.from("print_project_items").delete().eq("id",id);
+      if(error)showNotice(error.message,"error","printNotice");else await openPrintProject(activePrintProject);
+    }
+
+    async function movePrintItem(id,direction) {
+      const index=activePrintItems.findIndex(x=>x.id===id),other=index+direction;if(index<0||other<0||other>=activePrintItems.length)return;
+      const a=activePrintItems[index],b=activePrintItems[other];
+      const first=await supabase.from("print_project_items").update({sort_order:b.sort_order}).eq("id",a.id);
+      const second=await supabase.from("print_project_items").update({sort_order:a.sort_order}).eq("id",b.id);
+      if(first.error||second.error)showNotice((first.error||second.error).message,"error","printNotice");else await openPrintProject(activePrintProject);
+    }
+
+    function printCurrentProject() {
+      if(!activePrintProject)return;
+      const byId=new Map(activePrintArticles.map(a=>[a.id,a]));
+      const content=activePrintItems.map(it=>{const a=byId.get(it.article_id);return a?`<article><h2>${escapeHTML(a.title)}</h2>${a.subtitle?'<h3>'+escapeHTML(a.subtitle)+'</h3>':''}<p class="meta">${escapeHTML([a.historical_date,a.location,a.category].filter(Boolean).join(" · "))}</p><div>${escapeHTML(a.article_text).replace(/\n/g,"<br>")}</div></article>`:"";}).join("");
+      const w=window.open("","_blank");if(!w){showNotice("Bitte Pop-ups für diese Seite erlauben.","error","printNotice");return;}
+      w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>'+escapeHTML(activePrintProject.title)+'</title><style>body{font-family:Georgia,serif;color:#26251f;max-width:780px;margin:40px auto;line-height:1.6}h1{font-size:30px;border-bottom:2px solid #b28a50;padding-bottom:12px}h2{font-size:23px;margin-top:35px}h3{font-weight:normal;font-style:italic}.meta{color:#666;font-size:13px;border-bottom:1px solid #ddd;padding-bottom:8px}article{break-inside:avoid;margin-bottom:32px}@media print{body{margin:18mm auto}}</style></head><body><h1>'+escapeHTML(activePrintProject.title)+'</h1><p>'+escapeHTML(activePrintProject.description||"")+'</p>'+content+'<script>window.onload=()=>window.print()<\/script></body></html>');
+      w.document.close();
+    }
+
     async function openAudit() {
+      $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2212,6 +2357,7 @@
     }
 
     async function openHomepage() {
+      $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
       $("usersView").classList.add("hidden");
@@ -2339,6 +2485,7 @@
     }
 
     async function openArticles() {
+      $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2478,6 +2625,7 @@
     }
 
     async function openUsers() {
+      $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2642,6 +2790,15 @@
     $("metricArticles").addEventListener("click", openArticles);
     $("metricProfiles").addEventListener("click", openUsers);
     $("metricAudit").addEventListener("click", openAudit);
+    $("openPrint").addEventListener("click", openPrint);
+    $("openPrint").addEventListener("keydown", event => { if(event.key==="Enter"||event.key===" "){event.preventDefault();openPrint();} });
+    $("newPrintProject").addEventListener("click",()=>editPrintProject(null));
+    $("printForm").addEventListener("submit",savePrintProject);
+    $("cancelPrintEdit").addEventListener("click",()=>$("printEditor").classList.add("hidden"));
+    $("refreshPrint").addEventListener("click",loadPrintProjects);
+    $("backPrintDashboard").addEventListener("click",showHome);
+    $("addPrintArticle").addEventListener("click",addPrintArticle);
+    $("printDocument").addEventListener("click",printCurrentProject);
     $("refreshAudit").addEventListener("click", loadAudit);
     $("openAudit").addEventListener("click", openAudit);
     $("openAudit").addEventListener("keydown", event => {
