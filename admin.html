@@ -1064,12 +1064,48 @@
       <section id="articlesView" class="submissions-view hidden">
         <div class="eyebrow">Redaktion und Veröffentlichung</div>
         <h1>Chronik-Beiträge</h1>
-        <p class="welcome">Übersicht der angelegten Chronik-Beiträge. Die redaktionelle Bearbeitung und Veröffentlichung wird im nächsten Ausbauschritt ergänzt.</p>
+        <p class="welcome">Beiträge bearbeiten, redaktionell prüfen und nach bestätigter Freigabe veröffentlichen.</p>
         <div id="articlesNotice" class="notice"></div>
-        <div class="submissions-toolbar"><div class="toolbar-right">
-          <button type="button" class="button-light" id="refreshArticles">Aktualisieren</button>
-          <button type="button" class="button-light" id="backArticlesDashboard">Zurück zum Dashboard</button>
-        </div></div>
+        <div class="submissions-toolbar">
+          <div class="toolbar-left"><button type="button" class="button-primary" id="newArticle">＋ Neuen Beitrag anlegen</button></div>
+          <div class="toolbar-right">
+            <button type="button" class="button-light" id="refreshArticles">Aktualisieren</button>
+            <button type="button" class="button-light" id="backArticlesDashboard">Zurück zum Dashboard</button>
+          </div>
+        </div>
+        <div id="articleEditor" class="detail-card hidden" style="margin-bottom:22px">
+          <h2 id="articleEditorTitle">Chronik-Beitrag anlegen</h2>
+          <form id="articleForm">
+            <input type="hidden" id="articleId">
+            <div class="form-grid">
+              <label>Titel *<input id="articleTitle" maxlength="240" required></label>
+              <label>Untertitel<input id="articleSubtitle" maxlength="400"></label>
+              <label>Kategorie<input id="articleCategory" maxlength="120" placeholder="z. B. Ortsgeschichte"></label>
+              <label>Historische Zeitangabe<input id="articleHistoricalDate" maxlength="160" placeholder="z. B. um 1950"></label>
+              <label>Ort / Bezug<input id="articleLocation" maxlength="240"></label>
+              <label>Redaktioneller Status
+                <select id="articleStatus">
+                  <option value="draft">Entwurf</option>
+                  <option value="in_review">In Prüfung</option>
+                  <option value="approved">Freigegeben</option>
+                  <option value="published">Veröffentlicht</option>
+                  <option value="withdrawn">Zurückgezogen</option>
+                </select>
+              </label>
+              <label class="full-width">Beitragstext *
+                <textarea id="articleText" rows="12" maxlength="60000" required placeholder="Chronik-Beitrag …"></textarea>
+              </label>
+            </div>
+            <div style="margin:15px 0">
+              <label><input type="checkbox" id="articleReleaseConfirmed"> Veröffentlichungsrechte und Freigabe sind ausdrücklich bestätigt</label>
+              <p class="hint">Eine Veröffentlichung ist nur möglich, wenn diese Freigabe bestätigt wurde. Die Bestätigung wird mit Benutzer und Zeitpunkt gespeichert.</p>
+            </div>
+            <div class="toolbar-right">
+              <button type="submit" class="button-primary" id="saveArticle">Beitrag speichern</button>
+              <button type="button" class="button-light" id="cancelArticleEdit">Abbrechen</button>
+            </div>
+          </form>
+        </div>
         <div class="section-title"><h2>Vorhandene Beiträge</h2><span id="articleCount">Wird geladen …</span></div>
         <div id="articleList" class="submission-list"><div class="loading">Beiträge werden geladen …</div></div>
       </section>
@@ -2309,6 +2345,7 @@
       $("usersView").classList.add("hidden");
       $("auditView").classList.add("hidden");
       $("articlesView").classList.remove("hidden");
+      $("articleEditor").classList.add("hidden");
       await loadArticles();
     }
 
@@ -2317,19 +2354,97 @@
       $("refreshArticles").disabled = true;
       try {
         const { data, error } = await supabase.from("chronicle_articles")
-          .select("id, title, subtitle, category, historical_date, status, release_confirmed, published_at, updated_at")
+          .select("id,title,subtitle,article_text,category,historical_date,location,status,release_confirmed,release_confirmed_by,release_confirmed_at,published_at,updated_at")
           .order("updated_at", { ascending: false }).limit(300);
         if (error) throw error;
         const rows = data || [];
         $("articleCount").textContent = rows.length + " Beiträge";
-        $("articleList").innerHTML = rows.length ? rows.map(row => `
-          <article class="submission-row"><div><h3>${escapeHTML(row.title || "Ohne Titel")}</h3>
-          <div class="submission-meta"><span>${escapeHTML(row.category || "Ohne Kategorie")}</span><span>${escapeHTML(row.historical_date || "Zeitangabe offen")}</span><span>Status: ${escapeHTML(row.status || "unbekannt")}</span><span>${row.release_confirmed ? "Freigabe bestätigt" : "Noch nicht freigegeben"}</span><span>Zuletzt geändert: ${escapeHTML(formatDate(row.updated_at))}</span></div>
-          ${row.subtitle ? '<p>' + escapeHTML(row.subtitle) + '</p>' : ''}</div></article>`).join("") : '<div class="empty-state"><strong>Noch keine Chronik-Beiträge</strong>Es wurden bisher keine Beiträge angelegt.</div>';
+        $("articleList").innerHTML = rows.length ? rows.map(row => {
+          const statusNames = {draft:"Entwurf",in_review:"In Prüfung",approved:"Freigegeben",published:"Veröffentlicht",withdrawn:"Zurückgezogen"};
+          return `<article class="submission-row">
+            <div><h3>${escapeHTML(row.title || "Ohne Titel")}</h3>
+              <div class="submission-meta">
+                <span>${escapeHTML(row.category || "Ohne Kategorie")}</span>
+                <span>${escapeHTML(row.historical_date || "Zeitangabe offen")}</span>
+                <span>Status: ${escapeHTML(statusNames[row.status] || row.status || "unbekannt")}</span>
+                <span>${row.release_confirmed ? "Freigabe bestätigt" : "Noch nicht freigegeben"}</span>
+                <span>Geändert: ${escapeHTML(formatDate(row.updated_at))}</span>
+              </div>
+              ${row.subtitle ? '<p>' + escapeHTML(row.subtitle) + '</p>' : ''}
+            </div>
+            <div class="row-actions"><button type="button" class="button-light" data-article-edit="${row.id}">Bearbeiten</button></div>
+          </article>`;
+        }).join("") : '<div class="empty-state"><strong>Noch keine Chronik-Beiträge</strong>Du kannst hier einen Beitrag anlegen.</div>';
+        $("articleList").querySelectorAll("[data-article-edit]").forEach(button => button.addEventListener("click", () => editArticle(rows.find(row => row.id === button.dataset.articleEdit))));
       } catch (error) {
         $("articleList").innerHTML = '<div class="empty-state">Chronik-Beiträge konnten nicht geladen werden.</div>';
         showNotice("Beiträge konnten nicht geladen werden: " + error.message, "error", "articlesNotice");
       } finally { $("refreshArticles").disabled = false; }
+    }
+
+    function editArticle(row) {
+      $("articleEditor").classList.remove("hidden");
+      $("articleEditorTitle").textContent = row ? "Chronik-Beitrag bearbeiten" : "Neuen Chronik-Beitrag anlegen";
+      $("articleId").value = row?.id || "";
+      $("articleTitle").value = row?.title || "";
+      $("articleSubtitle").value = row?.subtitle || "";
+      $("articleCategory").value = row?.category || "";
+      $("articleHistoricalDate").value = row?.historical_date || "";
+      $("articleLocation").value = row?.location || "";
+      $("articleText").value = row?.article_text || "";
+      $("articleStatus").value = row?.status || "draft";
+      $("articleReleaseConfirmed").checked = Boolean(row?.release_confirmed);
+      $("articleEditor").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function saveArticle(event) {
+      event.preventDefault();
+      const id = $("articleId").value;
+      const status = $("articleStatus").value;
+      const releaseConfirmed = $("articleReleaseConfirmed").checked;
+      if (status === "published" && !releaseConfirmed) {
+        showNotice("Der Beitrag kann erst veröffentlicht werden, wenn die Veröffentlichungsfreigabe bestätigt ist.", "error", "articlesNotice");
+        return;
+      }
+      const payload = {
+        title: $("articleTitle").value.trim(),
+        subtitle: $("articleSubtitle").value.trim() || null,
+        category: $("articleCategory").value.trim() || null,
+        historical_date: $("articleHistoricalDate").value.trim() || null,
+        location: $("articleLocation").value.trim() || null,
+        article_text: $("articleText").value.trim(),
+        status,
+        release_confirmed: releaseConfirmed,
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.title || !payload.article_text) {
+        showNotice("Titel und Beitragstext sind Pflichtfelder.", "error", "articlesNotice");
+        return;
+      }
+      if (releaseConfirmed) {
+        payload.release_confirmed_by = currentUser.id;
+        payload.release_confirmed_at = new Date().toISOString();
+      } else {
+        payload.release_confirmed_by = null;
+        payload.release_confirmed_at = null;
+      }
+      if (status === "published") payload.published_at = new Date().toISOString();
+      else payload.published_at = null;
+      $("saveArticle").disabled = true;
+      try {
+        const query = id
+          ? supabase.from("chronicle_articles").update(payload).eq("id", id)
+          : supabase.from("chronicle_articles").insert({...payload,author_id:currentUser.id});
+        const {error} = await query;
+        if (error) throw error;
+        showNotice(status === "published" ? "Beitrag gespeichert und veröffentlicht." : "Beitrag gespeichert.", "success", "articlesNotice");
+        $("articleForm").reset();
+        $("articleEditor").classList.add("hidden");
+        await loadArticles();
+        await loadMetrics();
+      } catch (error) {
+        showNotice("Speichern fehlgeschlagen: " + error.message, "error", "articlesNotice");
+      } finally { $("saveArticle").disabled = false; }
     }
 
     const USER_ROLE_LABELS = { admin: "Administrator", chronist: "Chronist", readonly: "Lesender Zugang" };
@@ -2531,6 +2646,9 @@
     $("auditTableFilter").addEventListener("change", () => renderAudit());
     $("backAuditDashboard").addEventListener("click", showHome);
     $("refreshArticles").addEventListener("click", loadArticles);
+    $("newArticle").addEventListener("click", () => editArticle(null));
+    $("articleForm").addEventListener("submit", saveArticle);
+    $("cancelArticleEdit").addEventListener("click", () => $("articleEditor").classList.add("hidden"));
     $("openHomepage").addEventListener("click", openHomepage);
     $("openHomepage").addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openHomepage(); }
