@@ -2381,7 +2381,7 @@
       $("articlesView").classList.add("hidden");
       $("homepageView").classList.remove("hidden");
       $("homepageEditor").classList.add("hidden");
-      await loadHomepageSections();
+      await Promise.all([loadHomepageSections(), loadSiteSettings(), loadHomepageMedia()]);
     }
 
     let homepageSettings = {};
