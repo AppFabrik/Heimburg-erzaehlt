@@ -326,6 +326,30 @@
       line-height: 1.6;
     }
 
+
+    .work-panel{margin-top:30px;padding:22px;border:1px solid var(--border);border-radius:9px;background:var(--paper);box-shadow:var(--shadow)}
+    .work-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}
+    .work-toolbar select,.work-toolbar input,.detail-fields textarea,.detail-fields select{min-height:42px;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:#fffdf7;color:var(--text);font:14px Arial,sans-serif}
+    .work-toolbar input{flex:1;min-width:190px}
+    .work-list{display:grid;gap:12px}
+    .work-item{padding:16px;border:1px solid var(--border);border-radius:8px;background:#fff}
+    .work-item-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .work-item h3{margin:0 0 7px;color:var(--green);font-size:19px;font-weight:normal}
+    .work-meta{color:var(--muted);font-size:12px;line-height:1.6}
+    .work-item p{margin:10px 0;color:var(--text);font-size:14px;line-height:1.55;white-space:pre-wrap}
+    .work-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .tag{display:inline-block;padding:5px 9px;border-radius:20px;background:#eeeae0;color:#465548;font-size:11px;font-weight:bold}
+    .tag.new{background:#e8f0e8}.tag.mine{background:#e7edf4}.tag.done{background:#eeeae0}
+    .detail-fields{display:grid;gap:12px;margin-top:15px}
+    .detail-fields label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:bold}
+    .detail-fields textarea{min-height:110px;resize:vertical;line-height:1.5}
+    .note-item{padding:12px;border-left:3px solid var(--gold);background:#f7f4ec;margin:8px 0;font-size:13px;line-height:1.5}
+    .note-item small{display:block;color:var(--muted);margin-top:5px}
+    .work-empty{padding:28px;text-align:center;color:var(--muted);background:#faf8f2;border-radius:8px}
+    .media-preview{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .media-preview img{width:150px;height:115px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+    @media(max-width:600px){.work-panel{padding:15px}.work-toolbar>*{width:100%}.work-actions button{flex:1}}
+
     .notice {
       display: none;
       margin: 18px 0;
@@ -632,6 +656,30 @@
         </div>
       </section>
 
+
+      <section class="work-panel" id="centralInbox">
+        <div class="eyebrow">Gemeinsamer Eingang</div>
+        <div class="section-title"><h2>Zentrale Bürger-Einsendungen</h2><span id="inboxCount">Wird geladen …</span></div>
+        <p class="welcome">Hier sehen Sie neue und noch nicht zugewiesene Einsendungen. Übernehmen Sie einen Vorgang, sobald Sie mit der Bearbeitung beginnen möchten. Bereits übernommene Vorgänge bleiben für das Team sichtbar.</p>
+        <div class="work-toolbar">
+          <select id="inboxType"><option value="all">Alle Einsendungsarten</option><option value="photos">Fotos und Bilder</option><option value="story">Geschichten und Erinnerungen</option></select>
+          <input id="inboxSearch" type="search" placeholder="Vorgänge durchsuchen …" aria-label="Vorgänge durchsuchen">
+          <button type="button" class="button-light" id="refreshWork">Aktualisieren</button>
+        </div>
+        <div id="inboxList" class="work-list"><div class="loading">Einsendungen werden geladen …</div></div>
+      </section>
+
+      <section class="work-panel" id="myWork">
+        <div class="eyebrow">Persönliche Aufgaben</div>
+        <div class="section-title"><h2>Meine übernommenen Vorgänge</h2><span id="myWorkCount">Wird geladen …</span></div>
+        <div id="myWorkList" class="work-list"><div class="loading">Arbeitsbereich wird geladen …</div></div>
+      </section>
+
+      <section class="work-panel hidden" id="workDetail">
+        <div class="section-title"><h2 id="detailHeading">Vorgang</h2><button class="button-light" type="button" id="closeWorkDetail">Zurück zur Übersicht</button></div>
+        <div id="workDetailBody"></div>
+      </section>
+
       <section class="personal-panel">
         <h2>Gemeinsam an der Geschichte Heimburgs arbeiten</h2>
         <p>
@@ -695,6 +743,224 @@
       $("deniedView").classList.add("hidden");
       $("dashboard").classList.remove("hidden");
     }
+
+
+    let currentUser = null;
+    let currentProfile = null;
+    let allWorkItems = [];
+    let activeWorkItem = null;
+
+    const statusLabels = {
+      new: "Neu", in_review: "In Prüfung", in_archive: "Im Archiv",
+      needs_contact: "Rückfrage erforderlich", completed: "Abgeschlossen",
+      rejected: "Abgelehnt", deleted: "Gelöscht"
+    };
+
+    function safeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[ch]));
+    }
+
+    function workDate(value) {
+      if (!value) return "—";
+      return new Date(value).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"});
+    }
+
+    function workType(value) {
+      return value === "story" ? "Geschichte / Erinnerung" : "Fotoeinsendung";
+    }
+
+    function workCard(item, mine) {
+      const assigned = item.assigned_to;
+      const isMine = assigned === currentUser.id;
+      const assignment = !assigned ? '<span class="tag new">Noch nicht übernommen</span>' :
+        (isMine ? '<span class="tag mine">Von Ihnen übernommen</span>' : '<span class="tag">Bereits übernommen</span>');
+      const preview = (item.story || "").slice(0,230);
+      return `
+        <article class="work-item">
+          <div class="work-item-top">
+            <div><h3>Vorgang #${safeText(item.case_number)} · ${safeText(item.title || "Ohne Titel")}</h3>
+              <div class="work-meta">${safeText(workType(item.submission_type))} · ${safeText(item.category || "Ohne Kategorie")} · Eingang: ${safeText(workDate(item.submitted_at || item.created_at))}</div>
+            </div>
+            <div>${assignment} <span class="tag">${safeText(statusLabels[item.status] || item.status)}</span></div>
+          </div>
+          ${preview ? `<p>${safeText(preview)}${item.story.length>230?" …":""}</p>` : ""}
+          <div class="work-actions">
+            <button type="button" data-open-work="${safeText(item.id)}" class="button-light">Vorgang ansehen</button>
+            ${!assigned ? `<button type="button" data-claim-work="${safeText(item.id)}">Vorgang übernehmen</button>` : ""}
+            ${isMine ? `<button type="button" data-release-work="${safeText(item.id)}" class="button-light">Freigeben</button>` : ""}
+          </div>
+        </article>`;
+    }
+
+    function renderWorkLists() {
+      const type = $("inboxType").value;
+      const search = $("inboxSearch").value.trim().toLocaleLowerCase("de");
+      const filtered = allWorkItems.filter(item => {
+        if (type !== "all" && item.submission_type !== type) return false;
+        const haystack = [item.title,item.story,item.category,String(item.case_number)].join(" ").toLocaleLowerCase("de");
+        return !search || haystack.includes(search);
+      });
+      const inbox = filtered.filter(item => !item.assigned_to && !["completed","rejected","deleted"].includes(item.status));
+      const mine = filtered.filter(item => item.assigned_to === currentUser.id);
+      $("inboxCount").textContent = inbox.length + " offen";
+      $("myWorkCount").textContent = mine.length + " Vorgänge";
+      $("inboxList").innerHTML = inbox.length ? inbox.map(item=>workCard(item,false)).join("") :
+        '<div class="work-empty">Derzeit liegen keine neuen, freien Einsendungen vor.</div>';
+      $("myWorkList").innerHTML = mine.length ? mine.map(item=>workCard(item,true)).join("") :
+        '<div class="work-empty">Sie haben noch keine Vorgänge übernommen.</div>';
+      document.querySelectorAll("[data-open-work]").forEach(b=>b.addEventListener("click",()=>openWorkDetail(b.dataset.openWork)));
+      document.querySelectorAll("[data-claim-work]").forEach(b=>b.addEventListener("click",()=>claimWork(b.dataset.claimWork,b)));
+      document.querySelectorAll("[data-release-work]").forEach(b=>b.addEventListener("click",()=>releaseWork(b.dataset.releaseWork,b)));
+    }
+
+    async function refreshWorkLists() {
+      $("inboxList").innerHTML='<div class="loading">Einsendungen werden geladen …</div>';
+      $("myWorkList").innerHTML='<div class="loading">Arbeitsbereich wird geladen …</div>';
+      try {
+        const {data,error}=await supabase.from("submissions")
+          .select("id,case_number,title,story,category,submission_type,status,assigned_to,submitted_at,created_at,year_from,year_to,depicted_persons,image_provenance")
+          .order("created_at",{ascending:false});
+        if(error) throw error;
+        allWorkItems=data||[];
+        renderWorkLists();
+      } catch(error) {
+        console.error("Chronisten-Einsendungen:",error);
+        $("inboxList").innerHTML='<div class="work-empty">Die Einsendungen konnten nicht geladen werden: '+safeText(error.message)+'</div>';
+        $("myWorkList").innerHTML='<div class="work-empty">Bitte prüfen Sie die Datenbankberechtigungen.</div>';
+      }
+    }
+
+    async function claimWork(id,button) {
+      button.disabled=true;
+      button.textContent="Wird übernommen …";
+      try {
+        const {data,error}=await supabase.from("submissions")
+          .update({assigned_to:currentUser.id,status:"in_review",updated_at:new Date().toISOString()})
+          .eq("id",id).is("assigned_to",null).select("id").maybeSingle();
+        if(error) throw error;
+        if(!data) throw new Error("Dieser Vorgang wurde inzwischen von einem anderen Chronisten übernommen. Bitte aktualisieren Sie die Liste.");
+        const {error:historyError}=await supabase.from("submission_status_history").insert({
+          submission_id:id,old_status:"new",new_status:"in_review",changed_by:currentUser.id,
+          change_note:"Vorgang durch einen Chronisten übernommen."
+        });
+        if(historyError) console.warn("Statushistorie:",historyError);
+        showWorkNotice("Der Vorgang wurde Ihnen zugewiesen.","success");
+        await refreshWorkLists();
+      } catch(error) {
+        showWorkNotice(error.message||"Der Vorgang konnte nicht übernommen werden.","error");
+        button.disabled=false;button.textContent="Vorgang übernehmen";
+      }
+    }
+
+    async function releaseWork(id,button) {
+      if(!confirm("Möchten Sie diesen Vorgang wirklich für andere Chronisten freigeben?")) return;
+      button.disabled=true;
+      try {
+        const {error}=await supabase.from("submissions")
+          .update({assigned_to:null,updated_at:new Date().toISOString()})
+          .eq("id",id).eq("assigned_to",currentUser.id);
+        if(error) throw error;
+        showWorkNotice("Der Vorgang wurde wieder freigegeben.","success");
+        await refreshWorkLists();
+      } catch(error) {
+        showWorkNotice(error.message||"Freigabe fehlgeschlagen.","error");
+        button.disabled=false;
+      }
+    }
+
+    function showWorkNotice(message,type) {
+      $("dashboardNotice").textContent=message;
+      $("dashboardNotice").className="notice "+type;
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    async function openWorkDetail(id) {
+      const item=allWorkItems.find(x=>x.id===id);
+      if(!item) return;
+      activeWorkItem=item;
+      $("workDetail").classList.remove("hidden");
+      $("workDetailBody").innerHTML='<div class="loading">Vorgangsdaten werden geladen …</div>';
+      $("detailHeading").textContent="Vorgang #"+item.case_number+" · "+(item.title||"Ohne Titel");
+      $("workDetail").scrollIntoView({behavior:"smooth",block:"start"});
+      try {
+        const [notesResult,mediaResult,contactResult]=await Promise.all([
+          supabase.from("submission_notes").select("id,note,author_id,created_at").eq("submission_id",id).order("created_at",{ascending:false}),
+          supabase.from("submission_media").select("id,kind,original_filename,storage_path,mime_type,caption,recorded_year,sort_order").eq("submission_id",id).order("sort_order"),
+          supabase.from("submission_contacts").select("full_name,email,phone").eq("submission_id",id).maybeSingle()
+        ]);
+        if(notesResult.error) throw notesResult.error;
+        if(mediaResult.error) throw mediaResult.error;
+        const notes=notesResult.data||[], media=mediaResult.data||[];
+        const mediaHtml=[];
+        for(const m of media){
+          const {data:signed}=await supabase.storage.from("heimburg-private").createSignedUrl(m.storage_path,3600);
+          if(signed?.signedUrl && String(m.mime_type||"").startsWith("image/")) mediaHtml.push('<a href="'+safeText(signed.signedUrl)+'" target="_blank" rel="noopener"><img src="'+safeText(signed.signedUrl)+'" alt="'+safeText(m.original_filename)+'"></a>');
+          else if(signed?.signedUrl) mediaHtml.push('<a href="'+safeText(signed.signedUrl)+'" target="_blank" rel="noopener">'+safeText(m.original_filename)+' öffnen</a>');
+        }
+        $("workDetailBody").innerHTML=`
+          <div class="work-meta">${safeText(workType(item.submission_type))} · ${safeText(statusLabels[item.status]||item.status)} · Eingang ${safeText(workDate(item.submitted_at||item.created_at))}</div>
+          <div class="detail-fields">
+            <div><strong>Beschreibung / Erinnerung</strong><p style="white-space:pre-wrap;line-height:1.6">${safeText(item.story||"Keine Beschreibung vorhanden.")}</p></div>
+            <div><strong>Zeitraum</strong><p>${safeText(item.year_from||"—")} bis ${safeText(item.year_to||item.year_from||"—")}</p></div>
+            <div><strong>Abgebildete Personen</strong><p>${safeText(item.depicted_persons||"Keine Angaben")}</p></div>
+            <div><strong>Herkunft / Bildnachweis</strong><p>${safeText(item.image_provenance||"Keine Angaben")}</p></div>
+            <div><strong>Medien</strong><div class="media-preview">${mediaHtml.join("")||"Keine Medien angehängt."}</div></div>
+            <div><strong>Kontaktangaben</strong><p>${contactResult.error ? "Kontaktdaten sind für diesen Vorgang nicht freigegeben oder nicht verfügbar." : safeText(contactResult.data ? [contactResult.data.full_name,contactResult.data.email,contactResult.data.phone].filter(Boolean).join(" · ") : "Keine Kontaktdaten hinterlegt.")}</p></div>
+            <div><strong>Interne Notizen</strong>
+              <div id="workNotes">${notes.length?notes.map(n=>'<div class="note-item">'+safeText(n.note)+'<small>'+safeText(workDate(n.created_at))+'</small></div>').join(""):'<p class="work-meta">Noch keine internen Notizen.</p>'}</div>
+              <label>Neue Notiz<textarea id="newWorkNote" placeholder="Interne Information für das Chronistenteam …"></textarea></label>
+              <button type="button" id="saveWorkNote">Notiz speichern</button>
+            </div>
+            <div><label>Bearbeitungsstand
+              <select id="workStatus">${Object.entries(statusLabels).filter(([k])=>k!=="deleted").map(([k,v])=>'<option value="'+k+'" '+(item.status===k?'selected':'')+'>'+v+'</option>').join("")}</select>
+            </label><button type="button" id="saveWorkStatus">Bearbeitungsstand speichern</button></div>
+          </div>`;
+        $("saveWorkNote").addEventListener("click",saveWorkNote);
+        $("saveWorkStatus").addEventListener("click",saveWorkStatus);
+      } catch(error) {
+        $("workDetailBody").innerHTML='<div class="work-empty">Der Vorgang konnte nicht vollständig geladen werden: '+safeText(error.message)+'</div>';
+      }
+    }
+
+    async function saveWorkNote() {
+      const note=$("newWorkNote").value.trim();
+      if(!note || !activeWorkItem) return;
+      const button=$("saveWorkNote");button.disabled=true;
+      try {
+        const {error}=await supabase.from("submission_notes").insert({submission_id:activeWorkItem.id,author_id:currentUser.id,note});
+        if(error) throw error;
+        $("newWorkNote").value="";
+        showWorkNotice("Die interne Notiz wurde gespeichert.","success");
+        await openWorkDetail(activeWorkItem.id);
+      } catch(error) {
+        showWorkNotice("Notiz konnte nicht gespeichert werden: "+error.message,"error");
+        button.disabled=false;
+      }
+    }
+
+    async function saveWorkStatus() {
+      if(!activeWorkItem) return;
+      const next=$("workStatus").value, old=activeWorkItem.status;
+      if(next===old) return;
+      try {
+        const {error}=await supabase.from("submissions").update({status:next,updated_at:new Date().toISOString()}).eq("id",activeWorkItem.id);
+        if(error) throw error;
+        const {error:historyError}=await supabase.from("submission_status_history").insert({submission_id:activeWorkItem.id,old_status:old,new_status:next,changed_by:currentUser.id,change_note:"Statusänderung im Chronistenbereich."});
+        if(historyError) console.warn("Statushistorie:",historyError);
+        activeWorkItem.status=next;
+        const local=allWorkItems.find(x=>x.id===activeWorkItem.id);if(local)local.status=next;
+        showWorkNotice("Der Bearbeitungsstand wurde gespeichert.","success");
+        await refreshWorkLists();
+        await openWorkDetail(activeWorkItem.id);
+      } catch(error) { showWorkNotice("Status konnte nicht gespeichert werden: "+error.message,"error"); }
+    }
+
+    $("inboxType").addEventListener("change",renderWorkLists);
+    $("inboxSearch").addEventListener("input",renderWorkLists);
+    $("refreshWork").addEventListener("click",refreshWorkLists);
+    $("closeWorkDetail").addEventListener("click",()=>{$("workDetail").classList.add("hidden");$("centralInbox").scrollIntoView({behavior:"smooth"});});
 
     async function initializeDashboard() {
       showLoading();
@@ -760,7 +1026,10 @@
           $("adminButton").classList.remove("hidden");
         }
 
+        currentUser = user;
+        currentProfile = profile;
         showDashboard();
+        await refreshWorkLists();
 
       } catch (error) {
         console.error(
