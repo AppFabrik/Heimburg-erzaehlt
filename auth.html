@@ -713,11 +713,40 @@
         }
         const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
+        // Wiederherstellungsformular vollständig zurücksetzen und das
+        // ursprüngliche Anmeldefenster unmittelbar wieder anzeigen.
+        const recoveredEmail = sessionData.session.user.email || "";
         $("newPassword").value = "";
         $("confirmPassword").value = "";
-        await supabase.auth.signOut();
+        $("password").value = "";
+        if (recoveredEmail) $("email").value = recoveredEmail;
+
+        recoveryMode = false;
+        recoveryMfaStarted = false;
+        currentFactorId = null;
+        currentChallengeId = null;
+        clearRedirect();
+
+        // Die Passwortänderung ist bereits gespeichert. Eine eventuell
+        // fehlschlagende Abmeldung darf die Rückkehr zum Login nicht verhindern.
+        try {
+          await supabase.auth.signOut();
+        } catch (signOutError) {
+          console.warn("Abmeldung nach Passwortänderung:", signOutError);
+        }
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+        $("verifyButton").textContent = "Code bestätigen";
         showArea("login");
-        showMessage("Ihr neues Passwort wurde gespeichert. Bitte melden Sie sich jetzt mit Ihrem neuen Passwort an und bestätigen Sie anschließend Ihren Authenticator-Code.", "success");
+        showMessage(
+          "Ihr neues Passwort wurde erfolgreich gespeichert. Bitte melden Sie sich jetzt mit Ihrer E-Mail-Adresse und dem neuen Passwort an. Anschließend bestätigen Sie wie gewohnt Ihren Authenticator-Code.",
+          "success"
+        );
+        $("password").focus();
       } catch (error) {
         showMessage(friendlyError(error), "error");
       } finally {
