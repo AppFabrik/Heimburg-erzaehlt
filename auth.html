@@ -763,12 +763,41 @@
       }
     });
 
+    // Passwort-Wiederherstellung erkennen und ausschließlich das deutsche
+    // Formular anzeigen. Die normale Anmeldung/MFA bleibt davon getrennt.
+    let recoveryMode = false;
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryMode = true;
+        clearRedirect();
+        showArea("recovery");
+        hideMessage();
+      }
+    });
+
     // Bestehende Sitzung beim erneuten Öffnen nicht ungeprüft freigeben.
     async function initialize() {
       try {
         const { data, error } = await supabase.auth.getSession();
 
         if (error) throw error;
+
+        // Ein gültiger Recovery-Link erzeugt eine Sitzung. Diese darf nicht
+        // in die normale Anmeldung oder MFA-Prüfung umgeleitet werden.
+        const hashParams = new URLSearchParams(
+          window.location.hash.replace(/^#/, "")
+        );
+        const isRecoveryLink =
+          hashParams.get("type") === "recovery" ||
+          new URLSearchParams(window.location.search).get("type") === "recovery";
+
+        if (isRecoveryLink || recoveryMode) {
+          recoveryMode = true;
+          showArea("recovery");
+          hideMessage();
+          return;
+        }
 
         if (!data.session) {
           showArea("login");
