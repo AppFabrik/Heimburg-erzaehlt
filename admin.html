@@ -653,6 +653,7 @@
     .user-list-heading { display: flex; justify-content: space-between; align-items: center; margin: 25px 0 12px; }
     .user-list-heading span, .user-meta { color: #777264; font-size: 12px; }
     .user-card { display: grid; grid-template-columns: minmax(180px, 1.2fr) repeat(2, minmax(130px, .8fr)); gap: 14px; align-items: end; }
+    .user-email { margin-top: 5px; font-size: 14px; font-weight: 600; color: var(--green); overflow-wrap: anywhere; }
     .user-identity { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
     .user-identity strong { color: var(--green); font-size: 16px; }
     .user-identity code { display: block; margin-top: 5px; font-size: 10px; color: #777; overflow-wrap: anywhere; }
@@ -2092,12 +2093,8 @@
       $("userList").innerHTML = '<div class="empty-state">Benutzer werden geladen …</div>';
       $("refreshUsers").disabled = true;
       try {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("id, display_name, role, account_status, two_factor_required, created_at, updated_at")
-          .order("created_at", { ascending: false });
-        if (error) throw error;
-        allProfiles = data || [];
+        const result = await callUserManagement({ action: "list" });
+        allProfiles = result.users || [];
         renderUserList();
       } catch (error) {
         $("userList").innerHTML = '<div class="empty-state">Die Benutzerliste konnte nicht geladen werden.</div>';
@@ -2120,6 +2117,7 @@
             <div class="user-identity">
               <div>
                 <strong>${escapeHTML(profile.display_name || "Ohne Anzeigenamen")}</strong>
+                <div class="user-email">${escapeHTML(profile.email || "Keine E-Mail-Adresse hinterlegt")}</div>
                 <code>${escapeHTML(profile.id)}</code>
                 <div class="user-meta">Angelegt: ${escapeHTML(formatDate(profile.created_at) || "Unbekannt")} · Zwei-Faktor-Anmeldung: ${profile.two_factor_required ? "vorgeschrieben" : "nicht vorgeschrieben"}</div>
               </div>
