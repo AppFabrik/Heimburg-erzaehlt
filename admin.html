@@ -2055,7 +2055,26 @@
 
     async function callUserManagement(payload) {
       const { data, error } = await supabase.functions.invoke("manage-chronist-user", { body: payload });
-      if (error) throw new Error(error.message || "Die Benutzeraktion ist fehlgeschlagen.");
+      if (error) {
+        let detail = "";
+        try {
+          const response = error.context;
+          if (response && typeof response.clone === "function") {
+            const raw = await response.clone().text();
+            if (raw) {
+              try {
+                const parsed = JSON.parse(raw);
+                detail = parsed.error || parsed.message || parsed.msg || raw;
+              } catch {
+                detail = raw;
+              }
+            }
+          }
+        } catch (readError) {
+          detail = readError.message || "";
+        }
+        throw new Error((error.message || "Die Benutzeraktion ist fehlgeschlagen.") + (detail ? " – " + detail : ""));
+      }
       if (data?.error) throw new Error(data.error);
       if (!data?.success) throw new Error(data?.message || "Die Benutzeraktion wurde nicht bestätigt.");
       return data;
