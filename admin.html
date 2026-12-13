@@ -844,14 +844,14 @@
               <span class="coming active">Jetzt öffnen</span>
             </article>
 
-            <article class="workspace-card">
+            <article class="workspace-card clickable" id="openHomepage" role="button" tabindex="0" aria-label="Homepage-Verwaltung öffnen">
               <div class="workspace-icon">🏡</div>
               <h3>Homepage-Verwaltung</h3>
               <p>
-                Texte, Bilder und Inhaltsbereiche der öffentlichen
-                Projektseite bearbeiten.
+                Zusätzliche Inhaltsbereiche, Überschriften, Texte und
+                Bildverweise verwalten und gezielt veröffentlichen.
               </p>
-              <span class="coming">Noch im Aufbau</span>
+              <span class="coming active">Jetzt öffnen</span>
             </article>
 
             <article class="workspace-card">
@@ -1012,6 +1012,53 @@
         </div>
         <div class="section-title"><h2>Letzte Aktivitäten</h2><span id="auditCount">Wird geladen …</span></div>
         <div id="auditList" class="submission-list"><div class="loading">Protokoll wird geladen …</div></div>
+      </section>
+
+      <section id="homepageView" class="submissions-view hidden">
+        <div class="eyebrow">Öffentlicher Auftritt</div>
+        <h1>Homepage-Verwaltung</h1>
+        <p class="welcome">Hier verwaltest du zusätzliche Inhaltsbereiche der öffentlichen Startseite. Entwürfe bleiben intern; erst „Veröffentlichen“ macht einen Bereich für Besucher sichtbar.</p>
+        <div id="homepageNotice" class="notice"></div>
+        <div class="submissions-toolbar">
+          <div class="toolbar-left"><button type="button" class="button-primary" id="newHomepageSection">＋ Neuen Bereich anlegen</button></div>
+          <div class="toolbar-right">
+            <button type="button" class="button-light" id="refreshHomepage">Aktualisieren</button>
+            <button type="button" class="button-light" id="backHomepageDashboard">Zurück zum Dashboard</button>
+          </div>
+        </div>
+        <div id="homepageEditor" class="detail-card hidden" style="margin-bottom:22px">
+          <h2 id="homepageEditorTitle">Inhaltsbereich anlegen</h2>
+          <form id="homepageForm">
+            <input type="hidden" id="homepageId">
+            <div class="form-grid">
+              <label>Interner Schlüssel
+                <input id="homepageKey" required maxlength="60" placeholder="z. B. heimatgeschichte">
+              </label>
+              <label>Überschrift
+                <input id="homepageTitle" maxlength="160" placeholder="Überschrift des Bereichs">
+              </label>
+              <label>Bildpfad oder Bild-URL
+                <input id="homepageImage" maxlength="1000" placeholder="./images/beispiel.jpg">
+              </label>
+              <label>Reihenfolge
+                <input id="homepageOrder" type="number" step="1" value="0">
+              </label>
+              <label class="full-width">Inhaltstext
+                <textarea id="homepageContent" rows="6" maxlength="12000" placeholder="Text des Inhaltsbereichs …"></textarea>
+              </label>
+            </div>
+            <div class="toolbar-left" style="margin:15px 0">
+              <label><input type="checkbox" id="homepageEnabled" checked> Bereich aktiviert</label>
+              <label><input type="checkbox" id="homepagePublished"> Veröffentlicht</label>
+            </div>
+            <div class="toolbar-right">
+              <button type="submit" class="button-primary" id="saveHomepageSection">Speichern</button>
+              <button type="button" class="button-light" id="cancelHomepageEdit">Abbrechen</button>
+            </div>
+          </form>
+        </div>
+        <div class="section-title"><h2>Inhaltsbereiche</h2><span id="homepageCount">Wird geladen …</span></div>
+        <div id="homepageList" class="submission-list"><div class="loading">Inhaltsbereiche werden geladen …</div></div>
       </section>
 
       <section id="articlesView" class="submissions-view hidden">
@@ -1269,6 +1316,8 @@
       $("usersView").classList.add("hidden");
       $("auditView").classList.add("hidden");
       $("articlesView").classList.add("hidden");
+      $("homepageView").classList.add("hidden");
+      $("homepageEditor").classList.add("hidden");
 
       selectedSubmission = null;
       selectedContacts = null;
@@ -1285,6 +1334,7 @@
       $("usersView").classList.add("hidden");
       $("auditView").classList.add("hidden");
       $("articlesView").classList.add("hidden");
+      $("homepageView").classList.add("hidden");
       $("submissionsView").classList.remove("hidden");
       $("submissionsView").classList.remove("detail-open");
       $("submissionDetail").classList.add("hidden");
@@ -2124,6 +2174,133 @@
         </article>`).join("") : '<div class="empty-state"><strong>Keine Protokolleinträge</strong>Für diese Auswahl liegen keine Aktivitäten vor.</div>';
     }
 
+    async function openHomepage() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.add("hidden");
+      $("usersView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
+      $("homepageView").classList.remove("hidden");
+      $("homepageEditor").classList.add("hidden");
+      await loadHomepageSections();
+    }
+
+    async function loadHomepageSections() {
+      $("homepageList").innerHTML = '<div class="loading">Inhaltsbereiche werden geladen …</div>';
+      $("refreshHomepage").disabled = true;
+      try {
+        const { data, error } = await supabase.from("homepage_sections")
+          .select("id, section_key, title, content, image_path, is_enabled, is_published, sort_order, updated_at")
+          .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+        if (error) throw error;
+        const rows = data || [];
+        $("homepageCount").textContent = rows.length + " Bereiche";
+        $("homepageList").innerHTML = rows.length ? rows.map(row => `
+          <article class="submission-row">
+            <div>
+              <h3>${escapeHTML(row.title || row.section_key)}</h3>
+              <div class="submission-meta">
+                <span>Schlüssel: ${escapeHTML(row.section_key)}</span>
+                <span>Reihenfolge: ${Number(row.sort_order) || 0}</span>
+                <span>${row.is_enabled ? "Aktiviert" : "Deaktiviert"}</span>
+                <span>${row.is_published ? "Veröffentlicht" : "Entwurf"}</span>
+                <span>Geändert: ${escapeHTML(formatDate(row.updated_at))}</span>
+              </div>
+              <p>${escapeHTML((row.content || "").slice(0, 260))}${(row.content || "").length > 260 ? " …" : ""}</p>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="button-light" data-home-edit="${row.id}">Bearbeiten</button>
+              <button type="button" class="button-light" data-home-toggle="${row.id}">${row.is_published ? "Zurückziehen" : "Veröffentlichen"}</button>
+              <button type="button" class="button-danger" data-home-delete="${row.id}">Löschen</button>
+            </div>
+          </article>`).join("") : '<div class="empty-state"><strong>Noch keine Inhaltsbereiche</strong>Lege einen zusätzlichen Bereich an. Die bestehenden festen Startseitenbereiche bleiben davon unberührt.</div>';
+        $("homepageList").querySelectorAll("[data-home-edit]").forEach(b => b.addEventListener("click", () => editHomepageSection(rows.find(x => x.id === b.dataset.homeEdit))));
+        $("homepageList").querySelectorAll("[data-home-toggle]").forEach(b => b.addEventListener("click", () => toggleHomepagePublish(rows.find(x => x.id === b.dataset.homeToggle))));
+        $("homepageList").querySelectorAll("[data-home-delete]").forEach(b => b.addEventListener("click", () => deleteHomepageSection(rows.find(x => x.id === b.dataset.homeDelete))));
+      } catch (error) {
+        $("homepageCount").textContent = "Nicht verfügbar";
+        $("homepageList").innerHTML = '<div class="empty-state"><strong>Laden fehlgeschlagen</strong>' + escapeHTML(error.message) + '</div>';
+      } finally { $("refreshHomepage").disabled = false; }
+    }
+
+    function editHomepageSection(row) {
+      $("homepageEditor").classList.remove("hidden");
+      $("homepageEditorTitle").textContent = row ? "Inhaltsbereich bearbeiten" : "Neuen Inhaltsbereich anlegen";
+      $("homepageId").value = row?.id || "";
+      $("homepageKey").value = row?.section_key || "";
+      $("homepageKey").disabled = Boolean(row);
+      $("homepageTitle").value = row?.title || "";
+      $("homepageImage").value = row?.image_path || "";
+      $("homepageOrder").value = Number(row?.sort_order ?? 0);
+      $("homepageContent").value = row?.content || "";
+      $("homepageEnabled").checked = row?.is_enabled ?? true;
+      $("homepagePublished").checked = row?.is_published ?? false;
+      $("homepageEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function saveHomepageSection(event) {
+      event.preventDefault();
+      const id = $("homepageId").value;
+      const key = $("homepageKey").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+      if (!key) { showNotice("Bitte einen gültigen internen Schlüssel eingeben.", "error", "homepageNotice"); return; }
+      const image = $("homepageImage").value.trim();
+      if (image && !image.startsWith("./") && !image.startsWith("../") && !image.startsWith("/") && !/^https:\/\//i.test(image)) {
+        showNotice("Der Bildpfad muss relativ oder eine HTTPS-Adresse sein.", "error", "homepageNotice"); return;
+      }
+      const payload = {
+        section_key: key,
+        title: $("homepageTitle").value.trim() || null,
+        content: $("homepageContent").value.trim() || null,
+        image_path: image || null,
+        sort_order: Number.parseInt($("homepageOrder").value, 10) || 0,
+        is_enabled: $("homepageEnabled").checked,
+        is_published: $("homepagePublished").checked,
+        updated_by: currentProfile.id,
+        updated_at: new Date().toISOString()
+      };
+      $("saveHomepageSection").disabled = true;
+      try {
+        const query = id
+          ? supabase.from("homepage_sections").update(payload).eq("id", id)
+          : supabase.from("homepage_sections").insert(payload);
+        const { error } = await query;
+        if (error) throw error;
+        showNotice(payload.is_published ? "Inhaltsbereich gespeichert und zur Veröffentlichung markiert." : "Inhaltsbereich als Entwurf gespeichert.", "success", "homepageNotice");
+        $("homepageForm").reset();
+        $("homepageEditor").classList.add("hidden");
+        $("homepageKey").disabled = false;
+        await loadHomepageSections();
+      } catch (error) {
+        showNotice("Speichern fehlgeschlagen: " + error.message, "error", "homepageNotice");
+      } finally { $("saveHomepageSection").disabled = false; }
+    }
+
+    async function toggleHomepagePublish(row) {
+      if (!row) return;
+      const publish = !row.is_published;
+      if (publish && !row.is_enabled) {
+        showNotice("Ein deaktivierter Bereich kann nicht veröffentlicht werden. Aktiviere ihn zuerst.", "error", "homepageNotice"); return;
+      }
+      if (!confirm(publish ? "Diesen Inhaltsbereich zur Veröffentlichung freigeben?" : "Diesen Inhaltsbereich von der Veröffentlichung zurückziehen?")) return;
+      try {
+        const { error } = await supabase.from("homepage_sections")
+          .update({ is_published: publish, updated_by: currentProfile.id, updated_at: new Date().toISOString() }).eq("id", row.id);
+        if (error) throw error;
+        showNotice(publish ? "Bereich ist als veröffentlicht markiert." : "Bereich wurde zurückgezogen.", "success", "homepageNotice");
+        await loadHomepageSections();
+      } catch (error) { showNotice("Statusänderung fehlgeschlagen: " + error.message, "error", "homepageNotice"); }
+    }
+
+    async function deleteHomepageSection(row) {
+      if (!row || !confirm("Diesen Inhaltsbereich endgültig löschen?")) return;
+      try {
+        const { error } = await supabase.from("homepage_sections").delete().eq("id", row.id);
+        if (error) throw error;
+        showNotice("Inhaltsbereich wurde gelöscht.", "success", "homepageNotice");
+        await loadHomepageSections();
+      } catch (error) { showNotice("Löschen fehlgeschlagen: " + error.message, "error", "homepageNotice"); }
+    }
+
     async function openArticles() {
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2351,6 +2528,15 @@
     $("auditTableFilter").addEventListener("change", () => renderAudit());
     $("backAuditDashboard").addEventListener("click", showHome);
     $("refreshArticles").addEventListener("click", loadArticles);
+    $("openHomepage").addEventListener("click", openHomepage);
+    $("openHomepage").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openHomepage(); }
+    });
+    $("refreshHomepage").addEventListener("click", loadHomepageSections);
+    $("backHomepageDashboard").addEventListener("click", showHome);
+    $("newHomepageSection").addEventListener("click", () => editHomepageSection(null));
+    $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; });
+    $("homepageForm").addEventListener("submit", saveHomepageSection);
     $("backArticlesDashboard").addEventListener("click", showHome);
 
     $("openUsers").addEventListener("click", openUsers);
