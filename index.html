@@ -739,6 +739,27 @@
       if (/^https:\/\//i.test(path) || path.startsWith("./") || path.startsWith("../") || path.startsWith("/")) return path;
       return "";
     };
+    async function renderGlobalSiteSettings(){
+      try{
+        const {data,error}=await publicHomepageClient.from("site_settings").select("settings").eq("id",1).maybeSingle();
+        if(error)throw error;const s=data?.settings||{};
+        const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.textContent=value;};
+        setText(".topbar",s.topbar);setText(".brand-name",s.site_title);setText(".brand-subtitle",s.tagline);
+        setText(".hero-label",s.hero_label);setText(".hero h1",s.hero_title);setText(".hero p",s.hero_text);setText(".hero .button",s.hero_button);
+        const heroButton=document.querySelector(".hero .button");if(heroButton&&s.hero_button_target)heroButton.href=s.hero_button_target;
+        const logo=document.querySelector(".brand-icon img");if(logo&&s.logo_url)logo.src=s.logo_url;
+        if(s.hero_image_url){const hero=document.querySelector(".hero");hero.style.backgroundImage='linear-gradient(rgba(35,51,40,.64),rgba(35,51,40,.72)),url("'+String(s.hero_image_url).replace(/["\\\\]/g,"")+'")';}
+        const root=document.documentElement;
+        if(s.color_primary)root.style.setProperty("--green",s.color_primary);
+        if(s.color_accent)root.style.setProperty("--gold",s.color_accent);
+        if(s.color_background)root.style.setProperty("--cream",s.color_background);
+        if(s.color_surface)root.style.setProperty("--paper",s.color_surface);
+        if(s.meta_description){let m=document.querySelector('meta[name="description"]');if(m)m.content=s.meta_description;}
+        if(s.site_title)document.title=s.site_title+" – Die digitale Ortschronik";
+        if(s.email){document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.href="mailto:"+s.email);}
+        if(s.footer){const footer=document.querySelector("footer");if(footer)footer.textContent=s.footer;}
+      }catch(e){console.warn("Globale Homepage-Einstellungen konnten nicht geladen werden:",e);}
+    }
     async function renderManagedHomepageSections() {
       try {
         const { data, error } = await publicHomepageClient
@@ -765,6 +786,7 @@
         console.warn("Zusätzliche Homepage-Inhalte konnten nicht geladen werden:", error);
       }
     }
+    renderGlobalSiteSettings();
     renderManagedHomepageSections();
   </script>
 
