@@ -209,6 +209,11 @@
       background: var(--paper);
       box-shadow: var(--shadow);
     }
+    .metric-link { width:100%; min-height:145px; flex-direction:column; align-items:flex-start; text-align:left; color:var(--text); cursor:pointer; transition:transform .15s, box-shadow .15s, border-color .15s; }
+    .metric-link:hover { background:var(--paper); border-color:var(--gold); transform:translateY(-2px); box-shadow:0 8px 24px rgba(50,50,30,.10); }
+    .metric-link:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .metric-link .metric-number { color:var(--green); }
+    .metric-link .metric-label { color:var(--muted); }
 
     .metric-icon { font-size: 25px; }
     .metric-number {
@@ -796,26 +801,18 @@
           </div>
 
           <div class="metrics">
-            <article class="metric">
-              <div class="metric-icon">📥</div>
-              <div class="metric-number" id="countSubmissions">–</div>
-              <div class="metric-label">Einsendungen insgesamt</div>
-            </article>
-            <article class="metric">
-              <div class="metric-icon">📚</div>
-              <div class="metric-number" id="countArticles">–</div>
-              <div class="metric-label">Chronik-Beiträge</div>
-            </article>
-            <article class="metric">
-              <div class="metric-icon">👥</div>
-              <div class="metric-number" id="countProfiles">–</div>
-              <div class="metric-label">Benutzerkonten</div>
-            </article>
-            <article class="metric">
-              <div class="metric-icon">🛡️</div>
-              <div class="metric-number" id="countAudit">–</div>
-              <div class="metric-label">Protokolleinträge</div>
-            </article>
+            <button type="button" class="metric metric-link" id="metricSubmissions" aria-label="Bürger-Einsendungen öffnen">
+              <span class="metric-icon">📥</span><span class="metric-number" id="countSubmissions">–</span><span class="metric-label">Einsendungen insgesamt · Öffnen →</span>
+            </button>
+            <button type="button" class="metric metric-link" id="metricArticles" aria-label="Chronik-Beiträge öffnen">
+              <span class="metric-icon">📚</span><span class="metric-number" id="countArticles">–</span><span class="metric-label">Chronik-Beiträge · Übersicht →</span>
+            </button>
+            <button type="button" class="metric metric-link" id="metricProfiles" aria-label="Benutzerverwaltung öffnen">
+              <span class="metric-icon">👥</span><span class="metric-number" id="countProfiles">–</span><span class="metric-label">Benutzerkonten · Öffnen →</span>
+            </button>
+            <button type="button" class="metric metric-link" id="metricAudit" aria-label="Aktivitätsprotokoll öffnen">
+              <span class="metric-icon">🛡️</span><span class="metric-number" id="countAudit">–</span><span class="metric-label">Protokolleinträge · Öffnen →</span>
+            </button>
           </div>
         </section>
 
@@ -999,6 +996,35 @@
         <div id="userList" class="user-list">
           <div class="empty-state">Benutzer werden geladen …</div>
         </div>
+      </section>
+
+      <section id="auditView" class="submissions-view hidden">
+        <div class="eyebrow">Sicherheit und Nachvollziehbarkeit</div>
+        <h1>Aktivitätsprotokoll</h1>
+        <p class="welcome">Hier sehen Sie protokollierte Änderungen im digitalen Erinnerungsarchiv.</p>
+        <div id="auditNotice" class="notice"></div>
+        <div class="submissions-toolbar">
+          <div class="toolbar-left"><select id="auditTableFilter" aria-label="Protokoll nach Bereich filtern"><option value="all">Alle Bereiche</option></select></div>
+          <div class="toolbar-right">
+            <button type="button" class="button-light" id="refreshAudit">Aktualisieren</button>
+            <button type="button" class="button-light" id="backAuditDashboard">Zurück zum Dashboard</button>
+          </div>
+        </div>
+        <div class="section-title"><h2>Letzte Aktivitäten</h2><span id="auditCount">Wird geladen …</span></div>
+        <div id="auditList" class="submission-list"><div class="loading">Protokoll wird geladen …</div></div>
+      </section>
+
+      <section id="articlesView" class="submissions-view hidden">
+        <div class="eyebrow">Redaktion und Veröffentlichung</div>
+        <h1>Chronik-Beiträge</h1>
+        <p class="welcome">Übersicht der angelegten Chronik-Beiträge. Die redaktionelle Bearbeitung und Veröffentlichung wird im nächsten Ausbauschritt ergänzt.</p>
+        <div id="articlesNotice" class="notice"></div>
+        <div class="submissions-toolbar"><div class="toolbar-right">
+          <button type="button" class="button-light" id="refreshArticles">Aktualisieren</button>
+          <button type="button" class="button-light" id="backArticlesDashboard">Zurück zum Dashboard</button>
+        </div></div>
+        <div class="section-title"><h2>Vorhandene Beiträge</h2><span id="articleCount">Wird geladen …</span></div>
+        <div id="articleList" class="submission-list"><div class="loading">Beiträge werden geladen …</div></div>
       </section>
     </main>
 
@@ -1241,6 +1267,8 @@
       $("submissionsView").classList.add("hidden");
       $("submissionsView").classList.remove("detail-open");
       $("usersView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
 
       selectedSubmission = null;
       selectedContacts = null;
@@ -1255,6 +1283,8 @@
     async function openSubmissions() {
       $("homeView").classList.add("hidden");
       $("usersView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
       $("submissionsView").classList.remove("hidden");
       $("submissionsView").classList.remove("detail-open");
       $("submissionDetail").classList.add("hidden");
@@ -2051,6 +2081,78 @@
     }
 
 
+    async function openAudit() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.add("hidden");
+      $("usersView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
+      $("auditView").classList.remove("hidden");
+      await loadAudit();
+    }
+
+    async function loadAudit() {
+      $("auditList").innerHTML = '<div class="loading">Protokoll wird geladen …</div>';
+      $("refreshAudit").disabled = true;
+      try {
+        const { data, error } = await supabase.from("audit_log")
+          .select("id, table_name, record_id, action, changed_by, changed_at")
+          .order("changed_at", { ascending: false }).limit(200);
+        if (error) throw error;
+        const rows = data || [];
+        $("auditCount").textContent = rows.length + " Einträge (maximal 200)";
+        const tables = [...new Set(rows.map(x => x.table_name).filter(Boolean))].sort();
+        const filter = $("auditTableFilter");
+        const selected = filter.value;
+        filter.innerHTML = '<option value="all">Alle Bereiche</option>' + tables.map(t => '<option value="' + escapeHTML(t) + '">' + escapeHTML(t) + '</option>').join("");
+        filter.value = tables.includes(selected) ? selected : "all";
+        renderAudit(rows);
+        window.auditRows = rows;
+      } catch (error) {
+        $("auditList").innerHTML = '<div class="empty-state">Das Aktivitätsprotokoll konnte nicht geladen werden.</div>';
+        showNotice("Protokoll konnte nicht geladen werden: " + error.message, "error", "auditNotice");
+      } finally { $("refreshAudit").disabled = false; }
+    }
+
+    function renderAudit(rows = window.auditRows || []) {
+      const table = $("auditTableFilter").value;
+      const filtered = table === "all" ? rows : rows.filter(x => x.table_name === table);
+      $("auditCount").textContent = filtered.length + " von " + rows.length + " Einträgen";
+      $("auditList").innerHTML = filtered.length ? filtered.map(row => `
+        <article class="submission-row">
+          <div><h3>${escapeHTML(row.action || "Änderung")} · ${escapeHTML(row.table_name || "Bereich unbekannt")}</h3>
+          <div class="submission-meta"><span>${escapeHTML(formatDate(row.changed_at))}</span><span>Benutzer-ID: ${escapeHTML(row.changed_by || "Nicht hinterlegt")}</span><span>Datensatz: ${escapeHTML(row.record_id || "Nicht hinterlegt")}</span></div></div>
+        </article>`).join("") : '<div class="empty-state"><strong>Keine Protokolleinträge</strong>Für diese Auswahl liegen keine Aktivitäten vor.</div>';
+    }
+
+    async function openArticles() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.add("hidden");
+      $("usersView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.remove("hidden");
+      await loadArticles();
+    }
+
+    async function loadArticles() {
+      $("articleList").innerHTML = '<div class="loading">Beiträge werden geladen …</div>';
+      $("refreshArticles").disabled = true;
+      try {
+        const { data, error } = await supabase.from("chronicle_articles")
+          .select("id, title, subtitle, category, historical_date, status, release_confirmed, published_at, updated_at")
+          .order("updated_at", { ascending: false }).limit(300);
+        if (error) throw error;
+        const rows = data || [];
+        $("articleCount").textContent = rows.length + " Beiträge";
+        $("articleList").innerHTML = rows.length ? rows.map(row => `
+          <article class="submission-row"><div><h3>${escapeHTML(row.title || "Ohne Titel")}</h3>
+          <div class="submission-meta"><span>${escapeHTML(row.category || "Ohne Kategorie")}</span><span>${escapeHTML(row.historical_date || "Zeitangabe offen")}</span><span>Status: ${escapeHTML(row.status || "unbekannt")}</span><span>${row.release_confirmed ? "Freigabe bestätigt" : "Noch nicht freigegeben"}</span><span>Zuletzt geändert: ${escapeHTML(formatDate(row.updated_at))}</span></div>
+          ${row.subtitle ? '<p>' + escapeHTML(row.subtitle) + '</p>' : ''}</div></article>`).join("") : '<div class="empty-state"><strong>Noch keine Chronik-Beiträge</strong>Es wurden bisher keine Beiträge angelegt.</div>';
+      } catch (error) {
+        $("articleList").innerHTML = '<div class="empty-state">Chronik-Beiträge konnten nicht geladen werden.</div>';
+        showNotice("Beiträge konnten nicht geladen werden: " + error.message, "error", "articlesNotice");
+      } finally { $("refreshArticles").disabled = false; }
+    }
+
     const USER_ROLE_LABELS = { admin: "Administrator", chronist: "Chronist", readonly: "Lesender Zugang" };
     const USER_STATUS_LABELS = { pending: "Ausstehend", active: "Aktiv", suspended: "Gesperrt" };
 
@@ -2084,6 +2186,8 @@
     async function openUsers() {
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
+      $("auditView").classList.add("hidden");
+      $("articlesView").classList.add("hidden");
       $("usersView").classList.remove("hidden");
       hideNotice("usersNotice");
       await loadUsers();
@@ -2238,6 +2342,16 @@
       $("confirmAdminWrap").classList.toggle("hidden", $("newUserRole").value !== "admin");
       $("confirmNewAdmin").checked = false;
     });
+
+    $("metricSubmissions").addEventListener("click", openSubmissions);
+    $("metricArticles").addEventListener("click", openArticles);
+    $("metricProfiles").addEventListener("click", openUsers);
+    $("metricAudit").addEventListener("click", openAudit);
+    $("refreshAudit").addEventListener("click", loadAudit);
+    $("auditTableFilter").addEventListener("change", () => renderAudit());
+    $("backAuditDashboard").addEventListener("click", showHome);
+    $("refreshArticles").addEventListener("click", loadArticles);
+    $("backArticlesDashboard").addEventListener("click", showHome);
 
     $("openUsers").addEventListener("click", openUsers);
     $("openUsers").addEventListener("keydown", event => {
