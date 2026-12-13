@@ -874,14 +874,14 @@
               <span class="coming">Späterer Ausbau</span>
             </article>
 
-            <article class="workspace-card">
+            <article class="workspace-card clickable" id="openAudit" role="button" tabindex="0" aria-label="Aktivitätsprotokoll öffnen">
               <div class="workspace-icon">📋</div>
               <h3>Aktivitätsprotokoll</h3>
               <p>
                 Nachvollziehen, welche Änderungen im Archiv
                 vorgenommen wurden und welche Benutzer beteiligt waren.
               </p>
-              <span class="coming">Noch im Aufbau</span>
+              <span class="coming active">Jetzt öffnen</span>
             </article>
           </div>
         </section>
@@ -2643,6 +2643,10 @@
     $("metricProfiles").addEventListener("click", openUsers);
     $("metricAudit").addEventListener("click", openAudit);
     $("refreshAudit").addEventListener("click", loadAudit);
+    $("openAudit").addEventListener("click", openAudit);
+    $("openAudit").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openAudit(); }
+    });
     $("auditTableFilter").addEventListener("change", () => renderAudit());
     $("backAuditDashboard").addEventListener("click", showHome);
     $("refreshArticles").addEventListener("click", loadArticles);
