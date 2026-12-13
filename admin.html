@@ -23,7 +23,6 @@
     }
 
     * { box-sizing: border-box; }
-
     .hidden { display: none !important; }
 
     body {
@@ -55,11 +54,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
+    .brand { display: flex; align-items: center; gap: 13px; }
 
     .brand-icon {
       width: 48px;
@@ -116,21 +111,14 @@
     }
 
     button:hover, .button:hover { background: var(--green-light); }
-
-    button:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .button-light {
-      background: #e9e4d8;
-      color: var(--text);
-    }
-
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .button-light { background: #e9e4d8; color: var(--text); }
     .button-light:hover { background: #ded7c8; }
-
     .button-danger { background: var(--red); }
     .button-danger:hover { background: #7e3028; }
+
+    .button-success { background: #386b43; }
+    .button-success:hover { background: #285d35; }
 
     main {
       width: min(1200px, 92%);
@@ -148,9 +136,7 @@
       text-transform: uppercase;
     }
 
-    h1, h2, h3 {
-      font-family: Georgia, "Times New Roman", serif;
-    }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; }
 
     h1 {
       margin: 7px 0 8px;
@@ -208,10 +194,7 @@
       font-weight: normal;
     }
 
-    .section-title span {
-      color: var(--muted);
-      font-size: 12px;
-    }
+    .section-title span { color: var(--muted); font-size: 12px; }
 
     .metrics {
       display: grid;
@@ -229,7 +212,6 @@
     }
 
     .metric-icon { font-size: 25px; }
-
     .metric-number {
       margin-top: 12px;
       color: var(--green);
@@ -237,12 +219,7 @@
       font-size: 32px;
       line-height: 1.1;
     }
-
-    .metric-label {
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    .metric-label { margin-top: 7px; color: var(--muted); font-size: 13px; }
 
     .workspace {
       display: grid;
@@ -278,7 +255,6 @@
     }
 
     .workspace-icon { font-size: 29px; }
-
     .workspace-card h3 {
       margin: 13px 0 7px;
       color: var(--green);
@@ -304,10 +280,7 @@
       font-weight: bold;
     }
 
-    .coming.active {
-      background: #e8f3e8;
-      color: #285d35;
-    }
+    .coming.active { background: #e8f3e8; color: #285d35; }
 
     .system-panel {
       margin-top: 30px;
@@ -338,10 +311,7 @@
       font-size: 13px;
     }
 
-    .system-check {
-      color: #498454;
-      font-weight: bold;
-    }
+    .system-check { color: #498454; font-weight: bold; }
 
     .notice {
       display: none;
@@ -353,29 +323,11 @@
       overflow-wrap: anywhere;
     }
 
-    .notice.error {
-      display: block;
-      background: #f8e9e5;
-      color: #8a3026;
-    }
+    .notice.error { display: block; background: #f8e9e5; color: #8a3026; }
+    .notice.info { display: block; background: #eeece4; color: var(--text); }
+    .notice.success { display: block; background: #e8f3e8; color: #285d35; }
 
-    .notice.info {
-      display: block;
-      background: #eeece4;
-      color: var(--text);
-    }
-
-    .notice.success {
-      display: block;
-      background: #e8f3e8;
-      color: #285d35;
-    }
-
-    .loading {
-      padding: 35px;
-      text-align: center;
-      color: var(--muted);
-    }
+    .loading { padding: 35px; text-align: center; color: var(--muted); }
 
     .access-denied {
       max-width: 620px;
@@ -389,11 +341,7 @@
 
     .access-denied h1 { font-size: 29px; }
 
-    /* Bürger-Einsendungen */
-
-    .submissions-view {
-      margin-top: 28px;
-    }
+    .submissions-view { margin-top: 28px; }
 
     .submissions-toolbar {
       display: flex;
@@ -422,10 +370,7 @@
       font-size: 13px;
     }
 
-    .submission-list {
-      display: grid;
-      gap: 12px;
-    }
+    .submission-list { display: grid; gap: 12px; }
 
     .submission-row {
       display: grid;
@@ -455,11 +400,7 @@
       line-height: 1.5;
     }
 
-    .submission-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .submission-actions { display: flex; align-items: center; gap: 8px; }
 
     .status-tag {
       display: inline-block;
@@ -506,7 +447,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* NEU: Geöffneter Vorgang als eigenständige Ansicht */
     .submissions-view.detail-open > .eyebrow,
     .submissions-view.detail-open > h1,
     .submissions-view.detail-open > .welcome,
@@ -539,9 +479,7 @@
       font-weight: normal;
     }
 
-    .detail-section {
-      margin-top: 23px;
-    }
+    .detail-section { margin-top: 23px; }
 
     .detail-section h3 {
       margin: 0 0 12px;
@@ -626,6 +564,75 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Einwilligung und Chronisten-Zugriff */
+
+    .consent-panel {
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #faf8f1;
+    }
+
+    .consent-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .consent-status.granted {
+      background: #e4f0e5;
+      color: #285d35;
+    }
+
+    .consent-status.missing {
+      background: #f8e9e5;
+      color: #8a3026;
+    }
+
+    .consent-status.neutral {
+      background: #eeece4;
+      color: #615d52;
+    }
+
+    .consent-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 17px;
+    }
+
+    .consent-explanation {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 8px 0 0;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .history-item {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fffefa;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .history-item strong {
+      display: block;
+      color: var(--green);
+      margin-bottom: 3px;
+    }
+
     footer {
       padding: 25px 15px;
       background: var(--green);
@@ -635,10 +642,7 @@
       line-height: 1.8;
     }
 
-    footer a {
-      color: #e5c998;
-      text-decoration: none;
-    }
+    footer a { color: #e5c998; text-decoration: none; }
 
     @media (max-width: 850px) {
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -677,15 +681,13 @@
         flex-direction: column;
       }
 
-      .submission-row {
-        grid-template-columns: 1fr;
-      }
-
+      .submission-row { grid-template-columns: 1fr; }
       .submission-actions { justify-content: flex-start; }
       .detail-panel { padding: 17px; }
       .detail-grid { grid-template-columns: 1fr; }
       .toolbar-left, .toolbar-right { width: 100%; }
       .toolbar-left select { flex: 1; }
+      .consent-actions button { width: 100%; }
     }
 
     @media (max-width: 380px) {
@@ -707,16 +709,13 @@
     <div class="access-denied">
       <div style="font-size:38px">🔒</div>
       <h1>Kein Zugang</h1>
-      <p id="deniedText">
-        Der Zugriff auf diesen Bereich ist nicht möglich.
-      </p>
+      <p id="deniedText">Der Zugriff auf diesen Bereich ist nicht möglich.</p>
       <a class="button" href="./auth.html">Zur Anmeldung</a>
       <a class="button button-light" href="./index.html">Startseite</a>
     </div>
   </div>
 
   <div id="dashboard" class="hidden">
-
     <header>
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">⌂</div>
@@ -733,7 +732,6 @@
     </header>
 
     <main>
-
       <!-- HAUPT-DASHBOARD -->
 
       <div id="homeView">
@@ -747,18 +745,9 @@
           </p>
 
           <div class="status-line">
-            <div class="status-pill">
-              <span class="status-dot"></span>
-              Administratorkonto aktiv
-            </div>
-            <div class="status-pill">
-              <span class="status-dot"></span>
-              Zwei-Faktor-Prüfung bestätigt
-            </div>
-            <div class="status-pill">
-              <span class="status-dot"></span>
-              Geschützter Bereich
-            </div>
+            <div class="status-pill"><span class="status-dot"></span>Administratorkonto aktiv</div>
+            <div class="status-pill"><span class="status-dot"></span>Zwei-Faktor-Prüfung bestätigt</div>
+            <div class="status-pill"><span class="status-dot"></span>Geschützter Bereich</div>
           </div>
         </section>
 
@@ -776,19 +765,16 @@
               <div class="metric-number" id="countSubmissions">–</div>
               <div class="metric-label">Einsendungen insgesamt</div>
             </article>
-
             <article class="metric">
               <div class="metric-icon">📚</div>
               <div class="metric-number" id="countArticles">–</div>
               <div class="metric-label">Chronik-Beiträge</div>
             </article>
-
             <article class="metric">
               <div class="metric-icon">👥</div>
               <div class="metric-number" id="countProfiles">–</div>
               <div class="metric-label">Benutzerkonten</div>
             </article>
-
             <article class="metric">
               <div class="metric-icon">🛡️</div>
               <div class="metric-number" id="countAudit">–</div>
@@ -804,14 +790,8 @@
           </div>
 
           <div class="workspace">
-
-            <article
-              class="workspace-card clickable"
-              id="openSubmissions"
-              role="button"
-              tabindex="0"
-              aria-label="Bürger-Einsendungen öffnen"
-            >
+            <article class="workspace-card clickable" id="openSubmissions"
+              role="button" tabindex="0" aria-label="Bürger-Einsendungen öffnen">
               <div class="workspace-icon">📥</div>
               <h3>Bürger-Einsendungen</h3>
               <p>
@@ -870,37 +850,18 @@
               </p>
               <span class="coming">Noch im Aufbau</span>
             </article>
-
           </div>
         </section>
 
         <section class="system-panel">
           <h2>Sicherheitsstatus</h2>
           <div class="system-list">
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Anmeldung über Supabase Auth
-            </div>
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Zwei-Faktor-Stufe AAL2 geprüft
-            </div>
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Administratorrolle geprüft
-            </div>
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Kontostatus geprüft
-            </div>
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Datenbankzugriffe über RLS
-            </div>
-            <div class="system-item">
-              <span class="system-check">✓</span>
-              Keine Service- oder Secret-Keys im Frontend
-            </div>
+            <div class="system-item"><span class="system-check">✓</span>Anmeldung über Supabase Auth</div>
+            <div class="system-item"><span class="system-check">✓</span>Zwei-Faktor-Stufe AAL2 geprüft</div>
+            <div class="system-item"><span class="system-check">✓</span>Administratorrolle geprüft</div>
+            <div class="system-item"><span class="system-check">✓</span>Kontostatus geprüft</div>
+            <div class="system-item"><span class="system-check">✓</span>Datenbankzugriffe über RLS</div>
+            <div class="system-item"><span class="system-check">✓</span>Keine Service- oder Secret-Keys im Frontend</div>
           </div>
         </section>
       </div>
@@ -908,7 +869,6 @@
       <!-- BÜRGER-EINSENDUNGEN -->
 
       <section id="submissionsView" class="submissions-view hidden">
-
         <div class="eyebrow">Verwaltung und Organisation</div>
         <h1>Bürger-Einsendungen</h1>
         <p class="welcome">
@@ -940,12 +900,8 @@
           </div>
 
           <div class="toolbar-right">
-            <button type="button" class="button-light" id="refreshSubmissions">
-              Liste aktualisieren
-            </button>
-            <button type="button" class="button-light" id="backToDashboard">
-              Zurück zum Dashboard
-            </button>
+            <button type="button" class="button-light" id="refreshSubmissions">Liste aktualisieren</button>
+            <button type="button" class="button-light" id="backToDashboard">Zurück zum Dashboard</button>
           </div>
         </div>
 
@@ -959,9 +915,7 @@
         </div>
 
         <div id="submissionDetail" class="detail-panel hidden"></div>
-
       </section>
-
     </main>
 
     <footer>
@@ -970,7 +924,6 @@
       <br>
       <a href="./index.html">Zur öffentlichen Startseite</a>
     </footer>
-
   </div>
 
   <script type="module">
@@ -1004,6 +957,8 @@
     let selectedContacts = null;
     let selectedMedia = [];
     let selectedSignedUrls = [];
+    let selectedContactAccess = null;
+    let selectedContactHistory = [];
 
     const STATUS_LABELS = {
       new: "Neu",
@@ -1062,9 +1017,7 @@
 
     function formatDate(value) {
       if (!value) return "Keine Angabe";
-
       const date = new Date(value);
-
       if (Number.isNaN(date.getTime())) return "Keine Angabe";
 
       return date.toLocaleString("de-DE", {
@@ -1187,7 +1140,6 @@
           profile.display_name || user.email || "Administrator";
 
         showDashboard();
-
         await loadMetrics();
 
       } catch (error) {
@@ -1208,6 +1160,8 @@
       selectedContacts = null;
       selectedMedia = [];
       selectedSignedUrls = [];
+      selectedContactAccess = null;
+      selectedContactHistory = [];
 
       $("submissionDetail").classList.add("hidden");
     }
@@ -1215,17 +1169,14 @@
     async function openSubmissions() {
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.remove("hidden");
-
       $("submissionsView").classList.remove("detail-open");
       $("submissionDetail").classList.add("hidden");
-
       await loadSubmissions();
     }
 
     function statusTag(status) {
       const label = STATUS_LABELS[status] || status || "Unbekannt";
       const cssClass = "status-" + String(status || "").replace(/[^a-z_]/g, "");
-
       return `<span class="status-tag ${cssClass}">${escapeHTML(label)}</span>`;
     }
 
@@ -1236,10 +1187,8 @@
       const filtered = allSubmissions.filter(item => {
         const statusMatch =
           statusFilter === "all" || item.status === statusFilter;
-
         const typeMatch =
           typeFilter === "all" || item.submission_type === typeFilter;
-
         return statusMatch && typeMatch;
       });
 
@@ -1265,9 +1214,7 @@
               .getFullYear() + "-" + String(item.case_number).padStart(5, "0")
           : "Vorgangsnummer nicht verfügbar";
 
-        const typeLabel =
-          TYPE_LABELS[item.submission_type] || "Einsendung";
-
+        const typeLabel = TYPE_LABELS[item.submission_type] || "Einsendung";
         const date = formatDate(item.submitted_at || item.created_at);
 
         return `
@@ -1283,11 +1230,8 @@
               </div>
             </div>
             <div class="submission-actions">
-              <button
-                type="button"
-                class="open-submission"
-                data-id="${escapeHTML(item.id)}"
-              >Vorgang öffnen</button>
+              <button type="button" class="open-submission"
+                data-id="${escapeHTML(item.id)}">Vorgang öffnen</button>
             </div>
           </article>
         `;
@@ -1306,7 +1250,6 @@
 
       $("submissionDetail").classList.add("hidden");
       $("submissionsView").classList.remove("detail-open");
-
       hideNotice("submissionNotice");
 
       try {
@@ -1342,6 +1285,34 @@
       }
     }
 
+    /*
+      Lädt die Einwilligungs- und Freigabeinformationen für einen Vorgang.
+      Die Tabelle wird bewusst mit select("*") gelesen, damit keine
+      unbekannten oder abweichenden Spaltennamen fest verdrahtet werden.
+    */
+    async function loadContactAccessData(submissionId) {
+      const [accessResult, historyResult] = await Promise.all([
+        supabase
+          .from("submission_contact_access")
+          .select("*")
+          .eq("submission_id", submissionId)
+          .maybeSingle(),
+
+        supabase
+          .from("submission_contact_access_history")
+          .select("*")
+          .eq("submission_id", submissionId)
+          .order("created_at", { ascending: false })
+          .limit(20)
+      ]);
+
+      if (accessResult.error) throw accessResult.error;
+      if (historyResult.error) throw historyResult.error;
+
+      selectedContactAccess = accessResult.data || null;
+      selectedContactHistory = historyResult.data || [];
+    }
+
     async function openSubmissionDetail(id) {
       const submission = allSubmissions.find(item => item.id === id);
 
@@ -1358,12 +1329,12 @@
       selectedContacts = null;
       selectedMedia = [];
       selectedSignedUrls = [];
+      selectedContactAccess = null;
+      selectedContactHistory = [];
 
       const detail = $("submissionDetail");
 
-      /* NEU: In die eigenständige Vorgangsansicht wechseln */
       $("submissionsView").classList.add("detail-open");
-
       detail.classList.remove("hidden");
       detail.innerHTML = `<div class="loading">Vorgang und zugehörige Daten werden geladen …</div>`;
 
@@ -1388,6 +1359,8 @@
         selectedContacts = contactResult.data || null;
         selectedMedia = mediaResult.data || [];
 
+        await loadContactAccessData(id);
+
         const mediaCards = [];
 
         for (const media of selectedMedia) {
@@ -1407,20 +1380,19 @@
             );
           }
 
-          selectedSignedUrls.push({
-            id: media.id,
-            url: signedUrl
-          });
-
+          selectedSignedUrls.push({ id: media.id, url: signedUrl });
           mediaCards.push(renderMediaCard(media, signedUrl));
         }
 
-        renderSubmissionDetail(submission, selectedContacts, mediaCards);
+        renderSubmissionDetail(
+          submission,
+          selectedContacts,
+          mediaCards,
+          selectedContactAccess,
+          selectedContactHistory
+        );
 
-        detail.scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
+        detail.scrollIntoView({ behavior: "smooth", block: "start" });
 
       } catch (error) {
         console.error("Fehler beim Öffnen des Vorgangs:", error);
@@ -1441,9 +1413,7 @@
     }
 
     function renderMediaCard(media, signedUrl) {
-      const filename = escapeHTML(
-        media.original_filename || "Datei ohne Namen"
-      );
+      const filename = escapeHTML(media.original_filename || "Datei ohne Namen");
 
       if (!signedUrl) {
         return `
@@ -1482,7 +1452,198 @@
       `;
     }
 
-    function renderSubmissionDetail(item, contact, mediaCards) {
+    function getConsentStatus(access) {
+      if (!access) {
+        return {
+          consent: false,
+          withdrawn: false,
+          enabled: false
+        };
+      }
+
+      return {
+        consent: access.submitter_consent === true,
+        withdrawn: Boolean(access.consent_withdrawn_at),
+        enabled: access.admin_access_enabled === true
+      };
+    }
+
+    function renderContactAccess(access, history) {
+      const state = getConsentStatus(access);
+
+      let statusHTML = "";
+
+      if (state.withdrawn) {
+        statusHTML = `
+          <span class="consent-status missing">
+            Widerrufen – keine Freigabe möglich
+          </span>
+        `;
+      } else if (state.consent) {
+        statusHTML = `
+          <span class="consent-status granted">
+            Einwilligung liegt vor
+          </span>
+        `;
+      } else {
+        statusHTML = `
+          <span class="consent-status missing">
+            Keine Einwilligung zur Kontaktweitergabe
+          </span>
+        `;
+      }
+
+      let accessHTML = "";
+
+      if (state.enabled) {
+        accessHTML = `
+          <span class="consent-status granted">
+            Chronisten-Zugriff ist freigegeben
+          </span>
+        `;
+      } else {
+        accessHTML = `
+          <span class="consent-status neutral">
+            Chronisten-Zugriff ist nicht freigegeben
+          </span>
+        `;
+      }
+
+      const historyHTML = history.length
+        ? history.map(entry => {
+            const eventLabels = {
+              record_created: "Einwilligungsdatensatz angelegt",
+              consent_changed: "Einwilligungsstatus geändert",
+              chronist_access_enabled: "Chronisten-Zugriff freigegeben",
+              chronist_access_disabled: "Chronisten-Zugriff gesperrt"
+            };
+
+            const eventLabel =
+              eventLabels[entry.event_type] ||
+              entry.event_type ||
+              "Änderung";
+
+            const dateValue =
+              entry.created_at ||
+              entry.changed_at ||
+              entry.event_at ||
+              null;
+
+            const actor =
+              entry.changed_by ||
+              entry.actor_id ||
+              entry.performed_by ||
+              null;
+
+            return `
+              <div class="history-item">
+                <strong>${escapeHTML(eventLabel)}</strong>
+                <span>${escapeHTML(formatDate(dateValue))}</span>
+                ${actor ? `<br><span>Benutzerkennung: ${escapeHTML(actor)}</span>` : ""}
+              </div>
+            `;
+          }).join("")
+        : `
+          <div class="empty-state">
+            Für diesen Vorgang liegen noch keine Einträge in der
+            Einwilligungs- und Freigabehistorie vor.
+          </div>
+        `;
+
+      const canEnable =
+        state.consent &&
+        !state.withdrawn &&
+        !state.enabled;
+
+      const canDisable = state.enabled;
+
+      let actionHTML = "";
+
+      if (canEnable) {
+        actionHTML = `
+          <button type="button" class="button-success" id="toggleContactAccess">
+            Chronisten-Zugriff freigeben
+          </button>
+        `;
+      } else if (canDisable) {
+        actionHTML = `
+          <button type="button" class="button-danger" id="toggleContactAccess">
+            Chronisten-Zugriff sperren
+          </button>
+        `;
+      } else {
+        actionHTML = `
+          <button type="button" disabled>
+            Freigabe derzeit nicht möglich
+          </button>
+        `;
+      }
+
+      return `
+        <section class="detail-section">
+          <h3>Einwilligung und Chronisten-Zugriff</h3>
+
+          <div class="consent-panel">
+            ${statusHTML}
+            <div class="detail-grid">
+              <div class="detail-field">
+                <strong>Einwilligung erteilt</strong>
+                ${state.consent ? "Ja" : "Nein / nicht hinterlegt"}
+              </div>
+              <div class="detail-field">
+                <strong>Einwilligung erteilt am</strong>
+                ${escapeHTML(formatDate(access?.consent_given_at))}
+              </div>
+              <div class="detail-field">
+                <strong>Einwilligungstext-Version</strong>
+                ${escapeHTML(access?.consent_text_version || "Keine Angabe")}
+              </div>
+              <div class="detail-field">
+                <strong>Widerruf am</strong>
+                ${escapeHTML(formatDate(access?.consent_withdrawn_at))}
+              </div>
+              <div class="detail-field">
+                <strong>Chronisten-Freigabe</strong>
+                ${state.enabled ? "Aktiv" : "Nicht aktiv"}
+              </div>
+              <div class="detail-field">
+                <strong>Freigegeben am</strong>
+                ${escapeHTML(formatDate(access?.enabled_at))}
+              </div>
+              <div class="detail-field">
+                <strong>Freigabe durch Benutzerkennung</strong>
+                ${escapeHTML(access?.enabled_by || "Keine Angabe")}
+              </div>
+            </div>
+
+            <div style="margin-top:15px">
+              ${accessHTML}
+            </div>
+
+            <p class="consent-explanation">
+              Die Kontaktdaten sind in der Administratoransicht weiterhin
+              einsehbar. Mit der Freigabe wird zusätzlich der Zugriff für
+              den zuständigen Chronisten ermöglicht. Voraussetzung ist eine
+              gültige Einwilligung des Einsenders. Bei einem Widerruf ist
+              keine Freigabe möglich.
+            </p>
+
+            <div class="consent-actions">
+              ${actionHTML}
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <h3>Historie der Einwilligung und Freigabe</h3>
+          <div class="history-list">
+            ${historyHTML}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSubmissionDetail(item, contact, mediaCards, access, history) {
       const detail = $("submissionDetail");
 
       const caseNumber = item.case_number
@@ -1578,6 +1739,8 @@
           ${contactHTML}
         </section>
 
+        ${renderContactAccess(access, history)}
+
         <section class="detail-section">
           <h3>Hochgeladene Bilder und Dateien</h3>
           ${mediaHTML}
@@ -1598,9 +1761,7 @@
                 </option>
               `).join("")}
             </select>
-            <button type="button" id="saveSubmissionStatus">
-              Status speichern
-            </button>
+            <button type="button" id="saveSubmissionStatus">Status speichern</button>
           </div>
         </section>
 
@@ -1614,11 +1775,95 @@
       `;
 
       $("closeSubmissionDetail").addEventListener("click", closeSubmissionDetail);
-
       $("saveSubmissionStatus").addEventListener("click", saveSubmissionStatus);
+
+      const accessButton = $("toggleContactAccess");
+      if (accessButton) {
+        accessButton.addEventListener("click", toggleContactAccess);
+      }
     }
 
-    /* NEU: Einheitliche Rückkehr aus der Vorgangsansicht */
+    /*
+      Freigabe und Sperrung erfolgen ausschließlich über die vorhandene
+      SECURITY DEFINER-Funktion. Es gibt hier kein direktes UPDATE auf
+      submission_contact_access.
+    */
+    async function toggleContactAccess() {
+      if (!selectedSubmission || !selectedContactAccess) return;
+
+      const state = getConsentStatus(selectedContactAccess);
+
+      const enable = !state.enabled;
+
+      if (enable && (!state.consent || state.withdrawn)) {
+        showNotice(
+          "Der Chronisten-Zugriff kann nur bei gültiger Einwilligung freigegeben werden.",
+          "error",
+          "detailNotice"
+        );
+        return;
+      }
+
+      const button = $("toggleContactAccess");
+      if (!button) return;
+
+      const confirmation = enable
+        ? "Möchten Sie den Chronisten-Zugriff für diesen Vorgang wirklich freigeben?"
+        : "Möchten Sie den Chronisten-Zugriff für diesen Vorgang wirklich sperren?";
+
+      if (!window.confirm(confirmation)) return;
+
+      button.disabled = true;
+      button.textContent = enable
+        ? "Freigabe wird gespeichert …"
+        : "Sperrung wird gespeichert …";
+
+      try {
+        const { error } = await supabase.rpc(
+          "set_submission_contact_access",
+          {
+            p_submission_id: selectedSubmission.id,
+            p_enabled: enable
+          }
+        );
+
+        if (error) throw error;
+
+        showNotice(
+          enable
+            ? "Der Chronisten-Zugriff wurde erfolgreich freigegeben."
+            : "Der Chronisten-Zugriff wurde erfolgreich gesperrt.",
+          "success",
+          "submissionNotice"
+        );
+
+        await openSubmissionDetail(selectedSubmission.id);
+
+        showNotice(
+          enable
+            ? "Der Chronisten-Zugriff wurde erfolgreich freigegeben."
+            : "Der Chronisten-Zugriff wurde erfolgreich gesperrt.",
+          "success",
+          "detailNotice"
+        );
+
+      } catch (error) {
+        console.error("Änderung des Chronisten-Zugriffs fehlgeschlagen:", error);
+
+        showNotice(
+          "Die Änderung konnte nicht gespeichert werden: " +
+          (error.message || "Unbekannter Fehler"),
+          "error",
+          "detailNotice"
+        );
+
+        button.disabled = false;
+        button.textContent = enable
+          ? "Chronisten-Zugriff freigeben"
+          : "Chronisten-Zugriff sperren";
+      }
+    }
+
     function closeSubmissionDetail() {
       $("submissionDetail").classList.add("hidden");
       $("submissionsView").classList.remove("detail-open");
@@ -1691,9 +1936,7 @@
           item => item.id === selectedSubmission.id
         );
 
-        if (index >= 0) {
-          allSubmissions[index].status = newStatus;
-        }
+        if (index >= 0) allSubmissions[index].status = newStatus;
 
         renderSubmissionList();
 
@@ -1730,9 +1973,7 @@
     });
 
     $("backToDashboard").addEventListener("click", showHome);
-
     $("refreshSubmissions").addEventListener("click", loadSubmissions);
-
     $("statusFilter").addEventListener("change", renderSubmissionList);
     $("typeFilter").addEventListener("change", renderSubmissionList);
 
