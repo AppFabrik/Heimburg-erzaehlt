@@ -2200,6 +2200,11 @@
       }
     }
 
+    // Inline-Handler in Benutzerkarten benötigen globale Funktionen.
+    window.saveUser = saveUser;
+    window.resetUserPassword = resetUserPassword;
+    window.deleteUser = deleteUser;
+
     async function createUser(event) {
       event.preventDefault();
       const display_name = $("newUserName").value.trim();
