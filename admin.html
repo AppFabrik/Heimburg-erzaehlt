@@ -632,6 +632,42 @@
       margin-bottom: 3px;
     }
 
+    .user-create-panel, .user-card {
+      background: var(--paper);
+      border: 1px solid #e5ddcc;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(45, 54, 43, .05);
+    }
+    .user-create-panel h3, .user-list-heading h3 { margin: 0 0 8px; color: var(--green); }
+    .user-create-panel p { margin: 0 0 18px; color: #716e62; font-size: 14px; }
+    .user-create-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }
+    .user-create-form label, .user-card label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--green); }
+    .user-create-form input, .user-create-form select, .user-card input, .user-card select {
+      width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #d8d0bf;
+      border-radius: 8px; background: #fff; color: #333; font: inherit;
+    }
+    .admin-confirm { grid-column: 1 / -1; flex-direction: row !important; align-items: center; font-weight: 500 !important; }
+    .admin-confirm input { width: auto; }
+    .user-list-heading { display: flex; justify-content: space-between; align-items: center; margin: 25px 0 12px; }
+    .user-list-heading span, .user-meta { color: #777264; font-size: 12px; }
+    .user-card { display: grid; grid-template-columns: minmax(180px, 1.2fr) repeat(2, minmax(130px, .8fr)); gap: 14px; align-items: end; }
+    .user-identity { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .user-identity strong { color: var(--green); font-size: 16px; }
+    .user-identity code { display: block; margin-top: 5px; font-size: 10px; color: #777; overflow-wrap: anywhere; }
+    .user-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+    .user-actions button { padding: 9px 13px; border-radius: 7px; border: 0; cursor: pointer; font-weight: 700; }
+    .user-actions .save-user { background: var(--green); color: white; }
+    .user-actions .reset-user { background: #e8dfcc; color: #493d2d; }
+    .user-actions .delete-user { background: #f3dfda; color: #8a3026; }
+    .user-badge { border-radius: 20px; padding: 4px 9px; background: #eee8d9; font-size: 11px; white-space: nowrap; }
+    @media (max-width: 700px) {
+      .user-create-form, .user-card { grid-template-columns: 1fr; }
+      .user-identity { grid-column: 1; flex-direction: column; }
+      .user-actions { grid-column: 1; }
+    }
+
     footer {
       padding: 25px 15px;
       background: var(--green);
@@ -800,14 +836,14 @@
               <span class="coming active">Jetzt öffnen</span>
             </article>
 
-            <article class="workspace-card">
+            <article class="workspace-card clickable" id="openUsers" role="button" tabindex="0" aria-label="Benutzerverwaltung öffnen">
               <div class="workspace-icon">👥</div>
               <h3>Benutzerverwaltung</h3>
               <p>
                 Chronistenkonten anlegen, Rollen vergeben,
                 Zugänge freischalten und Benutzerkonten verwalten.
               </p>
-              <span class="coming">Noch im Aufbau</span>
+              <span class="coming active">Jetzt öffnen</span>
             </article>
 
             <article class="workspace-card">
@@ -915,6 +951,54 @@
 
         <div id="submissionDetail" class="detail-panel hidden"></div>
       </section>
+
+      <section id="usersView" class="view hidden">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">Verwaltung</div>
+            <h2>Benutzerverwaltung</h2>
+            <p>Chronistenkonten, Rollen und Zugänge verwalten.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="button secondary" id="refreshUsers">Aktualisieren</button>
+            <button type="button" class="button secondary" id="backUsersDashboard">Zurück zum Dashboard</button>
+          </div>
+        </div>
+
+        <div id="usersNotice" class="notice hidden" role="status"></div>
+        <div class="user-create-panel">
+          <h3>Neuen Zugang einladen</h3>
+          <p>Die eingeladene Person erhält eine E-Mail zur Einrichtung ihres Zugangs.</p>
+          <form id="createUserForm" class="user-create-form">
+            <label>Anzeigename
+              <input id="newUserName" name="display_name" type="text" maxlength="120" required placeholder="Vor- und Nachname">
+            </label>
+            <label>E-Mail-Adresse
+              <input id="newUserEmail" name="email" type="email" required autocomplete="email" placeholder="name@beispiel.de">
+            </label>
+            <label>Rolle
+              <select id="newUserRole" name="role" required>
+                <option value="chronist">Chronist</option>
+                <option value="readonly">Lesender Zugang</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </label>
+            <label id="confirmAdminWrap" class="admin-confirm hidden">
+              <input id="confirmNewAdmin" type="checkbox">
+              Ich bestätige ausdrücklich, dass ein Administratorkonto angelegt werden soll.
+            </label>
+            <button class="button primary" id="createUserButton" type="submit">Einladung versenden</button>
+          </form>
+        </div>
+
+        <div class="user-list-heading">
+          <h3>Vorhandene Benutzer</h3>
+          <span id="userCount">0 Konten</span>
+        </div>
+        <div id="userList" class="user-list">
+          <div class="empty-state">Benutzer werden geladen …</div>
+        </div>
+      </section>
     </main>
 
     <footer>
@@ -951,6 +1035,7 @@
 
     let currentUser = null;
     let currentProfile = null;
+    let allProfiles = [];
     let allSubmissions = [];
     let selectedSubmission = null;
     let selectedContacts = null;
@@ -1154,6 +1239,7 @@
       $("homeView").classList.remove("hidden");
       $("submissionsView").classList.add("hidden");
       $("submissionsView").classList.remove("detail-open");
+      $("usersView").classList.add("hidden");
 
       selectedSubmission = null;
       selectedContacts = null;
@@ -1167,6 +1253,7 @@
 
     async function openSubmissions() {
       $("homeView").classList.add("hidden");
+      $("usersView").classList.add("hidden");
       $("submissionsView").classList.remove("hidden");
       $("submissionsView").classList.remove("detail-open");
       $("submissionDetail").classList.add("hidden");
@@ -1961,6 +2048,185 @@
         }
       }
     }
+
+
+    const USER_ROLE_LABELS = { admin: "Administrator", chronist: "Chronist", readonly: "Lesender Zugang" };
+    const USER_STATUS_LABELS = { pending: "Ausstehend", active: "Aktiv", suspended: "Gesperrt" };
+
+    async function callUserManagement(payload) {
+      const { data, error } = await supabase.functions.invoke("manage-chronist-user", { body: payload });
+      if (error) throw new Error(error.message || "Die Benutzeraktion ist fehlgeschlagen.");
+      if (data?.error) throw new Error(data.error);
+      if (!data?.success) throw new Error(data?.message || "Die Benutzeraktion wurde nicht bestätigt.");
+      return data;
+    }
+
+    async function openUsers() {
+      $("homeView").classList.add("hidden");
+      $("submissionsView").classList.add("hidden");
+      $("usersView").classList.remove("hidden");
+      hideNotice("usersNotice");
+      await loadUsers();
+    }
+
+    async function loadUsers() {
+      $("userList").innerHTML = '<div class="empty-state">Benutzer werden geladen …</div>';
+      $("refreshUsers").disabled = true;
+      try {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("id, display_name, role, account_status, two_factor_required, created_at, updated_at")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        allProfiles = data || [];
+        renderUserList();
+      } catch (error) {
+        $("userList").innerHTML = '<div class="empty-state">Die Benutzerliste konnte nicht geladen werden.</div>';
+        showNotice("Benutzer konnten nicht geladen werden: " + error.message, "error", "usersNotice");
+      } finally {
+        $("refreshUsers").disabled = false;
+      }
+    }
+
+    function renderUserList() {
+      $("userCount").textContent = allProfiles.length + (allProfiles.length === 1 ? " Konto" : " Konten");
+      if (!allProfiles.length) {
+        $("userList").innerHTML = '<div class="empty-state">Noch keine Benutzerkonten vorhanden.</div>';
+        return;
+      }
+      $("userList").innerHTML = allProfiles.map(profile => {
+        const self = profile.id === currentUser?.id;
+        return `
+          <article class="user-card" data-user-id="${escapeHTML(profile.id)}">
+            <div class="user-identity">
+              <div>
+                <strong>${escapeHTML(profile.display_name || "Ohne Anzeigenamen")}</strong>
+                <code>${escapeHTML(profile.id)}</code>
+                <div class="user-meta">Angelegt: ${escapeHTML(formatDate(profile.created_at) || "Unbekannt")} · Zwei-Faktor-Anmeldung: ${profile.two_factor_required ? "vorgeschrieben" : "nicht vorgeschrieben"}</div>
+              </div>
+              <span class="user-badge">${self ? "Eigenes Konto" : "Benutzerkonto"}</span>
+            </div>
+            <label>Anzeigename
+              <input class="user-name" type="text" maxlength="120" value="${escapeHTML(profile.display_name || "")}">
+            </label>
+            <label>Rolle
+              <select class="user-role" ${self ? "disabled" : ""}>
+                <option value="chronist" ${profile.role === "chronist" ? "selected" : ""}>Chronist</option>
+                <option value="readonly" ${profile.role === "readonly" ? "selected" : ""}>Lesender Zugang</option>
+                <option value="admin" ${profile.role === "admin" ? "selected" : ""}>Administrator</option>
+              </select>
+            </label>
+            <label>Kontostatus
+              <select class="user-status" ${self ? "disabled" : ""}>
+                <option value="pending" ${profile.account_status === "pending" ? "selected" : ""}>Ausstehend</option>
+                <option value="active" ${profile.account_status === "active" ? "selected" : ""}>Aktiv</option>
+                <option value="suspended" ${profile.account_status === "suspended" ? "selected" : ""}>Gesperrt</option>
+              </select>
+            </label>
+            <div class="user-actions">
+              <button type="button" class="save-user" onclick="saveUser('${escapeHTML(profile.id)}', this)">Änderungen speichern</button>
+              <button type="button" class="reset-user" onclick="resetUserPassword('${escapeHTML(profile.id)}', this)">Passwort zurücksetzen</button>
+              ${self ? "" : `<button type="button" class="delete-user" onclick="deleteUser('${escapeHTML(profile.id)}', this)">Konto löschen</button>`}
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    async function saveUser(id, button) {
+      const card = button.closest(".user-card");
+      const display_name = card.querySelector(".user-name").value.trim();
+      const role = card.querySelector(".user-role").value;
+      const account_status = card.querySelector(".user-status").value;
+      if (!display_name) {
+        showNotice("Bitte einen Anzeigenamen eintragen.", "error", "usersNotice");
+        return;
+      }
+      if (!confirm("Änderungen an Rolle und Kontostatus wirklich speichern?")) return;
+      button.disabled = true;
+      try {
+        await callUserManagement({ action: "update", user_id: id, display_name, role, account_status });
+        showNotice("Benutzerdaten wurden gespeichert.", "success", "usersNotice");
+        await loadUsers();
+        await loadMetrics();
+      } catch (error) {
+        showNotice("Speichern fehlgeschlagen: " + error.message, "error", "usersNotice");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function resetUserPassword(id, button) {
+      if (!confirm("Eine E-Mail zum Zurücksetzen des Passworts versenden?")) return;
+      button.disabled = true;
+      try {
+        const result = await callUserManagement({ action: "reset_password", user_id: id });
+        showNotice(result.message || "Die E-Mail zum Zurücksetzen wurde angefordert.", "success", "usersNotice");
+      } catch (error) {
+        showNotice("Passwort-Zurücksetzung fehlgeschlagen: " + error.message, "error", "usersNotice");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function deleteUser(id, button) {
+      if (!confirm("Dieses Benutzerkonto wirklich endgültig löschen? Dieser Schritt kann nicht rückgängig gemacht werden.")) return;
+      button.disabled = true;
+      try {
+        await callUserManagement({ action: "delete", user_id: id });
+        showNotice("Benutzerkonto wurde gelöscht.", "success", "usersNotice");
+        await loadUsers();
+        await loadMetrics();
+      } catch (error) {
+        showNotice("Löschen fehlgeschlagen: " + error.message, "error", "usersNotice");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function createUser(event) {
+      event.preventDefault();
+      const display_name = $("newUserName").value.trim();
+      const email = $("newUserEmail").value.trim();
+      const role = $("newUserRole").value;
+      if (!display_name || !email) return;
+      if (role === "admin" && !$("confirmNewAdmin").checked) {
+        showNotice("Bitte die Anlage eines Administratorkontos ausdrücklich bestätigen.", "error", "usersNotice");
+        return;
+      }
+      if (!confirm("Einladung für " + email + " mit der Rolle „" + (USER_ROLE_LABELS[role] || role) + "“ versenden?")) return;
+      $("createUserButton").disabled = true;
+      try {
+        const result = await callUserManagement({
+          action: "create", email, display_name, role,
+          ...(role === "admin" ? { confirm_admin: true } : {})
+        });
+        $("createUserForm").reset();
+        $("confirmAdminWrap").classList.add("hidden");
+        showNotice(result.message || "Einladung wurde versendet.", "success", "usersNotice");
+        await loadUsers();
+        await loadMetrics();
+      } catch (error) {
+        showNotice("Benutzer konnte nicht angelegt werden: " + error.message, "error", "usersNotice");
+      } finally {
+        $("createUserButton").disabled = false;
+      }
+    }
+
+    $("newUserRole").addEventListener("change", () => {
+      $("confirmAdminWrap").classList.toggle("hidden", $("newUserRole").value !== "admin");
+      $("confirmNewAdmin").checked = false;
+    });
+
+    $("openUsers").addEventListener("click", openUsers);
+    $("openUsers").addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openUsers();
+      }
+    });
+    $("backUsersDashboard").addEventListener("click", showHome);
+    $("refreshUsers").addEventListener("click", loadUsers);
+    $("createUserForm").addEventListener("submit", createUser);
 
     $("openSubmissions").addEventListener("click", openSubmissions);
 
