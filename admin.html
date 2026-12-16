@@ -27,14 +27,17 @@
     #globalBackButton { white-space: nowrap; }
     .homepage-live-layout { display:grid; grid-template-columns:minmax(320px, .92fr) minmax(420px, 1.08fr); gap:22px; align-items:start; }
     .homepage-settings-editor { min-width:0; }
-    .homepage-preview-panel { min-width:0; position:sticky; top:14px; border:1px solid var(--border); border-radius:10px; padding:14px; background:#f0ede4; }
+    .homepage-preview-panel { min-width:0; border:1px solid var(--border); border-radius:10px; padding:18px; background:#f0ede4; margin-top:26px; }
+    .homepage-live-layout { display:block; }
+    .homepage-settings-editor { width:100%; }
+    .homepage-form-actions { justify-content:flex-start; }
     .homepage-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
     .homepage-preview-heading h3 { margin:0; color:var(--green); }
     .homepage-preview-note { color:var(--muted); font-size:12px; line-height:1.5; margin:0 0 12px; }
-    #homepagePreviewFrame { display:block; width:100%; height:760px; border:1px solid var(--border); border-radius:7px; background:white; }
+    #homepagePreviewFrame { display:block; width:100%; height:900px; border:1px solid var(--border); border-radius:7px; background:white; }
     .homepage-preview-status { font-size:12px; color:var(--muted); margin-top:8px; }
     .homepage-form-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:18px; }
-    @media (max-width: 1050px) { .homepage-live-layout { grid-template-columns:1fr; } .homepage-preview-panel { position:static; } #homepagePreviewFrame { height:620px; } }
+    @media (max-width: 1050px) { .homepage-live-layout { display:block; } #homepagePreviewFrame { height:780px; } }
     @media (max-width: 700px) { .homepage-settings-panel { padding:16px; } .homepage-preview-panel { padding:10px; } #homepagePreviewFrame { height:560px; } #globalBackButton { order:3; } }
     .homepage-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}.homepage-media-item{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--paper);min-width:0}.homepage-media-item img{width:100%;height:145px;object-fit:cover;border-radius:5px}.homepage-media-item strong{display:block;overflow-wrap:anywhere;margin:8px 0}.homepage-media-item .row-actions{display:flex;flex-wrap:wrap;gap:6px}.homepage-media-item button{font-size:12px;padding:8px}
 
@@ -1076,14 +1079,8 @@
         <label>Hintergrundfarbe<input id="siteColorBackground" type="color" value="#f5f1e7"></label><label>Flächenfarbe<input id="siteColorSurface" type="color" value="#fffdf7"></label>
         <label>SEO-Meta-Beschreibung<textarea id="siteMetaDescription" rows="3" maxlength="320"></textarea></label>
         <label>Logo-/Kopfbild-URL<input id="siteLogoUrl" maxlength="1000"></label><label>Startbild-URL<input id="siteHeroImageUrl" maxlength="1000"></label>
-        </div><div class="homepage-form-actions"><button class="button-light" type="button" id="resetSiteSettings">Änderungen verwerfen</button><button class="button-primary" type="submit" id="saveSiteSettings">Globale Einstellungen speichern</button></div></form>
+        </div></form>
         </div>
-        <aside class="homepage-preview-panel">
-          <div class="homepage-preview-heading"><h3>Live-Vorschau</h3><span class="coming active">Nur Entwurf</span></div>
-          <p class="homepage-preview-note">Hier siehst du die öffentliche Startseite mit deinen aktuellen Eingaben. Die Vorschau veröffentlicht nichts. Erst „Globale Einstellungen speichern“ übernimmt die Änderungen.</p>
-          <iframe id="homepagePreviewFrame" title="Live-Vorschau der öffentlichen Homepage" loading="lazy" sandbox="allow-same-origin"></iframe>
-          <div id="homepagePreviewStatus" class="homepage-preview-status" aria-live="polite">Vorschau wird vorbereitet …</div>
-        </aside>
         </div>
         </div>
         <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Homepage-Bilder und Medien</h2><span>Direkt hochladen</span></div>
@@ -1128,6 +1125,13 @@
         </div>
         <div class="section-title"><h2>Inhaltsbereiche</h2><span id="homepageCount">Wird geladen …</span></div>
         <div id="homepageList" class="submission-list"><div class="loading">Inhaltsbereiche werden geladen …</div></div>
+        <div class="homepage-form-actions"><button class="button-light" type="button" id="resetSiteSettings">Änderungen verwerfen</button><button class="button-primary" type="submit" form="siteSettingsForm" id="saveSiteSettings">Globale Einstellungen speichern</button></div>
+        <aside class="homepage-preview-panel homepage-preview-bottom">
+          <div class="homepage-preview-heading"><h3>Vollständige Live-Vorschau der Startseite</h3><span class="coming active">Nur Entwurf</span></div>
+          <p class="homepage-preview-note">Hier siehst du die öffentliche Startseite mit den aktuellen Texten, Bildern und Inhaltsbereichen. Auch neue Bereiche werden als Entwurf sofort angezeigt. Die Vorschau veröffentlicht nichts.</p>
+          <iframe id="homepagePreviewFrame" title="Vollständige Live-Vorschau der öffentlichen Homepage" loading="eager" sandbox="allow-same-origin"></iframe>
+          <div id="homepagePreviewStatus" class="homepage-preview-status" aria-live="polite">Vorschau wird vorbereitet …</div>
+        </aside>
       </section>
 
       <section id="articlesView" class="submissions-view hidden">
@@ -2447,6 +2451,7 @@
     }
 
     let homepageSettings = {};
+    let homepageSections = [];
     let homepagePreviewLoaded = false;
 
     async function loadHomepagePreview() {
@@ -2512,6 +2517,60 @@
         if (footer) footer.textContent = value("siteFooter");
       }
       if (value("siteTitle")) doc.title = value("siteTitle") + " – Die digitale Ortschronik";
+
+      const target = doc.getElementById("managedHomepageSections");
+      if (target) {
+        const rows = homepageSections.filter(row => row.is_enabled !== false);
+        const editId = $("homepageId")?.value || "";
+        const draft = {
+          id: editId || "__draft__",
+          section_key: $("homepageKey")?.value.trim() || "neuer-bereich",
+          title: $("homepageTitle")?.value.trim() || "",
+          content: $("homepageContent")?.value || "",
+          image_path: $("homepageImage")?.value.trim() || "",
+          is_enabled: $("homepageEnabled")?.checked ?? true,
+          sort_order: Number.parseInt($("homepageOrder")?.value || "0", 10) || 0,
+          is_draft: true
+        };
+        if (draft.title || draft.content || draft.image_path || $("homepageKey")?.value.trim()) {
+          const index = rows.findIndex(row => row.id === editId && editId);
+          if (index >= 0) rows[index] = draft;
+          else if (draft.is_enabled) rows.push(draft);
+        }
+        rows.sort((a,b) => (Number(a.sort_order)||0) - (Number(b.sort_order)||0));
+        target.innerHTML = "";
+        for (const section of rows) {
+          const sectionNode = doc.createElement("section");
+          sectionNode.className = "section managed-homepage-section";
+          const inner = doc.createElement("div");
+          inner.className = "section-inner";
+          const heading = doc.createElement("div");
+          heading.className = "section-heading";
+          const title = doc.createElement("h2");
+          title.textContent = section.title || "Aus Heimburg";
+          heading.append(title);
+          inner.append(heading);
+          if (section.image_path) {
+            const img = doc.createElement("img");
+            img.src = section.image_path;
+            img.alt = "";
+            img.style.cssText = "display:block;width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin:0 0 22px";
+            inner.append(img);
+          }
+          const copy = doc.createElement("div");
+          copy.style.whiteSpace = "pre-line";
+          copy.textContent = section.content || "";
+          inner.append(copy);
+          if (section.is_draft) {
+            const note = doc.createElement("p");
+            note.textContent = "Entwurf – noch nicht gespeichert";
+            note.style.cssText = "font:12px Arial,sans-serif;color:#8a6b36";
+            inner.prepend(note);
+          }
+          sectionNode.append(inner);
+          target.append(sectionNode);
+        }
+      }
     }
 
     function resetSiteSettings() {
@@ -2537,7 +2596,7 @@
       const box=$("homepageMediaList");box.innerHTML='<div class="loading">Medien werden geladen …</div>';
       try{const{data,error}=await supabase.storage.from("homepage-media").list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});if(error)throw error;
         box.innerHTML=(data||[]).filter(x=>x.name).map(f=>{const{data:u}=supabase.storage.from("homepage-media").getPublicUrl(f.name);return '<article class="homepage-media-item"><img src="'+escapeHTML(u.publicUrl)+'" alt=""><div><strong>'+escapeHTML(f.name)+'</strong><div class="row-actions"><button type="button" class="button-light" data-use-image="'+escapeHTML(u.publicUrl)+'">Als Startbild</button><button type="button" class="button-light" data-copy-image="'+escapeHTML(u.publicUrl)+'">URL kopieren</button><button type="button" class="button-danger" data-delete-image="'+escapeHTML(f.name)+'">Löschen</button></div></div></article>';}).join("")||'<div class="empty-state">Noch keine Bilder hochgeladen.</div>';
-        box.querySelectorAll("[data-use-image]").forEach(b=>b.onclick=()=>{$("siteHeroImageUrl").value=b.dataset.useImage;showNotice("Startbild ausgewählt. Jetzt globale Einstellungen speichern.","success","homepageMediaNotice");});
+        box.querySelectorAll("[data-use-image]").forEach(b=>b.onclick=()=>{$("siteHeroImageUrl").value=b.dataset.useImage;updateHomepagePreview();showNotice("Startbild ausgewählt. Jetzt globale Einstellungen speichern.","success","homepageMediaNotice");});
         box.querySelectorAll("[data-copy-image]").forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copyImage);showNotice("Bildadresse kopiert.","success","homepageMediaNotice");});
         box.querySelectorAll("[data-delete-image]").forEach(b=>b.onclick=async()=>{if(!confirm("Bild endgültig löschen? Bereits verwendete Bildadressen funktionieren danach nicht mehr."))return;const{error}=await supabase.storage.from("homepage-media").remove([b.dataset.deleteImage]);if(error)showNotice(error.message,"error","homepageMediaNotice");else await loadHomepageMedia();});
       }catch(x){box.innerHTML='<div class="empty-state">Medien konnten nicht geladen werden: '+escapeHTML(x.message)+'</div>';}
@@ -2557,7 +2616,9 @@
           .order("sort_order", { ascending: true }).order("created_at", { ascending: true });
         if (error) throw error;
         const rows = data || [];
+        homepageSections = rows;
         $("homepageCount").textContent = rows.length + " Bereiche";
+        updateHomepagePreview();
         $("homepageList").innerHTML = rows.length ? rows.map(row => `
           <article class="submission-row">
             <div>
@@ -2594,6 +2655,7 @@
       $("homepageKey").disabled = Boolean(row);
       $("homepageTitle").value = row?.title || "";
       $("homepageImage").value = row?.image_path || "";
+      updateHomepagePreview();
       $("homepageOrder").value = Number(row?.sort_order ?? 0);
       $("homepageContent").value = row?.content || "";
       $("homepageEnabled").checked = row?.is_enabled ?? true;
@@ -3023,6 +3085,8 @@
     $("newHomepageSection").addEventListener("click", () => editHomepageSection(null));
     $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; });
     $("homepageForm").addEventListener("submit", saveHomepageSection);
+    $("homepageForm").addEventListener("input", updateHomepagePreview);
+    $("homepageForm").addEventListener("change", updateHomepagePreview);
     $("backArticlesDashboard").addEventListener("click", showHome);
 
     $("openUsers").addEventListener("click", openUsers);
