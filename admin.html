@@ -3079,11 +3079,12 @@
       if(!files.some(x=>x.name===choice)){showNotice("Dateiname wurde nicht gefunden.","error","homepageNotice");return;}
       const {data:url}=supabase.storage.from("homepage-media").getPublicUrl(choice);
       $("homepageImage").value=url.publicUrl;
+      updateHomepagePreview();
       showNotice("Bild wurde dem Inhaltsbereich zugeordnet. Jetzt den Bereich speichern.","success","homepageNotice");
     });
     $("backHomepageDashboard").addEventListener("click", showHome);
-    $("newHomepageSection").addEventListener("click", () => editHomepageSection(null));
-    $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; });
+    $("newHomepageSection").addEventListener("click", () => { editHomepageSection(null); updateHomepagePreview(); });
+    $("cancelHomepageEdit").addEventListener("click", () => { $("homepageEditor").classList.add("hidden"); $("homepageKey").disabled = false; updateHomepagePreview(); });
     $("homepageForm").addEventListener("submit", saveHomepageSection);
     $("homepageForm").addEventListener("input", updateHomepagePreview);
     $("homepageForm").addEventListener("change", updateHomepagePreview);
