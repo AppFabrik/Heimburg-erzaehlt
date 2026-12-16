@@ -23,7 +23,20 @@
 
     * { box-sizing: border-box; }
     .hidden { display: none !important; }
-    .homepage-settings-panel{margin:0 0 22px;padding:24px}.homepage-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}.homepage-media-item{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--paper);min-width:0}.homepage-media-item img{width:100%;height:145px;object-fit:cover;border-radius:5px}.homepage-media-item strong{display:block;overflow-wrap:anywhere;margin:8px 0}.homepage-media-item .row-actions{display:flex;flex-wrap:wrap;gap:6px}.homepage-media-item button{font-size:12px;padding:8px}
+    .homepage-settings-panel{margin:0 0 22px;padding:24px}
+    #globalBackButton { white-space: nowrap; }
+    .homepage-live-layout { display:grid; grid-template-columns:minmax(320px, .92fr) minmax(420px, 1.08fr); gap:22px; align-items:start; }
+    .homepage-settings-editor { min-width:0; }
+    .homepage-preview-panel { min-width:0; position:sticky; top:14px; border:1px solid var(--border); border-radius:10px; padding:14px; background:#f0ede4; }
+    .homepage-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+    .homepage-preview-heading h3 { margin:0; color:var(--green); }
+    .homepage-preview-note { color:var(--muted); font-size:12px; line-height:1.5; margin:0 0 12px; }
+    #homepagePreviewFrame { display:block; width:100%; height:760px; border:1px solid var(--border); border-radius:7px; background:white; }
+    .homepage-preview-status { font-size:12px; color:var(--muted); margin-top:8px; }
+    .homepage-form-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:18px; }
+    @media (max-width: 1050px) { .homepage-live-layout { grid-template-columns:1fr; } .homepage-preview-panel { position:static; } #homepagePreviewFrame { height:620px; } }
+    @media (max-width: 700px) { .homepage-settings-panel { padding:16px; } .homepage-preview-panel { padding:10px; } #homepagePreviewFrame { height:560px; } #globalBackButton { order:3; } }
+    .homepage-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}.homepage-media-item{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--paper);min-width:0}.homepage-media-item img{width:100%;height:145px;object-fit:cover;border-radius:5px}.homepage-media-item strong{display:block;overflow-wrap:anywhere;margin:8px 0}.homepage-media-item .row-actions{display:flex;flex-wrap:wrap;gap:6px}.homepage-media-item button{font-size:12px;padding:8px}
 
     body {
       margin: 0;
@@ -768,6 +781,7 @@
       </div>
 
       <div class="header-actions">
+        <button id="globalBackButton" class="button-light hidden" type="button" aria-label="Zurück zur Dashboard-Übersicht">← Zurück zum Dashboard</button>
         <div class="user-label" id="userLabel">Angemeldet</div>
         <button id="logoutButton" type="button">Abmelden</button>
       </div>
@@ -1050,6 +1064,8 @@
         <div id="homepageNotice" class="notice"></div>
         <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Allgemeine Homepage-Einstellungen</h2><span>Gesamter öffentlicher Auftritt</span></div>
         <p class="welcome">Texte, Farben, Suchmaschinenangaben und zentrale Bilder der gesamten Homepage verwalten. Änderungen werden nach dem Speichern öffentlich sichtbar.</p>
+        <div class="homepage-live-layout">
+        <div class="homepage-settings-editor">
         <form id="siteSettingsForm"><div class="form-grid">
         <label>Seitentitel<input id="siteTitle" maxlength="120"></label><label>Unterzeile / Slogan<input id="siteTagline" maxlength="180"></label>
         <label>Text der oberen Leiste<input id="siteTopbar" maxlength="240"></label><label>Kennzeichnung im Titelbild<input id="siteHeroLabel" maxlength="120"></label>
@@ -1060,7 +1076,16 @@
         <label>Hintergrundfarbe<input id="siteColorBackground" type="color" value="#f5f1e7"></label><label>Flächenfarbe<input id="siteColorSurface" type="color" value="#fffdf7"></label>
         <label>SEO-Meta-Beschreibung<textarea id="siteMetaDescription" rows="3" maxlength="320"></textarea></label>
         <label>Logo-/Kopfbild-URL<input id="siteLogoUrl" maxlength="1000"></label><label>Startbild-URL<input id="siteHeroImageUrl" maxlength="1000"></label>
-        </div><div class="toolbar-right" style="margin-top:18px"><button class="button-primary" type="submit" id="saveSiteSettings">Globale Einstellungen speichern</button></div></form></div>
+        </div><div class="homepage-form-actions"><button class="button-light" type="button" id="resetSiteSettings">Änderungen verwerfen</button><button class="button-primary" type="submit" id="saveSiteSettings">Globale Einstellungen speichern</button></div></form>
+        </div>
+        <aside class="homepage-preview-panel">
+          <div class="homepage-preview-heading"><h3>Live-Vorschau</h3><span class="coming active">Nur Entwurf</span></div>
+          <p class="homepage-preview-note">Hier siehst du die öffentliche Startseite mit deinen aktuellen Eingaben. Die Vorschau veröffentlicht nichts. Erst „Globale Einstellungen speichern“ übernimmt die Änderungen.</p>
+          <iframe id="homepagePreviewFrame" title="Live-Vorschau der öffentlichen Homepage" loading="lazy" sandbox="allow-same-origin"></iframe>
+          <div id="homepagePreviewStatus" class="homepage-preview-status" aria-live="polite">Vorschau wird vorbereitet …</div>
+        </aside>
+        </div>
+        </div>
         <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Homepage-Bilder und Medien</h2><span>Direkt hochladen</span></div>
         <p class="welcome">Bilder hier hochladen und anschließend direkt für Logo, Titelbild oder Inhaltsbereiche verwenden.</p>
         <div class="form-grid"><label>Bilddatei<input type="file" id="homepageMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></label><label>Bildbeschreibung<input id="homepageMediaAlt" maxlength="180"></label></div>
@@ -1425,6 +1450,7 @@
     }
 
     function showHome() {
+      $("globalBackButton").classList.add("hidden");
       $("homeView").classList.remove("hidden");
       $("submissionsView").classList.add("hidden");
       $("submissionsView").classList.remove("detail-open");
@@ -1446,6 +1472,7 @@
     }
 
     async function openSubmissions() {
+      $("globalBackButton").classList.remove("hidden");
       $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("usersView").classList.add("hidden");
@@ -2249,6 +2276,7 @@
 
 
     async function openPrint() {
+      $("globalBackButton").classList.remove("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
       $("usersView").classList.add("hidden");
@@ -2360,6 +2388,7 @@
     }
 
     async function openAudit() {
+      $("globalBackButton").classList.remove("hidden");
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2405,6 +2434,7 @@
     }
 
     async function openHomepage() {
+      $("globalBackButton").classList.remove("hidden");
       $("printView").classList.add("hidden");
       $("homeView").classList.add("hidden");
       $("submissionsView").classList.add("hidden");
@@ -2413,20 +2443,95 @@
       $("articlesView").classList.add("hidden");
       $("homepageView").classList.remove("hidden");
       $("homepageEditor").classList.add("hidden");
-      await Promise.all([loadHomepageSections(), loadSiteSettings(), loadHomepageMedia()]);
+      await Promise.all([loadHomepageSections(), loadSiteSettings(), loadHomepageMedia(), loadHomepagePreview()]);
     }
 
     let homepageSettings = {};
+    let homepagePreviewLoaded = false;
+
+    async function loadHomepagePreview() {
+      const frame = $("homepagePreviewFrame");
+      const status = $("homepagePreviewStatus");
+      status.textContent = "Öffentliche Startseite wird für die Vorschau geladen …";
+      try {
+        const response = await fetch("./index.html", { cache: "no-store" });
+        if (!response.ok) throw new Error("Die Startseite konnte nicht geladen werden (" + response.status + ").");
+        const html = await response.text();
+        const previewDoc = new DOMParser().parseFromString(html, "text/html");
+        previewDoc.querySelectorAll("script, dialog").forEach(node => node.remove());
+        const base = previewDoc.createElement("base");
+        base.href = new URL("./", window.location.href).href;
+        previewDoc.head.prepend(base);
+        const previewStyle = previewDoc.createElement("style");
+        previewStyle.textContent = "html{scroll-behavior:auto!important} body{pointer-events:none!important} a,button{cursor:default!important} dialog{display:none!important}";
+        previewDoc.head.appendChild(previewStyle);
+        frame.onload = () => {
+          homepagePreviewLoaded = true;
+          updateHomepagePreview();
+          status.textContent = "Live-Vorschau · Änderungen werden sofort angezeigt und noch nicht veröffentlicht.";
+        };
+        frame.srcdoc = "<!DOCTYPE html>\n" + previewDoc.documentElement.outerHTML;
+      } catch (error) {
+        homepagePreviewLoaded = false;
+        status.textContent = "Vorschau nicht verfügbar: " + error.message;
+      }
+    }
+
+    function updateHomepagePreview() {
+      if (!homepagePreviewLoaded) return;
+      const doc = $("homepagePreviewFrame").contentDocument;
+      if (!doc) return;
+      const value = id => $(id)?.value?.trim() || "";
+      const setText = (selector, text) => {
+        const node = doc.querySelector(selector);
+        if (node && text) node.textContent = text;
+      };
+      setText(".topbar", value("siteTopbar"));
+      setText(".brand-name", value("siteTitle"));
+      setText(".brand-subtitle", value("siteTagline"));
+      setText(".hero-label", value("siteHeroLabel"));
+      setText(".hero h1", value("siteHeroTitle"));
+      setText(".hero p", value("siteHeroText"));
+      setText(".hero .button", value("siteHeroButton"));
+      const button = doc.querySelector(".hero .button");
+      if (button && value("siteHeroButtonTarget")) button.href = value("siteHeroButtonTarget");
+      const logo = doc.querySelector(".brand-icon img");
+      if (logo && value("siteLogoUrl")) logo.src = value("siteLogoUrl");
+      const hero = doc.querySelector(".hero");
+      if (hero && value("siteHeroImageUrl")) {
+        const image = value("siteHeroImageUrl").replace(/["\\\\]/g, "");
+        hero.style.backgroundImage = 'linear-gradient(rgba(35,51,40,.64),rgba(35,51,40,.72)),url("' + image + '")';
+      }
+      const root = doc.documentElement;
+      if (value("siteColorPrimary")) root.style.setProperty("--green", value("siteColorPrimary"));
+      if (value("siteColorAccent")) root.style.setProperty("--gold", value("siteColorAccent"));
+      if (value("siteColorBackground")) root.style.setProperty("--cream", value("siteColorBackground"));
+      if (value("siteColorSurface")) root.style.setProperty("--paper", value("siteColorSurface"));
+      if (value("siteFooter")) {
+        const footer = doc.querySelector("footer");
+        if (footer) footer.textContent = value("siteFooter");
+      }
+      if (value("siteTitle")) doc.title = value("siteTitle") + " – Die digitale Ortschronik";
+    }
+
+    function resetSiteSettings() {
+      const map = {siteTitle:"site_title",siteTagline:"tagline",siteTopbar:"topbar",siteHeroLabel:"hero_label",siteHeroTitle:"hero_title",siteHeroText:"hero_text",siteHeroButton:"hero_button",siteHeroButtonTarget:"hero_button_target",siteEmail:"email",siteFooter:"footer",siteColorPrimary:"color_primary",siteColorAccent:"color_accent",siteColorBackground:"color_background",siteColorSurface:"color_surface",siteMetaDescription:"meta_description",siteLogoUrl:"logo_url",siteHeroImageUrl:"hero_image_url"};
+      for (const [id,key] of Object.entries(map)) $(id).value = homepageSettings[key] || ( $(id).type === "color" ? $(id).defaultValue : "" );
+      updateHomepagePreview();
+      showNotice("Nicht gespeicherte Änderungen wurden verworfen.", "info", "homepageNotice");
+    }
+
     async function loadSiteSettings(){
       const {data,error}=await supabase.from("site_settings").select("settings").eq("id",1).maybeSingle();if(error)throw error;
       homepageSettings=data?.settings||{};
       const m={siteTitle:"site_title",siteTagline:"tagline",siteTopbar:"topbar",siteHeroLabel:"hero_label",siteHeroTitle:"hero_title",siteHeroText:"hero_text",siteHeroButton:"hero_button",siteHeroButtonTarget:"hero_button_target",siteEmail:"email",siteFooter:"footer",siteColorPrimary:"color_primary",siteColorAccent:"color_accent",siteColorBackground:"color_background",siteColorSurface:"color_surface",siteMetaDescription:"meta_description",siteLogoUrl:"logo_url",siteHeroImageUrl:"hero_image_url"};
       for(const [id,k] of Object.entries(m))$(id).value=homepageSettings[k]||$(id).value||"";
+      updateHomepagePreview();
     }
     async function saveSiteSettings(e){
       e.preventDefault();const m={siteTitle:"site_title",siteTagline:"tagline",siteTopbar:"topbar",siteHeroLabel:"hero_label",siteHeroTitle:"hero_title",siteHeroText:"hero_text",siteHeroButton:"hero_button",siteHeroButtonTarget:"hero_button_target",siteEmail:"email",siteFooter:"footer",siteColorPrimary:"color_primary",siteColorAccent:"color_accent",siteColorBackground:"color_background",siteColorSurface:"color_surface",siteMetaDescription:"meta_description",siteLogoUrl:"logo_url",siteHeroImageUrl:"hero_image_url"};
       const settings={...homepageSettings};for(const[id,k]of Object.entries(m))settings[k]=$(id).value.trim();
-      const b=$("saveSiteSettings");b.disabled=true;try{const{error}=await supabase.from("site_settings").upsert({id:1,settings,updated_by:currentProfile.id,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;homepageSettings=settings;showNotice("Homepage-Einstellungen gespeichert.","success","homepageNotice");}catch(x){showNotice("Speichern fehlgeschlagen: "+x.message,"error","homepageNotice");}finally{b.disabled=false;}
+      const b=$("saveSiteSettings");b.disabled=true;try{const{error}=await supabase.from("site_settings").upsert({id:1,settings,updated_by:currentProfile.id,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;homepageSettings=settings;updateHomepagePreview();showNotice("Homepage-Einstellungen gespeichert.","success","homepageNotice");}catch(x){showNotice("Speichern fehlgeschlagen: "+x.message,"error","homepageNotice");}finally{b.disabled=false;}
     }
     async function loadHomepageMedia(){
       const box=$("homepageMediaList");box.innerHTML='<div class="loading">Medien werden geladen …</div>';
@@ -2560,6 +2665,7 @@
     }
 
     async function openArticles() {
+      $("globalBackButton").classList.remove("hidden");
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2700,6 +2806,7 @@
     }
 
     async function openUsers() {
+      $("globalBackButton").classList.remove("hidden");
       $("printView").classList.add("hidden");
       $("homepageView").classList.add("hidden");
       $("homeView").classList.add("hidden");
@@ -2895,6 +3002,10 @@
     });
     $("refreshHomepage").addEventListener("click", loadHomepageSections);
     $("siteSettingsForm").addEventListener("submit", saveSiteSettings);
+    $("siteSettingsForm").addEventListener("input", updateHomepagePreview);
+    $("siteSettingsForm").addEventListener("change", updateHomepagePreview);
+    $("resetSiteSettings").addEventListener("click", resetSiteSettings);
+    $("globalBackButton").addEventListener("click", showHome);
     $("uploadHomepageMedia").addEventListener("click", uploadHomepageMedia);
     $("chooseHomepageMedia").addEventListener("click", async () => {
       const {data,error}=await supabase.storage.from("homepage-media").list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});
