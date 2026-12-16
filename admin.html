@@ -2457,25 +2457,31 @@
     async function loadHomepagePreview() {
       const frame = $("homepagePreviewFrame");
       const status = $("homepagePreviewStatus");
-      status.textContent = "Öffentliche Startseite wird für die Vorschau geladen …";
+      homepagePreviewLoaded = false;
+      status.textContent = "Echte öffentliche Startseite wird geladen …";
       try {
-        const response = await fetch("./index.html", { cache: "no-store" });
-        if (!response.ok) throw new Error("Die Startseite konnte nicht geladen werden (" + response.status + ").");
-        const html = await response.text();
-        const previewDoc = new DOMParser().parseFromString(html, "text/html");
-        previewDoc.querySelectorAll("script, dialog").forEach(node => node.remove());
-        const base = previewDoc.createElement("base");
-        base.href = new URL("./", window.location.href).href;
-        previewDoc.head.prepend(base);
-        const previewStyle = previewDoc.createElement("style");
-        previewStyle.textContent = "html{scroll-behavior:auto!important} body{pointer-events:none!important} a,button{cursor:default!important} dialog{display:none!important}";
-        previewDoc.head.appendChild(previewStyle);
+        // Die echte index.html direkt laden: kein Nachbau und kein srcdoc.
+        // Das Sandbox-Attribut des iframes blockiert Skripte und Formulare,
+        // erlaubt aber den lokalen Zugriff zum Einblenden der Entwurfswerte.
         frame.onload = () => {
-          homepagePreviewLoaded = true;
-          updateHomepagePreview();
-          status.textContent = "Live-Vorschau · Änderungen werden sofort angezeigt und noch nicht veröffentlicht.";
+          try {
+            const doc = frame.contentDocument;
+            if (!doc || !doc.querySelector(".site-header") || !doc.querySelector(".hero")) {
+              homepagePreviewLoaded = false;
+              status.textContent = "Die öffentliche Startseite wurde nicht korrekt geladen. Bitte Seite neu laden.";
+              return;
+            }
+            homepagePreviewLoaded = true;
+            updateHomepagePreview();
+            status.textContent = "Echte Startseite · Änderungen werden sofort als Entwurf angezeigt und nicht veröffentlicht.";
+          } catch (error) {
+            homepagePreviewLoaded = false;
+            status.textContent = "Vorschau konnte nicht gelesen werden: " + error.message;
+          }
         };
-        frame.srcdoc = "<!DOCTYPE html>\n" + previewDoc.documentElement.outerHTML;
+        const publicUrl = new URL("./index.html", window.location.href);
+        publicUrl.searchParams.set("preview", String(Date.now()));
+        frame.src = publicUrl.href;
       } catch (error) {
         homepagePreviewLoaded = false;
         status.textContent = "Vorschau nicht verfügbar: " + error.message;
