@@ -3322,9 +3322,7 @@
       if(error){showNotice(error.message,"error","homepageNotice");return;}
       const files=(data||[]).filter(x=>x.name);
       if(!files.length){showNotice("Bitte zuerst ein Bild im Medienbereich hochladen.","error","homepageNotice");return;}
-      const choice=prompt("Dateiname eines hochgeladenen Bildes eingeben:
-"+files.map(x=>x.name).join("
-"));
+      const choice=prompt("Dateiname eines hochgeladenen Bildes eingeben:\n"+files.map(x=>x.name).join("\n"));
       if(!choice)return;
       if(!files.some(x=>x.name===choice)){showNotice("Dateiname wurde nicht gefunden.","error","homepageNotice");return;}
       const {data:url}=supabase.storage.from("homepage-media").getPublicUrl(choice);
