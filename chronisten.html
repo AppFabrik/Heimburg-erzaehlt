@@ -687,6 +687,33 @@
         <div id="workDetailBody"></div>
       </section>
 
+      <section class="work-panel" id="chronicleEditor">
+        <div class="eyebrow">Chronisten-Redaktion</div>
+        <div class="section-title"><h2>Chronikbeiträge bearbeiten</h2><span id="articleCount">Wird geladen …</span></div>
+        <p class="welcome">Hier können Sie eigenständige Beiträge zur Ortsgeschichte anlegen, als Entwurf speichern und zur redaktionellen Prüfung einreichen. Eine Veröffentlichung ist in diesem Bereich noch nicht möglich.</p>
+        <div class="work-toolbar">
+          <button type="button" id="newArticle">Neuen Beitrag anlegen</button>
+          <button type="button" class="button-light" id="refreshArticles">Beiträge aktualisieren</button>
+        </div>
+        <div id="articleList" class="work-list"><div class="loading">Beiträge werden geladen …</div></div>
+        <div id="articleFormWrap" class="personal-panel hidden">
+          <div class="section-title"><h2 id="articleFormHeading">Neuer Chronikbeitrag</h2><button type="button" class="button-light" id="cancelArticle">Schließen</button></div>
+          <div class="detail-fields">
+            <label>Titel des Beitrags<input id="articleTitle" type="text" maxlength="240" required></label>
+            <label>Untertitel (optional)<input id="articleSubtitle" type="text" maxlength="300"></label>
+            <label>Kategorie<input id="articleCategory" type="text" maxlength="120" placeholder="z. B. Ortsgeschichte, Vereine, Alltag"></label>
+            <label>Historische Zeitangabe<input id="articleDate" type="text" maxlength="120" placeholder="z. B. um 1920 oder 1950–1960"></label>
+            <label>Ort / Bezug<input id="articleLocation" type="text" maxlength="180" placeholder="z. B. Heimburg"></label>
+            <label>Beitragstext<textarea id="articleText" style="min-height:260px" required placeholder="Schreiben Sie hier den Chronikbeitrag …"></textarea></label>
+            <div class="work-actions">
+              <button type="button" id="saveArticleDraft">Entwurf speichern</button>
+              <button type="button" id="submitArticleReview">Zur Prüfung einreichen</button>
+            </div>
+            <p class="work-meta">Hinweis: „Zur Prüfung einreichen“ ändert den Status auf „In Prüfung“. Es wird dadurch nichts veröffentlicht.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="personal-panel">
         <h2>Gemeinsam an der Geschichte Heimburgs arbeiten</h2>
         <p>
@@ -860,6 +887,7 @@
         if(historyError) console.warn("Statushistorie:",historyError);
         showWorkNotice("Der Vorgang wurde Ihnen zugewiesen.","success");
         await refreshWorkLists();
+        await refreshArticles();
       } catch(error) {
         showWorkNotice(error.message||"Der Vorgang konnte nicht übernommen werden.","error");
         button.disabled=false;button.textContent="Vorgang übernehmen";
@@ -973,6 +1001,111 @@
     $("inboxSearch").addEventListener("input",renderWorkLists);
     $("refreshWork").addEventListener("click",refreshWorkLists);
     $("closeWorkDetail").addEventListener("click",()=>{$("workDetail").classList.add("hidden");$("centralInbox").scrollIntoView({behavior:"smooth"});});
+
+    let allArticles = [];
+    let activeArticleId = null;
+
+    const articleStatusLabels = {
+      draft: "Entwurf", in_review: "In redaktioneller Prüfung",
+      approved: "Freigegeben", published: "Veröffentlicht", withdrawn: "Zurückgezogen"
+    };
+
+    async function refreshArticles() {
+      $("articleList").innerHTML='<div class="loading">Chronikbeiträge werden geladen …</div>';
+      try {
+        const {data,error}=await supabase.from("chronicle_articles")
+          .select("id,title,subtitle,category,historical_date,location,status,author_id,created_at,updated_at")
+          .order("updated_at",{ascending:false});
+        if(error) throw error;
+        allArticles=data||[];
+        $("articleCount").textContent=allArticles.length+" Beiträge";
+        $("articleList").innerHTML=allArticles.length?allArticles.map(article=>{
+          const own=article.author_id===currentUser.id;
+          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(own&&["draft","in_review"].includes(article.status)?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+'</div></article>';
+        }).join(""):'<div class="work-empty">Noch keine Chronikbeiträge vorhanden. Legen Sie den ersten Entwurf an.</div>';
+        document.querySelectorAll("[data-edit-article]").forEach(b=>b.addEventListener("click",()=>editArticle(b.dataset.editArticle)));
+      } catch(error) {
+        $("articleCount").textContent="Nicht verfügbar";
+        $("articleList").innerHTML='<div class="work-empty">Die Chronikbeiträge konnten nicht geladen werden: '+safeText(error.message)+'</div>';
+      }
+    }
+
+    function resetArticleForm() {
+      activeArticleId=null;
+      $("articleFormHeading").textContent="Neuer Chronikbeitrag";
+      ["articleTitle","articleSubtitle","articleCategory","articleDate","articleLocation","articleText"].forEach(id=>$(id).value="");
+      $("articleFormWrap").classList.remove("hidden");
+      $("articleFormWrap").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function editArticle(id) {
+      const item=allArticles.find(a=>a.id===id);
+      if(!item) return;
+      if(item.author_id!==currentUser.id || !["draft","in_review"].includes(item.status)) {
+        showWorkNotice("Dieser Beitrag kann von Ihrem Konto derzeit nicht bearbeitet werden.","error");
+        return;
+      }
+      const {data,error}=await supabase.from("chronicle_articles")
+        .select("id,title,subtitle,article_text,category,historical_date,location,status,author_id")
+        .eq("id",id).single();
+      if(error) { showWorkNotice("Beitrag konnte nicht geöffnet werden: "+error.message,"error");return; }
+      activeArticleId=data.id;
+      $("articleFormHeading").textContent="Chronikbeitrag bearbeiten";
+      $("articleTitle").value=data.title||"";
+      $("articleSubtitle").value=data.subtitle||"";
+      $("articleCategory").value=data.category||"";
+      $("articleDate").value=data.historical_date||"";
+      $("articleLocation").value=data.location||"";
+      $("articleText").value=data.article_text||"";
+      $("articleFormWrap").classList.remove("hidden");
+      $("articleFormWrap").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    async function saveArticle(nextStatus) {
+      const title=$("articleTitle").value.trim();
+      const article_text=$("articleText").value.trim();
+      if(!title||!article_text) {
+        showWorkNotice("Bitte geben Sie mindestens einen Titel und einen Beitragstext ein.","error");
+        return;
+      }
+      const payload={
+        title, article_text,
+        subtitle:$("articleSubtitle").value.trim()||null,
+        category:$("articleCategory").value.trim()||null,
+        historical_date:$("articleDate").value.trim()||null,
+        location:$("articleLocation").value.trim()||null,
+        status:nextStatus,
+        updated_at:new Date().toISOString()
+      };
+      const saveButtons=[$("saveArticleDraft"),$("submitArticleReview")];
+      saveButtons.forEach(b=>b.disabled=true);
+      try {
+        let result;
+        if(activeArticleId) {
+          result=await supabase.from("chronicle_articles").update(payload)
+            .eq("id",activeArticleId).eq("author_id",currentUser.id)
+            .in("status",["draft","in_review"]).select("id").maybeSingle();
+          if(!result.error&&!result.data) throw new Error("Der Beitrag wurde nicht geändert. Möglicherweise fehlen die Bearbeitungsrechte oder der Status hat sich geändert.");
+        } else {
+          result=await supabase.from("chronicle_articles").insert({...payload,author_id:currentUser.id})
+            .select("id").single();
+          if(!result.error) activeArticleId=result.data.id;
+        }
+        if(result.error) throw result.error;
+        showWorkNotice(nextStatus==="draft"?"Der Entwurf wurde gespeichert.":"Der Beitrag wurde zur redaktionellen Prüfung eingereicht. Er ist nicht veröffentlicht.","success");
+        await refreshArticles();
+        if(nextStatus==="in_review") $("articleFormWrap").classList.add("hidden");
+        else $("articleFormHeading").textContent="Chronikbeitrag weiter bearbeiten";
+      } catch(error) {
+        showWorkNotice("Der Beitrag konnte nicht gespeichert werden: "+error.message,"error");
+      } finally { saveButtons.forEach(b=>b.disabled=false); }
+    }
+
+    $("newArticle").addEventListener("click",resetArticleForm);
+    $("refreshArticles").addEventListener("click",refreshArticles);
+    $("cancelArticle").addEventListener("click",()=>$("articleFormWrap").classList.add("hidden"));
+    $("saveArticleDraft").addEventListener("click",()=>saveArticle("draft"));
+    $("submitArticleReview").addEventListener("click",()=>saveArticle("in_review"));
 
     async function initializeDashboard() {
       showLoading();
