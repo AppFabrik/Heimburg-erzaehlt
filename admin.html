@@ -2966,11 +2966,27 @@
       else payload.published_at = null;
       $("saveArticle").disabled = true;
       try {
+        let oldStatus=null;
+        if(id){
+          const {data:before,error:beforeError}=await supabase.from("chronicle_articles").select("status").eq("id",id).single();
+          if(beforeError)throw beforeError;
+          oldStatus=before.status;
+        }
         const query = id
           ? supabase.from("chronicle_articles").update(payload).eq("id", id)
-          : supabase.from("chronicle_articles").insert({...payload,author_id:currentUser.id});
-        const {error} = await query;
+          : supabase.from("chronicle_articles").insert({...payload,author_id:currentUser.id}).select("id").single();
+        const {data:saved,error} = await query;
         if (error) throw error;
+        const articleId=id||saved?.id;
+        if(articleId){
+          const event_type=status==="published"?"published":status==="approved"?"approved":status==="in_review"?"submitted_for_review":id?"updated":"created";
+          const {error:historyError}=await supabase.from("chronicle_article_history").insert({
+            article_id:articleId,actor_id:currentUser.id,event_type,
+            old_status:oldStatus,new_status:status,
+            note:"Bearbeitung im Administrationsbereich."
+          });
+          if(historyError)console.warn("Beitragsverlauf konnte nicht ergänzt werden:",historyError);
+        }
         showNotice(status === "published" ? "Beitrag gespeichert und veröffentlicht." : "Beitrag gespeichert.", "success", "articlesNotice");
         $("articleForm").reset();
         $("articleEditor").classList.add("hidden");
