@@ -1267,7 +1267,7 @@
       <div id="adminChatOnline">Online-Status wird geladen …</div>
       <div id="adminChatMessages"><div class="loading">Nachrichten werden geladen …</div></div>
       <div id="adminChatStatus"></div>
-      <div style="padding:8px 12px"><button type="button" class="button-light" id="adminEnablePush">Push-Benachrichtigungen aktivieren</button><small id="adminPushStatus" style="display:block;margin-top:5px"></small></div>
+      <div style="padding:8px 12px"><button type="button" class="button-light" id="adminEnablePush">Push-Benachrichtigungen aktivieren</button><small id="adminPushStatus" style="display:block;margin-top:5px"></small><button type="button" class="button-light" id="adminDisablePush" style="margin-top:6px">Auf diesem Gerät ausschalten</button></div>
       <form class="admin-chat-compose" id="adminChatForm"><input id="adminChatInput" maxlength="3000" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"><button type="submit">Senden</button></form>
     </section>
 
@@ -1510,6 +1510,20 @@
       }catch(error){status.textContent="Push konnte nicht aktiviert werden: "+error.message;}
       finally{button.disabled=false;}
     }
+    async function disableHeimburgPush(statusId){
+      const status=$(statusId);
+      try{
+        const registration=await navigator.serviceWorker.getRegistration("./");
+        const subscription=await registration?.pushManager.getSubscription();
+        if(subscription){
+          const endpoint=subscription.endpoint;
+          await subscription.unsubscribe();
+          const {error}=await supabase.from("chronist_push_subscriptions").delete().eq("user_id",currentUser.id).eq("endpoint",endpoint);
+          if(error)throw error;
+        }
+        status.textContent="Push-Benachrichtigungen sind auf diesem Gerät ausgeschaltet.";
+      }catch(error){status.textContent="Push konnte nicht ausgeschaltet werden: "+error.message;}
+    }
     async function notifyChronistChatPush(messageId){
       try{
         const {data,error}=await supabase.functions.invoke("send-chat-push",{body:{message_id:messageId}});
@@ -1526,6 +1540,7 @@
     }
     async function initializeAdminChat(){
       $("adminEnablePush").addEventListener("click",()=>enableHeimburgPush("adminEnablePush","adminPushStatus"));
+      $("adminDisablePush").addEventListener("click",()=>disableHeimburgPush("adminPushStatus"));
       $("adminChatToggle").classList.remove("hidden");
       $("adminChatToggle").addEventListener("click",async()=>{adminChatOpen=!adminChatOpen;$("adminChatPanel").classList.toggle("hidden",!adminChatOpen);if(adminChatOpen){await loadAdminChatMessages();await refreshAdminPresence();$("adminChatInput").focus();}});
       $("adminChatClose").addEventListener("click",()=>{adminChatOpen=false;$("adminChatPanel").classList.add("hidden");});
