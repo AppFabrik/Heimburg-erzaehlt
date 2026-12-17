@@ -502,6 +502,25 @@
     #chronistChatStatus{padding:0 13px 9px;color:var(--muted);font-size:11px;background:var(--paper)}
     @media(max-width:500px){#chronistChatToggle{right:15px;bottom:15px}#chronistChatPanel{right:10px;bottom:88px}}
 
+
+    .design-lab{margin:28px 0;padding:24px;background:var(--paper);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
+    .design-lab h2{margin:0 0 8px;font:normal 25px Georgia,serif;color:var(--green)}
+    .design-intro{color:var(--muted);line-height:1.55;font-size:14px}
+    .design-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+    .design-choice{border:1px solid var(--border);border-radius:9px;padding:13px;background:#fff;cursor:pointer;text-align:left;color:var(--ink)}
+    .design-choice.selected{outline:3px solid #6b856b;border-color:#6b856b;background:#f2f5ef}
+    .design-choice strong{display:block;color:var(--green);font:18px Georgia,serif;margin-bottom:5px}
+    .design-choice span{font-size:12px;color:var(--muted);line-height:1.4}
+    .design-preview{width:100%;height:440px;border:1px solid var(--border);border-radius:9px;background:white}
+    .design-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+    .design-actions input{flex:1;min-width:190px;padding:10px;border:1px solid var(--border);border-radius:6px}
+    .proposal-card{border:1px solid var(--border);border-radius:9px;padding:15px;margin:12px 0;background:#fff}
+    .proposal-card h3{margin:0 0 5px;color:var(--green);font:19px Georgia,serif}
+    .proposal-meta{font-size:12px;color:var(--muted);margin:7px 0}
+    .vote-track{height:9px;background:#eee;border-radius:20px;overflow:hidden;margin:9px 0}
+    .vote-track span{display:block;height:100%;background:#668366}
+    @media(max-width:700px){.design-grid{grid-template-columns:1fr}.design-preview{height:350px}}
+
   </style>
 </head>
 
@@ -732,7 +751,28 @@
         </div>
       </section>
 
-      <section class="personal-panel">
+  
+    <section class="work-panel" id="chronicleDesignLab">
+      <h2>Gestaltung der Online-Chronik</h2>
+      <p class="design-intro">Hier können verschiedene Gestaltungsideen ausprobiert werden. Die Vorschau ist zunächst unverbindlich. Erst „Entwurf speichern“ legt einen Vorschlag für das Redaktionsteam ab. Eine Abstimmung startet anschließend der Administrator.</p>
+      <div class="design-grid" id="designChoices">
+        <button type="button" class="design-choice selected" data-design="heritage"><strong>1 · Historisch-warm</strong><span>Creme, dunkles Grün, klassische Typografie und große historische Bilder.</span></button>
+        <button type="button" class="design-choice" data-design="gallery"><strong>2 · Bildergalerie</strong><span>Bildstarke Chronik mit großzügigen Fotoflächen und klaren Themenkacheln.</span></button>
+        <button type="button" class="design-choice" data-design="magazine"><strong>3 · Heimat-Magazin</strong><span>Redaktioneller Magazinaufbau mit Titelgeschichten und Archivrubriken.</span></button>
+        <button type="button" class="design-choice" data-design="modern"><strong>4 · Klar & modern</strong><span>Reduziertes Layout, gut lesbare Inhalte und deutliche Navigation.</span></button>
+      </div>
+      <iframe id="chronicleDesignPreview" class="design-preview" title="Live-Vorschau der ausgewählten Chronikgestaltung" sandbox=""></iframe>
+      <div class="design-actions">
+        <input id="designProposalTitle" maxlength="100" placeholder="Titel für diesen Gestaltungsvorschlag">
+        <button type="button" id="saveDesignDraft">Entwurf speichern</button>
+      </div>
+      <div id="designLabNotice" class="notice"></div>
+      <h3 style="margin-top:24px;color:var(--green)">Vorschläge und Abstimmungen</h3>
+      <p class="design-intro">Jede aktive Chronistin und jeder aktive Chronist hat eine Stimme. Angenommen ist ein Vorschlag erst bei mehr als 50 Prozent Zustimmung aller aktiven Chronisten – nicht nur der Teilnehmenden.</p>
+      <div id="designProposalList"><div class="work-empty">Vorschläge werden geladen …</div></div>
+    </section>
+
+    <section class="personal-panel">
         <h2>Gemeinsam an der Geschichte Heimburgs arbeiten</h2>
         <p>
           Alle Chronisten sollen künftig sehen können, welche Themen
@@ -915,6 +955,11 @@
         if(historyError) console.warn("Statushistorie:",historyError);
         showWorkNotice("Der Vorgang wurde Ihnen zugewiesen.","success");
         await refreshWorkLists();
+        renderDesignPreview();
+        document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{selectedChronicleDesign=el.dataset.design;renderDesignPreview();}));
+        $("saveDesignDraft").addEventListener("click",saveDesignProposal);
+        await loadDesignProposals();
+        await initializeChronistChat();
         await initializeChronistChat();
         await refreshArticles();
       } catch(error) {
@@ -1217,6 +1262,100 @@
       }
     }
 
+
+
+    const designCatalog={
+      heritage:{name:"Historisch-warm",bg:"#f4f0e5",ink:"#27382d",accent:"#385b43",surface:"#fffdf7",font:"Georgia,serif",layout:"classic"},
+      gallery:{name:"Bildergalerie",bg:"#f1f0eb",ink:"#242a27",accent:"#8a633e",surface:"#ffffff",font:"Arial,sans-serif",layout:"gallery"},
+      magazine:{name:"Heimat-Magazin",bg:"#f7f3ed",ink:"#292c29",accent:"#7b4637",surface:"#fffdf9",font:"Georgia,serif",layout:"magazine"},
+      modern:{name:"Klar & modern",bg:"#f5f7f6",ink:"#202c2b",accent:"#27645c",surface:"#ffffff",font:"Arial,sans-serif",layout:"modern"}
+    };
+    let selectedChronicleDesign="heritage";
+    function designDocument(key){
+      const d=designCatalog[key]||designCatalog.heritage;
+      const isGallery=d.layout==="gallery",isMagazine=d.layout==="magazine",isModern=d.layout==="modern";
+      return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+      *{box-sizing:border-box}body{margin:0;background:${d.bg};color:${d.ink};font-family:${d.font}}header{padding:22px 6%;background:${d.accent};color:white}header small{letter-spacing:.13em;text-transform:uppercase;font:11px Arial}header h1{font-size:clamp(25px,4vw,42px);margin:9px 0 5px}nav{padding:12px 6%;background:${d.surface};font:12px Arial;color:${d.accent};display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #ddd}main{max-width:1100px;margin:28px auto;padding:0 22px}.hero{background:${d.surface};padding:25px;border-radius:${isModern?"4px":"12px"};display:grid;grid-template-columns:${isGallery?"1fr":"1.1fr .9fr"};gap:20px;align-items:center}.hero h2{font-size:clamp(22px,3vw,34px);margin:0 0 12px}.photo{min-height:180px;background:linear-gradient(135deg,#9b9b7c,#d7c8a9 48%,#64735e);border-radius:${isModern?"3px":"8px"};display:grid;place-items:center;color:white;font:13px Arial;text-shadow:0 1px 3px #333}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:18px}.card{background:${d.surface};padding:16px;border-radius:${isModern?"3px":"9px"};border:1px solid #ddd}.card b{color:${d.accent};display:block;margin-bottom:7px}.card p{font:13px/1.5 Arial;color:#555;margin:0}@media(max-width:600px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}</style>
+      <header><small>Stadt Blankenburg · Ortschronisten Heimburg</small><h1>Heimburg erzählt</h1><div>Seit 770 Jahren ein Stück Heimat.</div></header>
+      <nav>Startseite　 ·　 Geschichte　 ·　 Menschen　 ·　 Bilder　 ·　 Zeitzeugen　 ·　 Archiv</nav>
+      <main><section class="hero"><div><h2>${isMagazine?"Geschichten, die unseren Ort geprägt haben":"Heimatgeschichte entdecken und bewahren"}</h2><p>Erinnerungen, historische Aufnahmen und Geschichten aus Heimburg – gemeinsam gesammelt und erzählt.</p></div><div class="photo">Platzhalter für ein historisches Ortsmotiv</div></section>
+      <section class="cards"><article class="card"><b>Ortsgeschichte</b><p>Von den Anfängen bis in die Gegenwart.</p></article><article class="card"><b>Menschen & Erinnerungen</b><p>Persönliche Geschichten aus Heimburg.</p></article><article class="card"><b>Historische Bilder</b><p>Aufnahmen und Dokumente aus dem Ort.</p></article></section></main></html>`;
+    }
+    function renderDesignPreview(){
+      $("chronicleDesignPreview").srcdoc=designDocument(selectedChronicleDesign);
+      document.querySelectorAll(".design-choice").forEach(el=>el.classList.toggle("selected",el.dataset.design===selectedChronicleDesign));
+    }
+    function designNotice(message,type="info"){
+      const el=$("designLabNotice");el.textContent=message;el.className="notice "+type;
+    }
+    async function saveDesignProposal(){
+      const title=$("designProposalTitle").value.trim()||designCatalog[selectedChronicleDesign].name+" – Gestaltungsvorschlag";
+      const {error}=await supabase.from("chronicle_design_proposals").insert({
+        title,description:"Gestaltungsvorschlag aus der Chronistenredaktion.",
+        design_key:selectedChronicleDesign,preview_settings:{version:1},created_by:currentUser.id,status:"draft"
+      });
+      if(error){designNotice("Entwurf konnte nicht gespeichert werden: "+error.message,"error");return;}
+      $("designProposalTitle").value="";designNotice("Der Entwurf wurde gespeichert. Der Administrator kann ihn nun zur Abstimmung freigeben.","success");await loadDesignProposals();
+    }
+    async function loadDesignProposals(){
+      const [p,v,profiles]=await Promise.all([
+        supabase.from("chronicle_design_proposals").select("id,title,description,design_key,status,created_by,created_at").order("created_at",{ascending:false}),
+        supabase.from("chronicle_design_votes").select("proposal_id,voter_id,vote"),
+        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+      ]);
+      if(p.error||v.error||profiles.error){$("designProposalList").textContent="Die Vorschläge konnten nicht geladen werden.";return;}
+      const total=profiles.data.length, votes=v.data;
+      const host=$("designProposalList");host.innerHTML="";
+      if(!p.data.length){host.innerHTML='<div class="work-empty">Noch keine Gestaltungsvorschläge vorhanden.</div>';return;}
+      p.data.forEach(item=>{
+        const mine=votes.find(x=>x.proposal_id===item.id&&x.voter_id===currentUser.id);
+        const yes=votes.filter(x=>x.proposal_id===item.id&&x.vote==="yes").length;
+        const no=votes.filter(x=>x.proposal_id===item.id&&x.vote==="no").length;
+        const percent=total?Math.min(100,yes/total*100):0;
+        const d=designCatalog[item.design_key]||designCatalog.heritage;
+        const card=document.createElement("article");card.className="proposal-card";
+        const heading=document.createElement("h3");heading.textContent=item.title;
+        const meta=document.createElement("div");meta.className="proposal-meta";meta.textContent=d.name+" · "+({draft:"Entwurf",voting:"Abstimmung läuft",accepted:"Mehrheit erreicht",rejected:"Abgelehnt",published:"Veröffentlicht"}[item.status]||item.status);
+        const detail=document.createElement("p");detail.textContent=item.description||"Gestaltungsvorschlag für die Online-Chronik.";
+        const numbers=document.createElement("div");numbers.className="proposal-meta";numbers.textContent=yes+" Ja · "+no+" Nein · "+total+" aktive Chronisten insgesamt";
+        const track=document.createElement("div");track.className="vote-track";const fill=document.createElement("span");fill.style.width=percent+"%";track.append(fill);
+        card.append(heading,meta,detail,numbers,track);
+        if(item.status==="voting"&&currentProfile.role==="chronist"){
+          const yesBtn=document.createElement("button");yesBtn.type="button";yesBtn.textContent=mine?.vote==="yes"?"✓ Dafür gestimmt":"Dafür stimmen";yesBtn.disabled=mine?.vote==="yes";yesBtn.addEventListener("click",()=>castDesignVote(item.id,"yes"));
+          const noBtn=document.createElement("button");noBtn.type="button";noBtn.className="button-light";noBtn.textContent=mine?.vote==="no"?"✓ Dagegen gestimmt":"Dagegen stimmen";noBtn.disabled=mine?.vote==="no";noBtn.addEventListener("click",()=>castDesignVote(item.id,"no"));
+          card.append(yesBtn,noBtn);
+        }
+        if(currentProfile.role==="admin"&&item.status==="draft"){
+          const start=document.createElement("button");start.type="button";start.textContent="Abstimmung starten";start.addEventListener("click",()=>startDesignVote(item.id));card.append(start);
+        }
+        if(currentProfile.role==="admin"&&item.status==="accepted"){
+          const release=document.createElement("p");release.className="proposal-meta";release.textContent="Die Mehrheit hat zugestimmt. Die Veröffentlichung der Gestaltung muss separat entschieden und umgesetzt werden.";card.append(release);
+        }
+        host.append(card);
+      });
+    }
+    async function castDesignVote(id,value){
+      const {error}=await supabase.from("chronicle_design_votes").upsert({proposal_id:id,voter_id:currentUser.id,vote:value},{onConflict:"proposal_id,voter_id"});
+      if(error){designNotice("Stimme konnte nicht gespeichert werden: "+error.message,"error");return;}
+      const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
+        supabase.from("chronicle_design_votes").select("voter_id,vote").eq("proposal_id",id),
+        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+      ]);
+      if(voteError||peopleError){designNotice("Stimme gespeichert; Mehrheitsprüfung konnte nicht abgeschlossen werden.","error");return;}
+      const yes=allVotes.filter(x=>x.vote==="yes").length;
+      const threshold=Math.floor(people.length/2)+1;
+      if(yes>=threshold){
+        const {error:updateError}=await supabase.from("chronicle_design_proposals").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",id);
+        if(updateError)designNotice("Mehrheit erreicht; der Status konnte noch nicht aktualisiert werden. Bitte Administrator informieren.","error");
+        else designNotice("Die erforderliche Mehrheit ist erreicht. Die Veröffentlichung bleibt ein separater Schritt.","success");
+      }else designNotice("Ihre Stimme wurde gezählt.","success");
+      await loadDesignProposals();
+    }
+    async function startDesignVote(id){
+      const {error}=await supabase.from("chronicle_design_proposals").update({status:"voting",updated_at:new Date().toISOString()}).eq("id",id);
+      if(error){designNotice("Abstimmung konnte nicht gestartet werden: "+error.message,"error");return;}
+      designNotice("Die Abstimmung wurde eröffnet.","success");await loadDesignProposals();
+    }
 
     // Gemeinsamer Gruppenchat: nur aktive, bereits per AAL2 geprüfte Chronisten/Admins.
     let chronistChatChannel = null;
