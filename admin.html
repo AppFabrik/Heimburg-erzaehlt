@@ -23,7 +23,15 @@
 
     * { box-sizing: border-box; }
     .hidden { display: none !important; }
-    .homepage-settings-panel{margin:0 0 22px;padding:24px}
+.homepage-settings-panel{margin:0 0 22px;padding:24px}
+    .settings-group{padding:18px 0;border-bottom:1px solid var(--border)}
+    .settings-group:first-child{padding-top:0}
+    .settings-group:last-child{border-bottom:0;padding-bottom:0}
+    .settings-group h3{margin:0 0 6px;color:var(--green);font-size:18px}
+    .settings-intro{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+    .field-help{display:block;margin-top:6px;color:var(--muted);font:12px/1.45 Arial,sans-serif;font-weight:normal}
+    .color-presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+    .color-presets button{font-size:12px}
     #globalBackButton { white-space: nowrap; }
     .homepage-live-layout { display:grid; grid-template-columns:minmax(320px, .92fr) minmax(420px, 1.08fr); gap:22px; align-items:start; }
     .homepage-settings-editor { min-width:0; }
@@ -1069,22 +1077,57 @@
         <p class="welcome">Texte, Farben, Suchmaschinenangaben und zentrale Bilder der gesamten Homepage verwalten. Änderungen werden nach dem Speichern öffentlich sichtbar.</p>
         <div class="homepage-live-layout">
         <div class="homepage-settings-editor">
-        <form id="siteSettingsForm"><div class="form-grid">
-        <label>Seitentitel<input id="siteTitle" maxlength="120"></label><label>Unterzeile / Slogan<input id="siteTagline" maxlength="180"></label>
-        <label>Text der oberen Leiste<input id="siteTopbar" maxlength="240"></label><label>Kennzeichnung im Titelbild<input id="siteHeroLabel" maxlength="120"></label>
-        <label>Überschrift im Titelbild<input id="siteHeroTitle" maxlength="180"></label><label>Einleitung im Titelbild<textarea id="siteHeroText" rows="3" maxlength="800"></textarea></label>
-        <label>Text des Hauptbuttons<input id="siteHeroButton" maxlength="80"></label><label>Ziel des Hauptbuttons<input id="siteHeroButtonTarget" maxlength="160"></label>
-        <label>Kontakt-E-Mail<input id="siteEmail" type="email" maxlength="180"></label><label>Fußzeile<input id="siteFooter" maxlength="300"></label>
-        <label>Hauptfarbe<input id="siteColorPrimary" type="color" value="#35483d"></label><label>Akzentfarbe<input id="siteColorAccent" type="color" value="#b28a50"></label>
-        <label>Hintergrundfarbe<input id="siteColorBackground" type="color" value="#f5f1e7"></label><label>Flächenfarbe<input id="siteColorSurface" type="color" value="#fffdf7"></label>
-        <label>SEO-Meta-Beschreibung<textarea id="siteMetaDescription" rows="3" maxlength="320"></textarea></label>
-        <label>Logo-/Kopfbild-URL<input id="siteLogoUrl" maxlength="1000"></label><label>Startbild-URL<input id="siteHeroImageUrl" maxlength="1000"></label>
-        </div></form>
+        <form id="siteSettingsForm">
+        <div class="settings-group">
+          <h3>Texte und Beschriftungen</h3>
+          <p class="settings-intro">Hier bearbeitest du die sichtbaren Texte im Kopfbereich und im großen Titelbild der Startseite.</p>
+          <div class="form-grid">
+            <label>Seitentitel<input id="siteTitle" maxlength="120"><small class="field-help">Der Name neben dem Logo im Kopfbereich der Homepage.</small></label>
+            <label>Unterzeile / Slogan<input id="siteTagline" maxlength="180"><small class="field-help">Der kurze erklärende Satz direkt unter dem Seitentitel.</small></label>
+            <label>Text der oberen Leiste<input id="siteTopbar" maxlength="240"><small class="field-help">Die schmale Leiste ganz oben über Logo und Navigation.</small></label>
+            <label>Kennzeichnung im Titelbild<input id="siteHeroLabel" maxlength="120"><small class="field-help">Die kleine, hervorgehobene Zeile oberhalb der großen Titelbild-Überschrift.</small></label>
+            <label>Überschrift im Titelbild<input id="siteHeroTitle" maxlength="180"><small class="field-help">Die große Hauptüberschrift im Titelbild.</small></label>
+            <label>Einleitung im Titelbild<textarea id="siteHeroText" rows="3" maxlength="800"></textarea><small class="field-help">Der Begrüßungs- und Einführungstext unter der Überschrift.</small></label>
+            <label>Text des Hauptbuttons<input id="siteHeroButton" maxlength="80"><small class="field-help">Die sichtbare Beschriftung des auffälligen Buttons im Titelbild.</small></label>
+            <label>Ziel des Hauptbuttons<input id="siteHeroButtonTarget" maxlength="160"><small class="field-help">Die Adresse oder der Seitenpfad, den der Button öffnen soll.</small></label>
+            <label>Kontakt-E-Mail<input id="siteEmail" type="email" maxlength="180"><small class="field-help">Die offizielle Kontaktadresse, die Besuchern auf der Homepage angeboten wird.</small></label>
+            <label>Fußzeile<input id="siteFooter" maxlength="300"><small class="field-help">Der kurze Text ganz unten am Ende der Homepage.</small></label>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3>Farben und Gestaltung</h3>
+          <p class="settings-intro">Du kannst einzelne Farben selbst wählen oder ein vorbereitetes Farbschema übernehmen. Die Vorschau zeigt die Auswahl sofort; veröffentlicht wird sie erst durch Speichern.</p>
+          <div class="color-presets" aria-label="Fertige Farbschemata">
+            <button type="button" class="button-light" data-color-preset="heimat">Heimatgrün · aktuell</button>
+            <button type="button" class="button-light" data-color-preset="wald">Wald & Natur</button>
+            <button type="button" class="button-light" data-color-preset="sandstein">Sandstein & Geschichte</button>
+          </div>
+          <div class="form-grid">
+            <label>Hauptfarbe<input id="siteColorPrimary" type="color" value="#35483d"><small class="field-help">Grundfarbe für Kopfbereich, Navigation und wichtige Gestaltungselemente.</small></label>
+            <label>Akzentfarbe<input id="siteColorAccent" type="color" value="#b28a50"><small class="field-help">Hervorhebungsfarbe, zum Beispiel für Buttons und kleine Akzente.</small></label>
+            <label>Hintergrundfarbe<input id="siteColorBackground" type="color" value="#f5f1e7"><small class="field-help">Die allgemeine Hintergrundfarbe der Homepage.</small></label>
+            <label>Flächenfarbe<input id="siteColorSurface" type="color" value="#fffdf7"><small class="field-help">Die Farbe von hellen Flächen, Karten und Inhaltsboxen.</small></label>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3>SEO – Darstellung bei Suchmaschinen</h3>
+          <p class="settings-intro">Diese Beschreibung kann Google unter dem Seitentitel in den Suchergebnissen anzeigen. Sie sollte kurz erklären, was Besucher auf der Ortschronik finden.</p>
+          <label>SEO-Meta-Beschreibung<textarea id="siteMetaDescription" rows="3" maxlength="320"></textarea><small class="field-help">Empfehlung: ein klarer, gut lesbarer Beschreibungstext mit etwa 150 bis 160 Zeichen. Google entscheidet selbst, welchen Text es tatsächlich anzeigt.</small></label>
+        </div>
+        <div class="settings-group">
+          <h3>Logo und Titelbild</h3>
+          <p class="settings-intro">Bilder kannst du unten im Bereich „Homepage-Bilder und Medien“ hochladen. Wähle dort anschließend „Als Logo“ oder „Als Startbild“. Die Bildadresse wird automatisch eingetragen.</p>
+          <div class="form-grid">
+            <label>Logo-/Kopfbild<input id="siteLogoUrl" maxlength="1000"><small class="field-help">Das Bild neben dem Seitentitel im Kopfbereich. Du musst die Bildadresse normalerweise nicht selbst eingeben.</small></label>
+            <label>Startbild<input id="siteHeroImageUrl" maxlength="1000"><small class="field-help">Das große Hintergrundbild hinter dem Begrüßungstext auf der Startseite.</small></label>
+          </div>
+        </div>
+        </form>
         </div>
         </div>
         </div>
         <div class="detail-card homepage-settings-panel"><div class="section-title"><h2>Homepage-Bilder und Medien</h2><span>Direkt hochladen</span></div>
-        <p class="welcome">Bilder hier hochladen und anschließend direkt für Logo, Titelbild oder Inhaltsbereiche verwenden.</p>
+        <p class="welcome">Bilddatei auswählen und hochladen. Anschließend kannst du das Bild mit einem Klick als Logo, Startbild oder für einen Inhaltsbereich übernehmen.</p>
         <div class="form-grid"><label>Bilddatei<input type="file" id="homepageMediaFile" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"></label><label>Bildbeschreibung<input id="homepageMediaAlt" maxlength="180"></label></div>
         <div class="toolbar-right" style="margin-top:14px"><button type="button" class="button-primary" id="uploadHomepageMedia">Bild hochladen</button></div><div id="homepageMediaNotice" class="notice"></div><div id="homepageMediaList" class="homepage-media-grid"></div></div>
         <div class="submissions-toolbar">
@@ -2601,7 +2644,8 @@
     async function loadHomepageMedia(){
       const box=$("homepageMediaList");box.innerHTML='<div class="loading">Medien werden geladen …</div>';
       try{const{data,error}=await supabase.storage.from("homepage-media").list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});if(error)throw error;
-        box.innerHTML=(data||[]).filter(x=>x.name).map(f=>{const{data:u}=supabase.storage.from("homepage-media").getPublicUrl(f.name);return '<article class="homepage-media-item"><img src="'+escapeHTML(u.publicUrl)+'" alt=""><div><strong>'+escapeHTML(f.name)+'</strong><div class="row-actions"><button type="button" class="button-light" data-use-image="'+escapeHTML(u.publicUrl)+'">Als Startbild</button><button type="button" class="button-light" data-copy-image="'+escapeHTML(u.publicUrl)+'">URL kopieren</button><button type="button" class="button-danger" data-delete-image="'+escapeHTML(f.name)+'">Löschen</button></div></div></article>';}).join("")||'<div class="empty-state">Noch keine Bilder hochgeladen.</div>';
+        box.innerHTML=(data||[]).filter(x=>x.name).map(f=>{const{data:u}=supabase.storage.from("homepage-media").getPublicUrl(f.name);return '<article class="homepage-media-item"><img src="'+escapeHTML(u.publicUrl)+'" alt=""><div><strong>'+escapeHTML(f.name)+'</strong><div class="row-actions"><button type="button" class="button-light" data-use-logo="'+escapeHTML(u.publicUrl)+'">Als Logo</button><button type="button" class="button-light" data-use-image="'+escapeHTML(u.publicUrl)+'">Als Startbild</button><button type="button" class="button-light" data-copy-image="'+escapeHTML(u.publicUrl)+'">URL kopieren</button><button type="button" class="button-danger" data-delete-image="'+escapeHTML(f.name)+'">Löschen</button></div></div></article>';}).join("")||'<div class="empty-state">Noch keine Bilder hochgeladen.</div>';
+        box.querySelectorAll("[data-use-logo]").forEach(b=>b.onclick=()=>{$("siteLogoUrl").value=b.dataset.useLogo;updateHomepagePreview();showNotice("Logo ausgewählt. Jetzt globale Einstellungen speichern.","success","homepageMediaNotice");});
         box.querySelectorAll("[data-use-image]").forEach(b=>b.onclick=()=>{$("siteHeroImageUrl").value=b.dataset.useImage;updateHomepagePreview();showNotice("Startbild ausgewählt. Jetzt globale Einstellungen speichern.","success","homepageMediaNotice");});
         box.querySelectorAll("[data-copy-image]").forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.copyImage);showNotice("Bildadresse kopiert.","success","homepageMediaNotice");});
         box.querySelectorAll("[data-delete-image]").forEach(b=>b.onclick=async()=>{if(!confirm("Bild endgültig löschen? Bereits verwendete Bildadressen funktionieren danach nicht mehr."))return;const{error}=await supabase.storage.from("homepage-media").remove([b.dataset.deleteImage]);if(error)showNotice(error.message,"error","homepageMediaNotice");else await loadHomepageMedia();});
@@ -3070,6 +3114,22 @@
     });
     $("refreshHomepage").addEventListener("click", loadHomepageSections);
     $("siteSettingsForm").addEventListener("submit", saveSiteSettings);
+    $("siteSettingsForm").addEventListener("input", updateHomepagePreview);
+    $("siteSettingsForm").addEventListener("change", updateHomepagePreview);
+    const colorSchemes = {
+      heimat: {siteColorPrimary:"#35483d",siteColorAccent:"#b28a50",siteColorBackground:"#f5f1e7",siteColorSurface:"#fffdf7"},
+      wald: {siteColorPrimary:"#30483b",siteColorAccent:"#8c9a69",siteColorBackground:"#edf0e7",siteColorSurface:"#fbfcf7"},
+      sandstein: {siteColorPrimary:"#51443a",siteColorAccent:"#b77d4b",siteColorBackground:"#f2e9dc",siteColorSurface:"#fffaf2"}
+    };
+    document.querySelectorAll("[data-color-preset]").forEach(button => {
+      button.addEventListener("click", () => {
+        const scheme = colorSchemes[button.dataset.colorPreset];
+        if (!scheme) return;
+        for (const [id,color] of Object.entries(scheme)) $(id).value = color;
+        updateHomepagePreview();
+        showNotice("Farbschema übernommen. In der Vorschau ansehen und anschließend bei Bedarf speichern.", "info", "homepageNotice");
+      });
+    });
     $("siteSettingsForm").addEventListener("input", updateHomepagePreview);
     $("siteSettingsForm").addEventListener("change", updateHomepagePreview);
     $("resetSiteSettings").addEventListener("click", resetSiteSettings);
