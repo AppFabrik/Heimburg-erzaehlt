@@ -66,3 +66,26 @@ self.addEventListener("fetch", event => {
     })
   );
 });
+
+
+/* Web Push: gleicher Worker und gleicher Scope wie der Offline-PWA-Cache. */
+self.addEventListener("push",event=>{
+  let data={};
+  try{data=event.data?event.data.json():{};}catch(_){data={body:event.data?.text()||"Neue Nachricht im Redaktionschat"};}
+  event.waitUntil(self.registration.showNotification(data.title||"Heimburg erzählt",{
+    body:data.body||"Es gibt eine neue Nachricht im Redaktionschat.",
+    icon:"./icons/icon-192.png",
+    badge:"./icons/icon-192.png",
+    data:{url:data.url||"https://appfabrik.github.io/Heimburg-erzaehlt/chronisten.html"},
+    tag:"heimburg-chat",
+    renotify:true
+  }));
+});
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  const target=event.notification.data?.url||"https://appfabrik.github.io/Heimburg-erzaehlt/chronisten.html";
+  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+    for(const client of list){if("focus" in client)return client.navigate(target).then(()=>client.focus());}
+    return self.clients.openWindow(target);
+  }));
+});
