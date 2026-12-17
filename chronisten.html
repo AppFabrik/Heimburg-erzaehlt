@@ -1037,6 +1037,8 @@
               <label>Abgebildete Personen<input id="editorialPersons" maxlength="2000" value="${safeText(item.editorial_depicted_persons??item.depicted_persons??"")}"></label>
               <label>Herkunft / Bildnachweis<input id="editorialProvenance" maxlength="2000" value="${safeText(item.editorial_image_provenance??item.image_provenance??"")}"></label>
               <button type="button" id="saveEditorialContent">Redaktionelle Fassung speichern</button>
+              <button type="button" class="button-light" id="convertSubmissionToArticle">In Chronikbeitrag übernehmen</button>
+              <div class="work-meta">Die Übernahme erstellt zunächst nur einen Entwurf. Eine Veröffentlichung erfolgt dadurch nicht.</div>
               <div id="editorialSaveNotice" class="notice"></div>
             </div>
             <div><strong>Medien</strong><div class="media-preview">${mediaHtml.join("")||"Keine Medien angehängt."}</div></div>
@@ -1051,6 +1053,7 @@
             </label><button type="button" id="saveWorkStatus">Bearbeitungsstand speichern</button></div>
           </div>`;
         $("saveEditorialContent").addEventListener("click",saveEditorialContent);
+        $("convertSubmissionToArticle").addEventListener("click",convertSubmissionToArticle);
         $("saveWorkNote").addEventListener("click",saveWorkNote);
         $("saveWorkStatus").addEventListener("click",saveWorkStatus);
       } catch(error) {
@@ -1088,6 +1091,57 @@
         await openWorkDetail(activeWorkItem.id);
       }catch(error){
         showWorkNotice("Die redaktionelle Fassung konnte nicht gespeichert werden: "+error.message,"error");
+      }finally{button.disabled=false;}
+    }
+
+    async function convertSubmissionToArticle(){
+      if(!activeWorkItem)return;
+      const button=$("convertSubmissionToArticle");
+      const title=$("editorialTitle").value.trim()||activeWorkItem.title||"";
+      const article_text=$("editorialStory").value.trim();
+      if(!title||!article_text){
+        showWorkNotice("Bitte speichern Sie zuerst einen redaktionellen Titel und einen Chroniktext.", "error");
+        return;
+      }
+      button.disabled=true;
+      try{
+        const {data:existing,error:lookupError}=await supabase.from("chronicle_articles")
+          .select("id,title,status").eq("source_submission_id",activeWorkItem.id).maybeSingle();
+        if(lookupError)throw lookupError;
+        if(existing){
+          showWorkNotice("Diese Einsendung wurde bereits als Chronikbeitrag übernommen: "+existing.title+" ("+(articleStatusLabels[existing.status]||existing.status)+").", "info");
+          return;
+        }
+        const {data:media,error:mediaError}=await supabase.from("submission_media")
+          .select("id,storage_path,caption,sort_order").eq("submission_id",activeWorkItem.id).order("sort_order");
+        if(mediaError)throw mediaError;
+        const from=$("editorialYearFrom").value.trim();
+        const to=$("editorialYearTo").value.trim();
+        const historical_date=from?(to&&to!==from?from+"–"+to:from):null;
+        const {data:article,error}=await supabase.from("chronicle_articles").insert({
+          title,article_text,
+          category:$("editorialCategory").value.trim()||activeWorkItem.category||null,
+          historical_date,location:null,
+          source_submission_id:activeWorkItem.id,
+          source_case_number:activeWorkItem.case_number,
+          author_id:currentUser.id,assigned_to:currentUser.id,
+          status:"draft",release_confirmed:false
+        }).select("id").single();
+        if(error)throw error;
+        if(media?.length){
+          const mediaRows=media.map(m=>({article_id:article.id,media_id:m.id,storage_path:m.storage_path,caption:m.caption,sort_order:m.sort_order}));
+          const {error:linkError}=await supabase.from("chronicle_article_media").insert(mediaRows);
+          if(linkError)throw linkError;
+        }
+        const {error:historyError}=await supabase.from("chronicle_article_history").insert({
+          article_id:article.id,actor_id:currentUser.id,event_type:"converted_from_submission",
+          new_status:"draft",note:"Aus Bürger-Einsendung #"+activeWorkItem.case_number+" übernommen; Original bleibt erhalten."
+        });
+        if(historyError)console.warn("Beitragsverlauf:",historyError);
+        showWorkNotice("Die Einsendung wurde als Chronik-Entwurf übernommen. Original und Medien bleiben erhalten; der Beitrag ist nicht veröffentlicht.","success");
+        await refreshArticles();
+      }catch(error){
+        showWorkNotice("Die Übernahme ist fehlgeschlagen: "+error.message,"error");
       }finally{button.disabled=false;}
     }
 
@@ -1141,14 +1195,15 @@
       $("articleList").innerHTML='<div class="loading">Chronikbeiträge werden geladen …</div>';
       try {
         const {data,error}=await supabase.from("chronicle_articles")
-          .select("id,title,subtitle,category,historical_date,location,status,author_id,created_at,updated_at")
+          .select("id,title,subtitle,category,historical_date,location,status,author_id,assigned_to,source_case_number,created_at,updated_at")
           .order("updated_at",{ascending:false});
         if(error) throw error;
         allArticles=data||[];
         $("articleCount").textContent=allArticles.length+" Beiträge";
         $("articleList").innerHTML=allArticles.length?allArticles.map(article=>{
-          const own=article.author_id===currentUser.id;
-          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(own&&["draft","in_review"].includes(article.status)?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+'</div></article>';
+          const editable=["draft","in_review"].includes(article.status);
+          const responsibility=article.assigned_to===currentUser.id?"Mir zugewiesen":article.assigned_to?"Anderes Teammitglied":"Noch nicht zugewiesen";
+          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+'</div></article>';
         }).join(""):'<div class="work-empty">Noch keine Chronikbeiträge vorhanden. Legen Sie den ersten Entwurf an.</div>';
         document.querySelectorAll("[data-edit-article]").forEach(b=>b.addEventListener("click",()=>editArticle(b.dataset.editArticle)));
       } catch(error) {
@@ -1168,7 +1223,7 @@
     async function editArticle(id) {
       const item=allArticles.find(a=>a.id===id);
       if(!item) return;
-      if(item.author_id!==currentUser.id || !["draft","in_review"].includes(item.status)) {
+      if(!["draft","in_review"].includes(item.status)) {
         showWorkNotice("Dieser Beitrag kann von Ihrem Konto derzeit nicht bearbeitet werden.","error");
         return;
       }
@@ -1210,7 +1265,7 @@
         let result;
         if(activeArticleId) {
           result=await supabase.from("chronicle_articles").update(payload)
-            .eq("id",activeArticleId).eq("author_id",currentUser.id)
+            .eq("id",activeArticleId)
             .in("status",["draft","in_review"]).select("id").maybeSingle();
           if(!result.error&&!result.data) throw new Error("Der Beitrag wurde nicht geändert. Möglicherweise fehlen die Bearbeitungsrechte oder der Status hat sich geändert.");
         } else {
@@ -1219,6 +1274,13 @@
           if(!result.error) activeArticleId=result.data.id;
         }
         if(result.error) throw result.error;
+        const {error:historyError}=await supabase.from("chronicle_article_history").insert({
+          article_id:activeArticleId,actor_id:currentUser.id,
+          event_type:nextStatus==="in_review"?"submitted_for_review":(activeArticleId && allArticles.some(a=>a.id===activeArticleId)?"updated":"created"),
+          new_status:nextStatus,
+          note:nextStatus==="in_review"?"Zur redaktionellen Prüfung eingereicht.":"Beitrag gespeichert."
+        });
+        if(historyError) console.warn("Beitragsverlauf konnte nicht ergänzt werden:",historyError);
         showWorkNotice(nextStatus==="draft"?"Der Entwurf wurde gespeichert.":"Der Beitrag wurde zur redaktionellen Prüfung eingereicht. Er ist nicht veröffentlicht.","success");
         await refreshArticles();
         if(nextStatus==="in_review") $("articleFormWrap").classList.add("hidden");
