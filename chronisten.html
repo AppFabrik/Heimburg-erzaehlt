@@ -1203,13 +1203,30 @@
         $("articleList").innerHTML=allArticles.length?allArticles.map(article=>{
           const editable=["draft","in_review"].includes(article.status);
           const responsibility=article.assigned_to===currentUser.id?"Mir zugewiesen":article.assigned_to?"Anderes Teammitglied":"Noch nicht zugewiesen";
-          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+'</div></article>';
+          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+(editable&&article.assigned_to!==currentUser.id?'<button type="button" class="button-light" data-claim-article="'+safeText(article.id)+'">Mir zuweisen</button>':'')+'</div></article>';
         }).join(""):'<div class="work-empty">Noch keine Chronikbeiträge vorhanden. Legen Sie den ersten Entwurf an.</div>';
         document.querySelectorAll("[data-edit-article]").forEach(b=>b.addEventListener("click",()=>editArticle(b.dataset.editArticle)));
+        document.querySelectorAll("[data-claim-article]").forEach(b=>b.addEventListener("click",()=>claimArticle(b.dataset.claimArticle)));
       } catch(error) {
         $("articleCount").textContent="Nicht verfügbar";
         $("articleList").innerHTML='<div class="work-empty">Die Chronikbeiträge konnten nicht geladen werden: '+safeText(error.message)+'</div>';
       }
+    }
+
+    async function claimArticle(id){
+      const button=document.querySelector('[data-claim-article="'+CSS.escape(id)+'"]');
+      if(button)button.disabled=true;
+      try{
+        const {data:before,error:readError}=await supabase.from("chronicle_articles").select("status,assigned_to").eq("id",id).single();
+        if(readError)throw readError;
+        if(!["draft","in_review"].includes(before.status))throw new Error("Nur offene Entwürfe können übernommen werden.");
+        const {error}=await supabase.from("chronicle_articles").update({assigned_to:currentUser.id,updated_at:new Date().toISOString()}).eq("id",id).in("status",["draft","in_review"]);
+        if(error)throw error;
+        const {error:historyError}=await supabase.from("chronicle_article_history").insert({article_id:id,actor_id:currentUser.id,event_type:"assigned",old_status:before.status,new_status:before.status,note:"Beitrag wurde diesem Teammitglied zugewiesen."});
+        if(historyError)console.warn("Zuweisungshistorie:",historyError);
+        showWorkNotice("Der Beitrag wurde Ihnen zugewiesen.","success");
+        await refreshArticles();
+      }catch(error){showWorkNotice("Zuweisung fehlgeschlagen: "+error.message,"error");if(button)button.disabled=false;}
     }
 
     function resetArticleForm() {
