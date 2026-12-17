@@ -1381,6 +1381,7 @@
         currentProfile = profile;
         showDashboard();
         await refreshWorkLists();
+        await refreshArticles();
         renderDesignPreview();
         document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{
           selectedChronicleDesign=el.dataset.design;
