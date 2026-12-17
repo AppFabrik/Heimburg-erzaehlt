@@ -2588,8 +2588,7 @@
     function printCurrentProject() {
       if(!activePrintProject)return;
       const byId=new Map(activePrintArticles.map(a=>[a.id,a]));
-      const content=activePrintItems.map(it=>{const a=byId.get(it.article_id);return a?`<article><h2>${escapeHTML(a.title)}</h2>${a.subtitle?'<h3>'+escapeHTML(a.subtitle)+'</h3>':''}<p class="meta">${escapeHTML([a.historical_date,a.location,a.category].filter(Boolean).join(" · "))}</p><div>${escapeHTML(a.article_text).replace(/
-/g,"<br>")}</div></article>`:"";}).join("");
+      const content=activePrintItems.map(it=>{const a=byId.get(it.article_id);return a?`<article><h2>${escapeHTML(a.title)}</h2>${a.subtitle?'<h3>'+escapeHTML(a.subtitle)+'</h3>':''}<p class="meta">${escapeHTML([a.historical_date,a.location,a.category].filter(Boolean).join(" · "))}</p><div>${escapeHTML(a.article_text).replace(/\n/g,"<br>")}</div></article>`:"";}).join("");
       const w=window.open("","_blank");if(!w){showNotice("Bitte Pop-ups für diese Seite erlauben.","error","printNotice");return;}
       w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>'+escapeHTML(activePrintProject.title)+'</title><style>body{font-family:Georgia,serif;color:#26251f;max-width:780px;margin:40px auto;line-height:1.6}h1{font-size:30px;border-bottom:2px solid #b28a50;padding-bottom:12px}h2{font-size:23px;margin-top:35px}h3{font-weight:normal;font-style:italic}.meta{color:#666;font-size:13px;border-bottom:1px solid #ddd;padding-bottom:8px}article{break-inside:avoid;margin-bottom:32px}@media print{body{margin:18mm auto}}</style></head><body><h1>'+escapeHTML(activePrintProject.title)+'</h1><p>'+escapeHTML(activePrintProject.description||"")+'</p>'+content+'<script>window.onload=()=>window.print()<\/script></body></html>');
       w.document.close();
@@ -2714,7 +2713,7 @@
       if (logo && value("siteLogoUrl")) logo.src = value("siteLogoUrl");
       const hero = doc.querySelector(".hero");
       if (hero && value("siteHeroImageUrl")) {
-        const image = value("siteHeroImageUrl").replace(/["\\\\]/g, "");
+        const image = value("siteHeroImageUrl").replace(/["\\]/g, "");
         hero.style.backgroundImage = 'linear-gradient(rgba(35,51,40,.64),rgba(35,51,40,.72)),url("' + image + '")';
       }
       const root = doc.documentElement;
