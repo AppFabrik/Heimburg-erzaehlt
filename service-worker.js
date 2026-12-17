@@ -34,21 +34,27 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (url.origin !== self.location.origin) return;
+  // Nur gleich-origin GET-Anfragen behandeln. POST/Formulare und Supabase-
+  // API-Aufrufe dürfen niemals in den Offline-Cache gelangen.
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then(response => {
-          if (response.ok) {
+          // Einladungs-, Login- und andere Token-URLs nicht zwischenspeichern.
+          if (response.ok && !url.search) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           }
           return response;
         })
-        .catch(async () =>
-          (await caches.match(request)) || (await caches.match("./index.html"))
-        )
+        .catch(async () => {
+          // Bei einer Navigation mit Token/Query niemals eine andere Seite
+          // aus dem Cache als vermeintlich passende Antwort ausliefern.
+          if (url.search) return Response.error();
+          return (await caches.match(request)) || (await caches.match("./index.html")) || Response.error();
+        })
     );
     return;
   }
@@ -57,7 +63,7 @@ self.addEventListener("fetch", event => {
     caches.match(request).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
-        if (response.ok) {
+        if (response.ok && !url.search) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
