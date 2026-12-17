@@ -926,7 +926,7 @@
       $("myWorkList").innerHTML='<div class="loading">Arbeitsbereich wird geladen …</div>';
       try {
         const {data,error}=await supabase.from("submissions")
-          .select("id,case_number,title,story,category,submission_type,status,assigned_to,submitted_at,created_at,year_from,year_to,depicted_persons,image_provenance")
+          .select("id,case_number,title,story,category,submission_type,status,assigned_to,submitted_at,created_at,year_from,year_to,depicted_persons,image_provenance,editorial_title,editorial_story,editorial_year_from,editorial_year_to,editorial_category,editorial_depicted_persons,editorial_image_provenance,editorial_updated_by,editorial_updated_at")
           .order("created_at",{ascending:false});
         if(error) throw error;
         allWorkItems=data||[];
