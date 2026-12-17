@@ -1203,14 +1203,38 @@
         $("articleList").innerHTML=allArticles.length?allArticles.map(article=>{
           const editable=["draft","in_review"].includes(article.status);
           const responsibility=article.assigned_to===currentUser.id?"Mir zugewiesen":article.assigned_to?"Anderes Teammitglied":"Noch nicht zugewiesen";
-          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+(editable&&article.assigned_to!==currentUser.id?'<button type="button" class="button-light" data-claim-article="'+safeText(article.id)+'">Mir zuweisen</button>':'')+'</div></article>';
+          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+(editable&&article.assigned_to!==currentUser.id?'<button type="button" class="button-light" data-claim-article="'+safeText(article.id)+'">Mir zuweisen</button>':'')+'<button type="button" class="button-light" data-article-history="'+safeText(article.id)+'">Verlauf anzeigen</button></div><div class="work-meta hidden" id="article-history-'+safeText(article.id)+'"></div></article>';
         }).join(""):'<div class="work-empty">Noch keine Chronikbeiträge vorhanden. Legen Sie den ersten Entwurf an.</div>';
         document.querySelectorAll("[data-edit-article]").forEach(b=>b.addEventListener("click",()=>editArticle(b.dataset.editArticle)));
         document.querySelectorAll("[data-claim-article]").forEach(b=>b.addEventListener("click",()=>claimArticle(b.dataset.claimArticle)));
+        document.querySelectorAll("[data-article-history]").forEach(b=>b.addEventListener("click",()=>toggleArticleHistory(b.dataset.articleHistory)));
       } catch(error) {
         $("articleCount").textContent="Nicht verfügbar";
         $("articleList").innerHTML='<div class="work-empty">Die Chronikbeiträge konnten nicht geladen werden: '+safeText(error.message)+'</div>';
       }
+    }
+
+    async function toggleArticleHistory(id){
+      const target=$("article-history-"+id);
+      if(!target)return;
+      if(!target.classList.contains("hidden")){target.classList.add("hidden");return;}
+      target.classList.remove("hidden");
+      target.textContent="Bearbeitungsverlauf wird geladen …";
+      try{
+        const {data:events,error}=await supabase.from("chronicle_article_history")
+          .select("event_type,old_status,new_status,note,actor_id,created_at")
+          .eq("article_id",id).order("created_at",{ascending:false}).limit(40);
+        if(error)throw error;
+        const ids=[...new Set((events||[]).map(e=>e.actor_id).filter(Boolean))];
+        let people={};
+        if(ids.length){
+          const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,display_name").in("id",ids);
+          if(profileError)throw profileError;
+          (profiles||[]).forEach(p=>people[p.id]=p.display_name||"Teammitglied");
+        }
+        const labels={created:"Angelegt",updated:"Bearbeitet",assigned:"Zuständigkeit geändert",submitted_for_review:"Zur Prüfung eingereicht",approved:"Freigegeben",published:"Veröffentlicht",withdrawn:"Zurückgezogen",converted_from_submission:"Aus Bürger-Einsendung übernommen"};
+        target.innerHTML=(events||[]).length?(events||[]).map(e=>'<div style="padding:7px 0;border-top:1px solid rgba(0,0,0,.1)"><strong>'+safeText(labels[e.event_type]||e.event_type)+'</strong> · '+safeText(people[e.actor_id]||"Teammitglied")+' · '+safeText(workDate(e.created_at))+(e.note?'<div>'+safeText(e.note)+'</div>':'')+'</div>').join(""):"Noch keine Verlaufseinträge vorhanden.";
+      }catch(error){target.textContent="Verlauf konnte nicht geladen werden: "+error.message;}
     }
 
     async function claimArticle(id){
