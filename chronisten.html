@@ -1301,10 +1301,10 @@
       const [p,v,profiles]=await Promise.all([
         supabase.from("chronicle_design_proposals").select("id,title,description,design_key,status,created_by,created_at").order("created_at",{ascending:false}),
         supabase.from("chronicle_design_votes").select("proposal_id,voter_id,vote"),
-        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+        supabase.rpc("get_active_chronist_count")
       ]);
       if(p.error||v.error||profiles.error){$("designProposalList").textContent="Die Vorschläge konnten nicht geladen werden.";return;}
-      const total=profiles.data.length, votes=v.data;
+      const total=profiles.data||0, votes=v.data;
       const host=$("designProposalList");host.innerHTML="";
       if(!p.data.length){host.innerHTML='<div class="work-empty">Noch keine Gestaltungsvorschläge vorhanden.</div>';return;}
       p.data.forEach(item=>{
@@ -1346,7 +1346,7 @@
       ]);
       if(voteError||peopleError){designNotice("Stimme gespeichert; Mehrheitsprüfung konnte nicht abgeschlossen werden.","error");return;}
       const yes=allVotes.filter(x=>x.vote==="yes").length;
-      const threshold=Math.floor(people.length/2)+1;
+      const threshold=Math.floor((people.data||0)/2)+1;
       if(yes>=threshold){
         designNotice("Die erforderliche Mehrheit ist erreicht. Der Administrator kann das Ergebnis jetzt bestätigen. Die Veröffentlichung bleibt ein separater Schritt.","success");
       }else designNotice("Ihre Stimme wurde gezählt.","success");
