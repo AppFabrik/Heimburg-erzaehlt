@@ -1328,6 +1328,9 @@
         if(currentProfile.role==="admin"&&item.status==="draft"){
           const start=document.createElement("button");start.type="button";start.textContent="Abstimmung starten";start.addEventListener("click",()=>startDesignVote(item.id));card.append(start);
         }
+        if(currentProfile.role==="admin"&&item.status==="voting"&&yes>total/2){
+          const approve=document.createElement("button");approve.type="button";approve.textContent="Mehrheit bestätigen";approve.addEventListener("click",()=>confirmDesignMajority(item.id));card.append(approve);
+        }
         if(currentProfile.role==="admin"&&item.status==="accepted"){
           const release=document.createElement("p");release.className="proposal-meta";release.textContent="Die Mehrheit hat zugestimmt. Die Veröffentlichung der Gestaltung muss separat entschieden und umgesetzt werden.";card.append(release);
         }
@@ -1345,11 +1348,22 @@
       const yes=allVotes.filter(x=>x.vote==="yes").length;
       const threshold=Math.floor(people.length/2)+1;
       if(yes>=threshold){
-        const {error:updateError}=await supabase.from("chronicle_design_proposals").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",id);
-        if(updateError)designNotice("Mehrheit erreicht; der Status konnte noch nicht aktualisiert werden. Bitte Administrator informieren.","error");
-        else designNotice("Die erforderliche Mehrheit ist erreicht. Die Veröffentlichung bleibt ein separater Schritt.","success");
+        designNotice("Die erforderliche Mehrheit ist erreicht. Der Administrator kann das Ergebnis jetzt bestätigen. Die Veröffentlichung bleibt ein separater Schritt.","success");
       }else designNotice("Ihre Stimme wurde gezählt.","success");
       await loadDesignProposals();
+    }
+    async function confirmDesignMajority(id){
+      const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
+        supabase.from("chronicle_design_votes").select("vote").eq("proposal_id",id),
+        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+      ]);
+      if(voteError||peopleError){designNotice("Mehrheit konnte nicht geprüft werden.","error");return;}
+      const yes=allVotes.filter(x=>x.vote==="yes").length;
+      const threshold=Math.floor(people.length/2)+1;
+      if(yes<threshold){designNotice("Die erforderliche Mehrheit ist noch nicht erreicht.","error");return;}
+      const {error}=await supabase.from("chronicle_design_proposals").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",id);
+      if(error){designNotice("Ergebnis konnte nicht bestätigt werden: "+error.message,"error");return;}
+      designNotice("Mehrheit bestätigt. Die Veröffentlichung ist weiterhin ein gesonderter Schritt.","success");await loadDesignProposals();
     }
     async function startDesignVote(id){
       const {error}=await supabase.from("chronicle_design_proposals").update({status:"voting",updated_at:new Date().toISOString()}).eq("id",id);
