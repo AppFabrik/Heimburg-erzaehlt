@@ -1340,7 +1340,8 @@
           const approve=document.createElement("button");approve.type="button";approve.textContent="Mehrheit bestätigen";approve.addEventListener("click",()=>confirmDesignMajority(item.id));card.append(approve);
         }
         if(currentProfile.role==="admin"&&item.status==="accepted"){
-          const release=document.createElement("p");release.className="proposal-meta";release.textContent="Die Mehrheit hat zugestimmt. Die Veröffentlichung der Gestaltung muss separat entschieden und umgesetzt werden.";card.append(release);
+          const publish=document.createElement("button");publish.type="button";publish.textContent="Gestaltung veröffentlichen";publish.addEventListener("click",()=>publishChronicleDesign(item));card.append(publish);
+          const release=document.createElement("p");release.className="proposal-meta";release.textContent="Die Mehrheit hat zugestimmt. Erst durch die gesonderte Veröffentlichung wird die Gestaltung auf der öffentlichen Chronikseite aktiviert.";card.append(release);
         }
         host.append(card);
       });
@@ -1373,6 +1374,20 @@
       if(error){designNotice("Ergebnis konnte nicht bestätigt werden: "+error.message,"error");return;}
       designNotice("Mehrheit bestätigt. Die Veröffentlichung ist weiterhin ein gesonderter Schritt.","success");await loadDesignProposals();
     }
+
+    async function publishChronicleDesign(item){
+      if(currentProfile.role!=="admin")return;
+      const {data:settingsRow,error:readError}=await supabase.from("site_settings").select("settings").eq("id",1).single();
+      if(readError){designNotice("Bisherige Seiteneinstellungen konnten nicht gelesen werden: "+readError.message,"error");return;}
+      const settings={...(settingsRow.settings||{}),chronicle_design_key:item.design_key,chronicle_design_proposal_id:item.id};
+      const {error:saveError}=await supabase.from("site_settings").update({settings,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",1);
+      if(saveError){designNotice("Gestaltung konnte nicht veröffentlicht werden: "+saveError.message,"error");return;}
+      const {error:statusError}=await supabase.from("chronicle_design_proposals").update({status:"published",updated_at:new Date().toISOString()}).eq("id",item.id);
+      if(statusError){designNotice("Gestaltung ist gespeichert; der Vorschlagsstatus konnte nicht aktualisiert werden: "+statusError.message,"error");return;}
+      designNotice("Die abgestimmte Gestaltung wurde veröffentlicht. Die öffentliche Chronikseite verwendet sie nach dem Neuladen.","success");
+      await loadDesignProposals();
+    }
+
     async function startDesignVote(id){
       const {error}=await supabase.from("chronicle_design_proposals").update({status:"voting",updated_at:new Date().toISOString()}).eq("id",id);
       if(error){designNotice("Abstimmung konnte nicht gestartet werden: "+error.message,"error");return;}
