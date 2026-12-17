@@ -1248,7 +1248,7 @@
       try{
         const {data:before,error:readError}=await supabase.from("chronicle_articles").select("status,assigned_to").eq("id",id).single();
         if(readError)throw readError;
-        if(!["draft","in_review"].includes(before.status))throw new Error("Nur offene Entwürfe können übernommen werden.");
+        if(!["draft","in_review"].includes(before.status))throw new Error("Nur offene Entwürfe können übernommen werden.");if(before.assigned_to&&before.assigned_to!==currentUser.id)throw new Error("Dieser Beitrag ist bereits einem anderen Chronisten zugewiesen.");
         let claimQuery=supabase.from("chronicle_articles").update({assigned_to:currentUser.id,updated_at:new Date().toISOString()}).eq("id",id).in("status",["draft","in_review"]);claimQuery=before.assigned_to?claimQuery.eq("assigned_to",before.assigned_to):claimQuery.is("assigned_to",null);const {data:claimed,error}=await claimQuery.select("id").maybeSingle();if(!claimed&&!error)throw new Error("Der Beitrag wurde inzwischen von einem anderen Chronisten übernommen. Bitte aktualisieren Sie die Liste.");
         if(error)throw error;
         const {error:historyError}=await supabase.from("chronicle_article_history").insert({article_id:id,actor_id:currentUser.id,event_type:"assigned",old_status:before.status,new_status:before.status,note:"Beitrag wurde diesem Teammitglied zugewiesen."});
