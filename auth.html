@@ -867,6 +867,14 @@
 
     // Bestehende Sitzung beim erneuten Öffnen nicht ungeprüft freigeben.
     async function initialize() {
+      // Erzwingt die Anzeige des Login-Formulars und verhindert die automatische
+      // Weiterleitung zurück zum Adminbereich bei einer festhängenden Sitzung.
+      const forceLogin = new URLSearchParams(window.location.search).get("force_login") === "1";
+      if (forceLogin) {
+        showArea("login");
+        return;
+      }
+
       try {
         const { data, error } = await supabase.auth.getSession();
 
