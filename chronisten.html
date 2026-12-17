@@ -1355,7 +1355,7 @@
     async function confirmDesignMajority(id){
       const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
         supabase.from("chronicle_design_votes").select("vote").eq("proposal_id",id),
-        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+        supabase.rpc("get_active_chronist_count")
       ]);
       if(voteError||peopleError){designNotice("Mehrheit konnte nicht geprüft werden.","error");return;}
       const yes=allVotes.filter(x=>x.vote==="yes").length;
