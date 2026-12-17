@@ -1587,7 +1587,11 @@
       if(error){chatStatus("Nachricht konnte nicht gesendet werden: "+error.message,true);return;}
       input.value="";chatStatus("Nachricht gesendet.");await loadChronistChatMessages();
     }
+    let chronistChatInitializing=false;
+    let chronistChatInitialized=false;
     async function initializeChronistChat(){
+      if(chronistChatInitializing||chronistChatInitialized)return;
+      chronistChatInitializing=true;
       $("chronistChatToggle").classList.remove("hidden");
       $("chronistChatToggle").addEventListener("click",async()=>{
         chronistChatOpen=!chronistChatOpen;
@@ -1600,6 +1604,10 @@
       $("chronistChatForm").addEventListener("submit",sendChronistChatMessage);
       await refreshChronistPresence();
       chronistPresenceTimer=window.setInterval(refreshChronistPresence,30000);
+      if(chronistChatChannel){
+        await supabase.removeChannel(chronistChatChannel);
+        chronistChatChannel=null;
+      }
       chronistChatChannel=supabase.channel("chronist-chat-live")
         .on("postgres_changes",{event:"INSERT",schema:"public",table:"chronist_chat_messages"},()=>{
           if(chronistChatOpen)loadChronistChatMessages();
@@ -1607,6 +1615,8 @@
         .on("postgres_changes",{event:"*",schema:"public",table:"chronist_chat_presence"},()=>{
           if(chronistChatOpen)refreshChronistPresence();
         }).subscribe();
+      chronistChatInitialized=true;
+      chronistChatInitializing=false;
     }
 
     $("logoutButton").addEventListener("click", async () => {
