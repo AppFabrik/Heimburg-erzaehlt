@@ -1200,11 +1200,18 @@
           .order("updated_at",{ascending:false});
         if(error) throw error;
         allArticles=data||[];
+        const assignedIds=[...new Set(allArticles.map(a=>a.assigned_to).filter(Boolean))];
+        let teamNames={};
+        if(assignedIds.length){
+          const {data:people,error:peopleError}=await supabase.from("profiles").select("id,display_name").in("id",assignedIds);
+          if(peopleError)throw peopleError;
+          (people||[]).forEach(p=>teamNames[p.id]=p.display_name||"Teammitglied");
+        }
         $("articleCount").textContent=allArticles.length+" Beiträge";
         $("articleList").innerHTML=allArticles.length?allArticles.map(article=>{
           const editable=["draft","in_review"].includes(article.status);
-          const responsibility=article.assigned_to===currentUser.id?"Mir zugewiesen":article.assigned_to?"Anderes Teammitglied":"Noch nicht zugewiesen";
-          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+(editable&&article.assigned_to!==currentUser.id?'<button type="button" class="button-light" data-claim-article="'+safeText(article.id)+'">Mir zuweisen</button>':'')+'<button type="button" class="button-light" data-article-history="'+safeText(article.id)+'">Verlauf anzeigen</button></div><div class="work-meta hidden" id="article-history-'+safeText(article.id)+'"></div></article>';
+          const responsibility=article.assigned_to===currentUser.id?"Mir ("+(teamNames[article.assigned_to]||"mir")+")":article.assigned_to?(teamNames[article.assigned_to]||"Teammitglied"):"Noch nicht zugewiesen";
+          return '<article class="work-item"><div class="work-item-top"><div><h3>'+safeText(article.title||"Ohne Titel")+'</h3><div class="work-meta">'+safeText(article.category||"Ohne Kategorie")+' · '+safeText(article.historical_date||"Ohne Zeitangabe")+' · zuletzt geändert '+safeText(workDate(article.updated_at))+(article.source_case_number?' · aus Einsendung #'+safeText(article.source_case_number):'')+'</div><div class="work-meta">Zuständigkeit: '+safeText(responsibility)+'</div></div><span class="tag">'+safeText(articleStatusLabels[article.status]||article.status)+'</span></div><div class="work-actions">'+(editable?'<button type="button" class="button-light" data-edit-article="'+safeText(article.id)+'">Beitrag bearbeiten</button>':'')+(editable&&!article.assigned_to?'<button type="button" class="button-light" data-claim-article="'+safeText(article.id)+'">Mir zuweisen</button>':'')+'<button type="button" class="button-light" data-article-history="'+safeText(article.id)+'">Verlauf anzeigen</button></div><div class="work-meta hidden" id="article-history-'+safeText(article.id)+'"></div></article>';
         }).join(""):'<div class="work-empty">Noch keine Chronikbeiträge vorhanden. Legen Sie den ersten Entwurf an.</div>';
         document.querySelectorAll("[data-edit-article]").forEach(b=>b.addEventListener("click",()=>editArticle(b.dataset.editArticle)));
         document.querySelectorAll("[data-claim-article]").forEach(b=>b.addEventListener("click",()=>claimArticle(b.dataset.claimArticle)));
