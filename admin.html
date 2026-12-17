@@ -759,6 +759,13 @@
     @media (max-width: 380px) {
       .metrics, .workspace { grid-template-columns: 1fr; }
     }
+
+    .collaboration-admin-panel{margin:28px 0;padding:22px;border:1px solid var(--border);border-radius:10px;background:var(--paper);box-shadow:var(--shadow)}
+    .collaboration-admin-panel h2{margin:0 0 8px;color:var(--green);font:normal 23px Georgia,serif}
+    .collaboration-setting-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--border)}
+    .collaboration-setting-row p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5;max-width:680px}
+    .collaboration-setting-row label{display:flex;align-items:center;gap:9px;font-weight:bold;color:var(--green)}
+
   </style>
 </head>
 
@@ -1225,6 +1232,18 @@
         <div class="section-title"><h2>Vorhandene Beiträge</h2><span id="articleCount">Wird geladen …</span></div>
         <div id="articleList" class="submission-list"><div class="loading">Beiträge werden geladen …</div></div>
       </section>
+
+      <section class="collaboration-admin-panel" id="collaborationAdminPanel">
+        <h2>Zusammenarbeit der Chronisten</h2>
+        <p class="settings-intro">Hier legen Sie fest, welche Chatmöglichkeiten im geschützten Chronistenbereich zur Verfügung stehen.</p>
+        <div class="collaboration-setting-row">
+          <div><strong>Private Einzelgespräche freigeben</strong><p>Standardmäßig bleibt der gemeinsame Gruppenchat aktiv. Wenn Sie diese Option einschalten, wird die technische Freigabe für Einzelgespräche vorbereitet. Die bestehende Gruppenkommunikation bleibt erhalten.</p></div>
+          <label><input type="checkbox" id="allowPrivateChronistChats"> Einzelchats erlauben</label>
+        </div>
+        <div id="collaborationSettingsNotice" class="notice"></div>
+        <button type="button" id="saveCollaborationSettings">Einstellung speichern</button>
+      </section>
+
     </main>
 
     <footer>
@@ -1399,6 +1418,24 @@
         });
     }
 
+
+    async function loadCollaborationSettings(){
+      const {data,error}=await supabase.from("chronicle_collaboration_settings")
+        .select("allow_private_chats").eq("id",1).maybeSingle();
+      if(error){showNotice("Chat-Einstellungen konnten nicht geladen werden: "+error.message,"error","collaborationSettingsNotice");return;}
+      $("allowPrivateChronistChats").checked=!!data?.allow_private_chats;
+    }
+    async function saveCollaborationSettings(){
+      const button=$("saveCollaborationSettings");button.disabled=true;
+      const {error}=await supabase.from("chronicle_collaboration_settings").update({
+        allow_private_chats:$("allowPrivateChronistChats").checked,
+        updated_by:currentUser.id,updated_at:new Date().toISOString()
+      }).eq("id",1);
+      button.disabled=false;
+      if(error){showNotice("Einstellung konnte nicht gespeichert werden: "+error.message,"error","collaborationSettingsNotice");return;}
+      showNotice("Einstellung wurde gespeichert. Die Freigabe privater Einzelchats ist damit verwaltet; die Einzelchat-Oberfläche wird in einem folgenden Umsetzungsschritt ergänzt.","success","collaborationSettingsNotice");
+    }
+
     async function initializeDashboard() {
       showLoading();
 
@@ -1480,6 +1517,7 @@
 
         currentUser = user;
         currentProfile = profile;
+        await loadCollaborationSettings();
 
         $("userLabel").textContent =
           profile.display_name || user.email || "Administrator";
@@ -3198,6 +3236,7 @@
       window.location.replace("./auth.html");
     });
 
+    $("saveCollaborationSettings").addEventListener("click",saveCollaborationSettings);
     await initializeDashboard();
   </script>
 </body>
