@@ -155,7 +155,7 @@
       data.set("contact_mode",type==="contact"?"normal":data.get("contact_mode")||"normal");
       data.set("year_from",type==="contact"?"":data.get("year_from")||"");data.set("year_to",type==="contact"?"":data.get("year_to")||"");
       if(type==="contact"){data.set("archive_internal","true");}
-      const honeypot=form.querySelector('input[name="website"]');data.set("website",honeypot?.checked?"filled":"");
+      const honeypot=form.querySelector('input[name="website"]');data.set("website",honeypot?.value||"");
       if(type==="contribution"){
         const files=form.querySelector('input[name="photos"]').files;
         if(files.length>10){status.className="form-status error";status.textContent="Es können höchstens 10 Bilder eingereicht werden.";return;}
