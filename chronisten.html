@@ -875,11 +875,13 @@
       return value === "story" ? "Geschichte / Erinnerung" : "Fotoeinsendung";
     }
 
+    let workMemberNames = {};
     function workCard(item, mine) {
       const assigned = item.assigned_to;
       const isMine = assigned === currentUser.id;
+      const assignedName = assigned ? (isMine ? "Ihnen" : (workMemberNames[assigned] || "Teammitglied")) : "";
       const assignment = !assigned ? '<span class="tag new">Noch nicht übernommen</span>' :
-        (isMine ? '<span class="tag mine">Von Ihnen übernommen</span>' : '<span class="tag">Bereits übernommen</span>');
+        '<span class="tag '+(isMine?'mine':'')+'">In Bearbeitung von '+safeText(assignedName)+'</span>';
       const displayTitle=item.editorial_title||item.title;
       const displayStory=item.editorial_story??item.story??"";
       const preview = displayStory.slice(0,230);
@@ -937,6 +939,13 @@
           .order("created_at",{ascending:false});
         if(error) throw error;
         allWorkItems=data||[];
+        const assignedIds=[...new Set(allWorkItems.map(x=>x.assigned_to).filter(Boolean))];
+        workMemberNames={};
+        if(assignedIds.length){
+          const {data:members,error:membersError}=await supabase.from("profiles").select("id,display_name").in("id",assignedIds);
+          if(membersError)throw membersError;
+          (members||[]).forEach(p=>workMemberNames[p.id]=p.display_name||"Teammitglied");
+        }
         renderWorkLists();
       } catch(error) {
         console.error("Chronisten-Einsendungen:",error);
