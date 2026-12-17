@@ -2971,6 +2971,15 @@
           const {data:before,error:beforeError}=await supabase.from("chronicle_articles").select("status").eq("id",id).single();
           if(beforeError)throw beforeError;
           oldStatus=before.status;
+          if(status==="published" && oldStatus!=="approved" && oldStatus!=="published"){
+            throw new Error("Bitte speichern Sie den Beitrag zuerst mit dem Status „Freigegeben“. Erst danach ist die Veröffentlichung möglich.");
+          }
+        }
+        if(status==="published" && !id){
+          throw new Error("Ein neuer Beitrag muss zuerst als Entwurf gespeichert und anschließend ausdrücklich freigegeben werden.");
+        }
+        if(status==="approved"){
+          payload.reviewed_by=currentUser.id;
         }
         const query = id
           ? supabase.from("chronicle_articles").update(payload).eq("id", id)
