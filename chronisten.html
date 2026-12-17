@@ -1068,8 +1068,12 @@
               <select id="workStatus">${Object.entries(statusLabels).filter(([k])=>k!=="deleted").map(([k,v])=>'<option value="'+k+'" '+(item.status===k?'selected':'')+'>'+v+'</option>').join("")}</select>
             </label><button type="button" id="saveWorkStatus">Bearbeitungsstand speichern</button></div>
           </div>`;
-        $("saveEditorialContent").addEventListener("click",saveEditorialContent);
-        $("convertSubmissionToArticle").addEventListener("click",convertSubmissionToArticle);
+        if(item.submission_type === "contact") {
+          $("saveEditorialContent")?.closest(".work-item")?.remove();
+        } else {
+          $("saveEditorialContent")?.addEventListener("click",saveEditorialContent);
+          $("convertSubmissionToArticle")?.addEventListener("click",convertSubmissionToArticle);
+        }
         $("saveWorkNote").addEventListener("click",saveWorkNote);
         $("saveWorkStatus").addEventListener("click",saveWorkStatus);
       } catch(error) {
