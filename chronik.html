@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#35483d">
+  <meta name="description" content="Veröffentlichte Beiträge aus der digitalen Ortschronik Heimburg – Geschichte, Erinnerungen und Wissenswertes aus unserem Ort.">
+  <title>Online-Chronik – Heimburg erzählt</title>
+  <style>
+    :root{--green:#35483d;--green-light:#526b58;--cream:#f5f1e7;--paper:#fffdf7;--gold:#b28a50;--text:#30362f;--muted:#73766d;--border:#e6dfd0}
+    *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--text);font:16px/1.65 Georgia,"Times New Roman",serif}
+    a{color:var(--green)}.site-header{background:var(--green);color:white;box-shadow:0 3px 12px #0002}.topbar{text-align:center;padding:8px 16px;font:11px Arial,sans-serif;letter-spacing:1.5px}
+    header{max-width:1120px;margin:auto;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    .brand{font-size:23px;font-weight:bold}.brand small{display:block;font:12px Arial,sans-serif;opacity:.8}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font:14px Arial,sans-serif}nav a:hover{text-decoration:underline}
+    main{max-width:1120px;margin:0 auto;padding:44px 22px 70px}.intro{text-align:center;max-width:760px;margin:0 auto 34px}.eyebrow{color:var(--gold);font:12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}.intro h1{color:var(--green);font-size:clamp(32px,5vw,48px);line-height:1.15;margin:10px 0}.intro p{color:var(--muted);margin:0}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 24px}.toolbar input,.toolbar select{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font:15px Arial,sans-serif;color:var(--text);min-height:46px}.toolbar input{flex:1;min-width:220px}.toolbar select{min-width:190px}
+    .results-meta{font:13px Arial,sans-serif;color:var(--muted);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.article-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:22px;display:flex;flex-direction:column;min-height:230px;box-shadow:0 5px 20px #32321e0a}.article-card .meta{font:12px Arial,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}.article-card h2{font-size:22px;line-height:1.25;color:var(--green);margin:9px 0}.article-card .subtitle{font-size:15px;color:var(--muted);margin:0 0 12px}.article-card .excerpt{font-size:15px;margin:0 0 18px;white-space:pre-line}.read-more{margin-top:auto;align-self:flex-start;background:var(--green);color:white;padding:10px 15px;border-radius:6px;text-decoration:none;font:13px Arial,sans-serif}.read-more:hover{background:var(--green-light)}
+    .empty,.error{background:var(--paper);border:1px solid var(--border);padding:24px;border-radius:10px;text-align:center;color:var(--muted)}.error{color:#8e3028}
+    .detail{max-width:850px;margin:0 auto;background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:clamp(22px,5vw,48px)}.back{display:inline-block;margin-bottom:24px;text-decoration:none;font:14px Arial,sans-serif}.detail .meta{font:12px Arial,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.6px}.detail h1{color:var(--green);font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.detail .subtitle{font-size:19px;color:var(--muted);margin:0 0 24px}.detail .body{font-size:18px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.detail .body p{margin:0 0 1.2em}
+    footer{background:var(--green);color:#fff;text-align:center;padding:26px 18px;font:13px Arial,sans-serif}footer a{color:#fff}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){header{padding:14px 18px}.grid{grid-template-columns:1fr}main{padding:32px 16px 52px}nav{gap:12px}.toolbar select{flex:1}}
+  </style>
+</head>
+<body>
+  <div class="site-header"><div class="topbar">ORTSCHRONIK HEIMBURG</div><header>
+    <div class="brand">Heimburg erzählt<small>Die digitale Ortschronik von Heimburg</small></div>
+    <nav><a href="./index.html">Startseite</a><a href="./index.html#mitmachen">Mitmachen</a><a href="./index.html#projekt">Über das Archiv</a></nav>
+  </header></div>
+  <main>
+    <section class="intro"><div class="eyebrow">Geschichte bewahren · Erinnerungen teilen</div><h1>Die Online-Chronik</h1><p>Entdecken Sie veröffentlichte Geschichten, historische Ereignisse und Erinnerungen aus Heimburg. Die Beiträge werden von den Ortschronisten redaktionell zusammengestellt und nach Prüfung veröffentlicht.</p></section>
+    <div id="listView">
+      <div class="toolbar"><input id="searchInput" type="search" placeholder="Chronik durchsuchen …" aria-label="Chronik durchsuchen"><select id="categoryFilter" aria-label="Kategorie filtern"><option value="">Alle Kategorien</option></select></div>
+      <p class="results-meta" id="resultsMeta" aria-live="polite">Beiträge werden geladen …</p>
+      <div class="grid" id="articleGrid"><div class="empty">Die Chronik wird geladen …</div></div>
+    </div>
+    <article id="detailView" class="detail" hidden></article>
+  </main>
+  <footer><strong>Heimburg erzählt</strong><br>Die digitale Ortschronik der Ortschronisten Heimburg<br><a href="./index.html">Zur Startseite</a></footer>
+  <script type="module">
+    import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+    const db=createClient("https://zxeadmcgfwzycndvjnaj.supabase.co","sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI");
+    const $=id=>document.getElementById(id);
+    const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const excerpt=value=>{const s=String(value??"").trim();return s.length>190?s.slice(0,187).trim()+" …":s};
+    const dateLabel=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"long",year:"numeric"}).format(d)};
+    let articles=[];
+    function render(){
+      const term=$("searchInput").value.trim().toLocaleLowerCase("de");
+      const category=$("categoryFilter").value;
+      const filtered=articles.filter(a=>(!category||a.category===category)&&(!term||[a.title,a.subtitle,a.article_text,a.category,a.historical_date,a.location].some(v=>String(v||"").toLocaleLowerCase("de").includes(term))));
+      $("resultsMeta").textContent=filtered.length+" "+(filtered.length===1?"Beitrag":"Beiträge")+" gefunden";
+      $("articleGrid").innerHTML=filtered.length?filtered.map(a=>'<article class="article-card"><div class="meta">'+[a.category,a.historical_date].filter(Boolean).map(esc).join(" · ")+'</div><h2>'+esc(a.title)+'</h2>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+'<p class="excerpt">'+esc(excerpt(a.article_text))+'</p><a class="read-more" href="./chronik.html?id='+encodeURIComponent(a.id)+'">Beitrag lesen</a></article>').join(""):'<div class="empty">Keine passenden Beiträge gefunden.</div>';
+    }
+    function renderDetail(a){
+      $("listView").hidden=true;$("detailView").hidden=false;
+      document.title=a.title+" – Heimburg erzählt";
+      $("detailView").innerHTML='<a class="back" href="./chronik.html">← Zurück zur Übersicht</a><div class="meta">'+[a.category,a.historical_date,a.location].filter(Boolean).map(esc).join(" · ")+'</div><h1>'+esc(a.title)+'</h1>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+'<div class="body">'+esc(a.article_text)+'</div><p style="font:12px Arial,sans-serif;color:var(--muted);margin-top:32px">Veröffentlicht'+(a.published_at?" am "+esc(dateLabel(a.published_at)):"")+' · Heimburg erzählt</p>';
+    }
+    async function init(){
+      const params=new URLSearchParams(location.search);const requestedId=params.get("id");
+      try{
+        const {data,error}=await db.from("chronicle_articles").select("id,title,subtitle,article_text,category,historical_date,location,published_at").eq("status","published").eq("release_confirmed",true).not("published_at","is",null).lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(500);
+        if(error)throw error;articles=data||[];
+        if(requestedId){const article=articles.find(a=>a.id===requestedId);if(article){renderDetail(article);return;}$("listView").innerHTML='<div class="error">Dieser Beitrag ist nicht verfügbar oder wurde nicht veröffentlicht.</div>';return;}
+        const categories=[...new Set(articles.map(a=>a.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"de"));
+        $("categoryFilter").innerHTML='<option value="">Alle Kategorien</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+        $("searchInput").addEventListener("input",render);$("categoryFilter").addEventListener("change",render);render();
+      }catch(error){console.error("Online-Chronik:",error);$("resultsMeta").textContent="Die Beiträge konnten nicht geladen werden.";$("articleGrid").innerHTML='<div class="error">Die Online-Chronik ist momentan nicht erreichbar. Bitte versuchen Sie es später erneut.</div>';}
+    }
+    init();
+  </script>
+</body>
+</html>
