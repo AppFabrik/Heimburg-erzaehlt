@@ -958,13 +958,6 @@
         if(historyError) console.warn("Statushistorie:",historyError);
         showWorkNotice("Der Vorgang wurde Ihnen zugewiesen.","success");
         await refreshWorkLists();
-        renderDesignPreview();
-        document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{selectedChronicleDesign=el.dataset.design;renderDesignPreview();}));
-        $("saveDesignDraft").addEventListener("click",saveDesignProposal);
-        await loadDesignProposals();
-        await initializeChronistChat();
-        await initializeChronistChat();
-        await refreshArticles();
       } catch(error) {
         showWorkNotice(error.message||"Der Vorgang konnte nicht übernommen werden.","error");
         button.disabled=false;button.textContent="Vorgang übernehmen";
