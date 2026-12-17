@@ -604,19 +604,19 @@
         <div class="metrics">
           <article class="metric">
             <div class="metric-icon">📂</div>
-            <div class="metric-number">–</div>
+            <div class="metric-number" id="metricMyProjects">–</div>
             <div class="metric-label">Meine Projekte</div>
           </article>
 
           <article class="metric">
             <div class="metric-icon">✍️</div>
-            <div class="metric-number">–</div>
+            <div class="metric-number" id="metricInProgress">–</div>
             <div class="metric-label">In Bearbeitung</div>
           </article>
 
           <article class="metric">
             <div class="metric-icon">📤</div>
-            <div class="metric-number">–</div>
+            <div class="metric-number" id="metricReady">–</div>
             <div class="metric-label">Zur Übergabe bereit</div>
           </article>
         </div>
@@ -657,7 +657,7 @@
               Projekte mit anderen Chronisten teilen, übergeben
               und gemeinsam bis zur Fertigstellung bearbeiten.
             </p>
-            <span class="coming">Im Aufbau</span>
+            <a class="button" href="#teamWork">Teamübersicht öffnen</a>
           </article>
 
           <article class="workspace-card">
@@ -687,7 +687,7 @@
               Chronikbeiträge zusammenstellen, gestalten,
               speichern und als PDF ausgeben.
             </p>
-            <span class="coming">Späterer Ausbau</span>
+            <a class="button" href="#printWorkshop">Druckwerkstatt öffnen</a>
           </article>
 
         </div>
@@ -919,6 +919,9 @@
       $("teamWorkCount").textContent = team.length + " Vorgänge im Team";
       $("teamWorkList").innerHTML = team.length ? team.map(item=>workCard(item,false)).join("") :
         '<div class="work-empty">Derzeit bearbeitet niemand einen Vorgang.</div>';
+      $("metricMyProjects").textContent=mine.length;
+      $("metricInProgress").textContent=mine.filter(item=>!["completed","rejected","deleted"].includes(item.status)).length;
+      $("metricReady").textContent=mine.filter(item=>["completed"].includes(item.status)).length;
       document.querySelectorAll("[data-open-work]").forEach(b=>b.addEventListener("click",()=>openWorkDetail(b.dataset.openWork)));
       document.querySelectorAll("[data-claim-work]").forEach(b=>b.addEventListener("click",()=>claimWork(b.dataset.claimWork,b)));
       document.querySelectorAll("[data-release-work]").forEach(b=>b.addEventListener("click",()=>releaseWork(b.dataset.releaseWork,b)));
