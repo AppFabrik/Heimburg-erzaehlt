@@ -342,7 +342,7 @@
     .tag.new{background:#e8f0e8}.tag.mine{background:#e7edf4}.tag.done{background:#eeeae0}
     .detail-fields{display:grid;gap:12px;margin-top:15px}
     .detail-fields label{display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:bold}
-    .detail-fields textarea{min-height:110px;resize:vertical;line-height:1.5}
+    .detail-fields textarea{min-height:110px;resize:vertical;line-height:1.5}.detail-fields input{width:100%;min-width:0}.work-item label{display:grid;gap:6px;margin:12px 0;color:var(--muted);font-size:12px;font-weight:bold}.work-item label input,.work-item label textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;font:14px Arial,sans-serif;color:var(--text);background:#fffdf7}.work-item label textarea{min-height:150px;resize:vertical;line-height:1.5}
     .note-item{padding:12px;border-left:3px solid var(--gold);background:#f7f4ec;margin:8px 0;font-size:13px;line-height:1.5}
     .note-item small{display:block;color:var(--muted);margin-top:5px}
     .work-empty{padding:28px;text-align:center;color:var(--muted);background:#faf8f2;border-radius:8px}
@@ -1016,10 +1016,27 @@
         $("workDetailBody").innerHTML=`
           <div class="work-meta">${safeText(workType(item.submission_type))} · ${safeText(statusLabels[item.status]||item.status)} · Eingang ${safeText(workDate(item.submitted_at||item.created_at))}</div>
           <div class="detail-fields">
-            <div><strong>Beschreibung / Erinnerung</strong><p style="white-space:pre-wrap;line-height:1.6">${safeText(item.story||"Keine Beschreibung vorhanden.")}</p></div>
-            <div><strong>Zeitraum</strong><p>${safeText(item.year_from||"—")} bis ${safeText(item.year_to||item.year_from||"—")}</p></div>
-            <div><strong>Abgebildete Personen</strong><p>${safeText(item.depicted_persons||"Keine Angaben")}</p></div>
-            <div><strong>Herkunft / Bildnachweis</strong><p>${safeText(item.image_provenance||"Keine Angaben")}</p></div>
+            <div class="work-item">
+              <strong>Ursprüngliche Einsendung (unverändert)</strong>
+              <p><b>${safeText(item.title||"Ohne Titel")}</b></p>
+              <p style="white-space:pre-wrap;line-height:1.6">${safeText(item.story||"Kein Text eingereicht.")}</p>
+              <div class="work-meta">Originalangaben bleiben als Nachweis erhalten. Die redaktionelle Fassung wird separat gespeichert.</div>
+            </div>
+            <div class="work-item">
+              <strong>Redaktionelle Bearbeitung</strong>
+              <p class="work-meta">Hier können Sie den Beitrag korrigieren, umformulieren und ergänzen. Auch bei einer reinen Bildeinsendung können Sie Titel und Beschreibung neu verfassen.</p>
+              <label>Titel<input id="editorialTitle" maxlength="240" value="${safeText(item.editorial_title??item.title??"")}" placeholder="Titel für diesen Beitrag"></label>
+              <label>Beschreibung / Chroniktext<textarea id="editorialStory" style="min-height:220px" placeholder="Beschreiben Sie das Bild oder überarbeiten Sie den eingereichten Text …">${safeText(item.editorial_story??item.story??"")}</textarea></label>
+              <label>Kategorie<input id="editorialCategory" maxlength="160" value="${safeText(item.editorial_category??item.category??"")}" placeholder="z. B. Ortsgeschichte, Schule, Vereine"></label>
+              <div class="work-toolbar">
+                <label>Jahr von<input id="editorialYearFrom" type="number" min="1000" max="2100" value="${safeText(item.editorial_year_from??item.year_from??"")}"></label>
+                <label>Jahr bis<input id="editorialYearTo" type="number" min="1000" max="2100" value="${safeText(item.editorial_year_to??item.year_to??"")}"></label>
+              </div>
+              <label>Abgebildete Personen<input id="editorialPersons" maxlength="2000" value="${safeText(item.editorial_depicted_persons??item.depicted_persons??"")}"></label>
+              <label>Herkunft / Bildnachweis<input id="editorialProvenance" maxlength="2000" value="${safeText(item.editorial_image_provenance??item.image_provenance??"")}"></label>
+              <button type="button" id="saveEditorialContent">Redaktionelle Fassung speichern</button>
+              <div id="editorialSaveNotice" class="notice"></div>
+            </div>
             <div><strong>Medien</strong><div class="media-preview">${mediaHtml.join("")||"Keine Medien angehängt."}</div></div>
             <div><strong>Kontaktangaben</strong><p>${contactResult.error ? "Kontaktdaten sind für diesen Vorgang nicht freigegeben oder nicht verfügbar." : safeText(contactResult.data ? [contactResult.data.full_name,contactResult.data.email,contactResult.data.phone].filter(Boolean).join(" · ") : "Keine Kontaktdaten hinterlegt.")}</p></div>
             <div><strong>Interne Notizen</strong>
@@ -1031,11 +1048,45 @@
               <select id="workStatus">${Object.entries(statusLabels).filter(([k])=>k!=="deleted").map(([k,v])=>'<option value="'+k+'" '+(item.status===k?'selected':'')+'>'+v+'</option>').join("")}</select>
             </label><button type="button" id="saveWorkStatus">Bearbeitungsstand speichern</button></div>
           </div>`;
+        $("saveEditorialContent").addEventListener("click",saveEditorialContent);
         $("saveWorkNote").addEventListener("click",saveWorkNote);
         $("saveWorkStatus").addEventListener("click",saveWorkStatus);
       } catch(error) {
         $("workDetailBody").innerHTML='<div class="work-empty">Der Vorgang konnte nicht vollständig geladen werden: '+safeText(error.message)+'</div>';
       }
+    }
+
+    async function saveEditorialContent(){
+      if(!activeWorkItem)return;
+      const button=$("saveEditorialContent");
+      const yearFrom=$("editorialYearFrom").value.trim();
+      const yearTo=$("editorialYearTo").value.trim();
+      if(yearFrom && (!/^\\d{4}$/.test(yearFrom) || Number(yearFrom)<1000 || Number(yearFrom)>2100)){showWorkNotice("Bitte prüfen Sie das Jahr von.","error");return;}
+      if(yearTo && (!/^\\d{4}$/.test(yearTo) || Number(yearTo)<1000 || Number(yearTo)>2100)){showWorkNotice("Bitte prüfen Sie das Jahr bis.","error");return;}
+      if(yearFrom && yearTo && Number(yearTo)<Number(yearFrom)){showWorkNotice("Das Endjahr darf nicht vor dem Anfangsjahr liegen.","error");return;}
+      button.disabled=true;
+      const patch={
+        editorial_title:$("editorialTitle").value.trim()||activeWorkItem.title,
+        editorial_story:$("editorialStory").value.trim(),
+        editorial_category:$("editorialCategory").value.trim()||activeWorkItem.category,
+        editorial_year_from:yearFrom?Number(yearFrom):null,
+        editorial_year_to:yearTo?Number(yearTo):null,
+        editorial_depicted_persons:$("editorialPersons").value.trim()||null,
+        editorial_image_provenance:$("editorialProvenance").value.trim()||null,
+        editorial_updated_by:currentUser.id,
+        editorial_updated_at:new Date().toISOString(),
+        updated_at:new Date().toISOString()
+      };
+      try{
+        const {data,error}=await supabase.from("submissions").update(patch).eq("id",activeWorkItem.id).select("id").single();
+        if(error)throw error;
+        Object.assign(activeWorkItem,patch);
+        const local=allWorkItems.find(x=>x.id===activeWorkItem.id);if(local)Object.assign(local,patch);
+        showWorkNotice("Die redaktionelle Fassung wurde gespeichert. Die ursprüngliche Einsendung bleibt unverändert.","success");
+        await openWorkDetail(activeWorkItem.id);
+      }catch(error){
+        showWorkNotice("Die redaktionelle Fassung konnte nicht gespeichert werden: "+error.message,"error");
+      }finally{button.disabled=false;}
     }
 
     async function saveWorkNote() {
