@@ -792,7 +792,7 @@
       <div class="chat-online" id="chronistChatOnline">Online-Status wird geladen …</div>
       <div id="chronistChatMessages"><div class="work-empty">Nachrichten werden geladen …</div></div>
       <div id="chronistChatStatus"></div>
-      <div style="padding:8px 12px"><button type="button" class="button-light" id="chronistEnablePush">Push-Benachrichtigungen aktivieren</button><small id="chronistPushStatus" style="display:block;margin-top:5px"></small></div>
+      <div style="padding:8px 12px"><button type="button" class="button-light" id="chronistEnablePush">Push-Benachrichtigungen aktivieren</button><small id="chronistPushStatus" style="display:block;margin-top:5px"></small><button type="button" class="button-light" id="chronistDisablePush" style="margin-top:6px">Auf diesem Gerät ausschalten</button></div>
       <form class="chat-compose" id="chronistChatForm"><input id="chronistChatInput" maxlength="3000" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"><button type="submit">Senden</button></form>
     </section>
 
@@ -1638,6 +1638,20 @@
       }catch(error){status.textContent="Push konnte nicht aktiviert werden: "+error.message;}
       finally{button.disabled=false;}
     }
+    async function disableHeimburgPush(statusId){
+      const status=$(statusId);
+      try{
+        const registration=await navigator.serviceWorker.getRegistration("./");
+        const subscription=await registration?.pushManager.getSubscription();
+        if(subscription){
+          const endpoint=subscription.endpoint;
+          await subscription.unsubscribe();
+          const {error}=await supabase.from("chronist_push_subscriptions").delete().eq("user_id",currentUser.id).eq("endpoint",endpoint);
+          if(error)throw error;
+        }
+        status.textContent="Push-Benachrichtigungen sind auf diesem Gerät ausgeschaltet.";
+      }catch(error){status.textContent="Push konnte nicht ausgeschaltet werden: "+error.message;}
+    }
     async function notifyChronistChatPush(messageId){
       try{
         const {data,error}=await supabase.functions.invoke("send-chat-push",{body:{message_id:messageId}});
@@ -1665,6 +1679,7 @@
     async function initializeChronistChat(){
       if(chronistChatInitializing||chronistChatInitialized)return;
       $("chronistEnablePush").addEventListener("click",()=>enableHeimburgPush("chronistEnablePush","chronistPushStatus"));
+      $("chronistDisablePush").addEventListener("click",()=>disableHeimburgPush("chronistPushStatus"));
       chronistChatInitializing=true;
       $("chronistChatToggle").classList.remove("hidden");
       $("chronistChatToggle").addEventListener("click",async()=>{
