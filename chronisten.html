@@ -878,16 +878,18 @@
       const isMine = assigned === currentUser.id;
       const assignment = !assigned ? '<span class="tag new">Noch nicht übernommen</span>' :
         (isMine ? '<span class="tag mine">Von Ihnen übernommen</span>' : '<span class="tag">Bereits übernommen</span>');
-      const preview = (item.story || "").slice(0,230);
+      const displayTitle=item.editorial_title||item.title;
+      const displayStory=item.editorial_story??item.story??"";
+      const preview = displayStory.slice(0,230);
       return `
         <article class="work-item">
           <div class="work-item-top">
-            <div><h3>Vorgang #${safeText(item.case_number)} · ${safeText(item.title || "Ohne Titel")}</h3>
-              <div class="work-meta">${safeText(workType(item.submission_type))} · ${safeText(item.category || "Ohne Kategorie")} · Eingang: ${safeText(workDate(item.submitted_at || item.created_at))}</div>
+            <div><h3>Vorgang #${safeText(item.case_number)} · ${safeText(displayTitle || "Ohne Titel")}</h3>
+              <div class="work-meta">${safeText(workType(item.submission_type))} · ${safeText(item.editorial_category||item.category||"Ohne Kategorie")} · Eingang: ${safeText(workDate(item.submitted_at || item.created_at))}</div>
             </div>
             <div>${assignment} <span class="tag">${safeText(statusLabels[item.status] || item.status)}</span></div>
           </div>
-          ${preview ? `<p>${safeText(preview)}${item.story.length>230?" …":""}</p>` : ""}
+          ${preview ? `<p>${safeText(preview)}${displayStory.length>230?" …":""}</p>` : '<p class="work-meta">Noch kein Beschreibungstext vorhanden.</p>'}
           <div class="work-actions">
             <button type="button" data-open-work="${safeText(item.id)}" class="button-light">Vorgang ansehen</button>
             ${!assigned ? `<button type="button" data-claim-work="${safeText(item.id)}">Vorgang übernehmen</button>` : ""}
