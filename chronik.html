@@ -62,10 +62,10 @@
     <section class="participate" id="mitgestalten">
       <div class="eyebrow">Mitmachen und Geschichte bewahren</div>
       <h2>Heimburgs Chronik mitgestalten</h2>
-      <p>Alte Fotos, Dokumente, persönliche Erinnerungen oder Geschichten aus Heimburg – helfen Sie mit, unsere Ortsgeschichte für kommende Generationen zu bewahren. Sie können alles gemeinsam in einer Einsendung übermitteln.</p>
+      <p>Alte Fotos, PDF-Dokumente, persönliche Erinnerungen oder Geschichten aus Heimburg – helfen Sie mit, unsere Ortsgeschichte für kommende Generationen zu bewahren. Sie können alles gemeinsam in einer Einsendung übermitteln.</p>
       <div class="action-card">
         <h3>Beiträge für unsere Chronik einreichen</h3>
-        <p>Fotos, Dokumente und Geschichten können in einem einzigen Formular eingereicht werden. Bilder sind optional; mehrere Bilder können gemeinsam hochgeladen werden.</p>
+        <p>Fotos, PDF-Dokumente und Geschichten können in einem einzigen Formular eingereicht werden. Dateien sind optional; mehrere Bilder und PDF-Dokumente können gemeinsam hochgeladen werden.</p>
         <button class="action-button" type="button" id="toggleContribution">Beitrag einreichen</button>
       </div>
       <form class="public-form" id="contributionForm" enctype="multipart/form-data">
@@ -76,8 +76,8 @@
           <div class="field"><label for="c_year_from">Zeitraum – von (Jahr)</label><input id="c_year_from" name="year_from" type="number" min="1000" max="2100"></div>
           <div class="field"><label for="c_year_to">Zeitraum – bis (Jahr)</label><input id="c_year_to" name="year_to" type="number" min="1000" max="2100"></div>
           <div class="field"><label for="c_persons">Abgebildete Personen (optional)</label><input id="c_persons" name="depicted_persons" maxlength="1000"></div>
-          <div class="field full"><label for="c_photos">Fotos / Dokumentabbildungen (optional)</label><input id="c_photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple><small>Bis zu 10 Dateien: Fotos als JPG, PNG oder WEBP sowie Dokumente als PDF. Maximal 25 MB je Datei und 100 MB insgesamt.</small></div>
-          <div class="field full"><label for="c_provenance">Herkunft der Bilder / Rechtehinweis (optional)</label><textarea id="c_provenance" name="image_provenance" maxlength="5000" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie?"></textarea></div>
+          <div class="field full"><label for="c_photos">Fotos und PDF-Dokumente (optional)</label><input id="c_photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple><small>Bis zu 10 Dateien: Fotos als JPG, PNG oder WEBP sowie Dokumente als PDF. Maximal 25 MB je Datei und 100 MB insgesamt.</small></div>
+          <div class="field full"><label for="c_provenance">Herkunft / Rechtehinweis zu Dateien (optional)</label><textarea id="c_provenance" name="image_provenance" maxlength="5000" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie?"></textarea></div>
           <div class="field"><label for="c_name">Ihr vollständiger Name *</label><input id="c_name" name="full_name" autocomplete="name" maxlength="200" required></div>
           <div class="field"><label for="c_email">Ihre E-Mail-Adresse *</label><input id="c_email" name="email" type="email" autocomplete="email" maxlength="320" required></div>
           <div class="field"><label for="c_phone">Telefonnummer (optional)</label><input id="c_phone" name="phone" type="tel" autocomplete="tel" maxlength="50"></div>
