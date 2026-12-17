@@ -743,6 +743,15 @@
             <label>Historische Zeitangabe<input id="articleDate" type="text" maxlength="120" placeholder="z. B. um 1920 oder 1950–1960"></label>
             <label>Ort / Bezug<input id="articleLocation" type="text" maxlength="180" placeholder="z. B. Heimburg"></label>
             <label>Beitragstext<textarea id="articleText" style="min-height:260px" required placeholder="Schreiben Sie hier den Chronikbeitrag …"></textarea></label>
+            <div class="work-item" id="articleMediaEditor" style="margin-top:14px">
+              <strong>Bildmaterial des Chronikbeitrags</strong>
+              <p class="work-meta">Bilder können sortiert, beschriftet oder aus der ursprünglichen Bürger-Einsendung ergänzt werden. Entfernen löst nur die Verknüpfung zum Beitrag; das Original bleibt erhalten.</p>
+              <div id="articleMediaList"><div class="work-meta">Bitte zuerst einen bestehenden Beitrag öffnen oder den Entwurf speichern.</div></div>
+              <div id="articleSourceMediaWrap" class="hidden" style="margin-top:12px">
+                <label>Weiteres Originalbild hinzufügen<select id="articleSourceMediaSelect"><option value="">Bild auswählen …</option></select></label>
+                <button type="button" class="button-light" id="addArticleSourceMedia">Bild zum Beitrag hinzufügen</button>
+              </div>
+            </div>
             <div class="work-actions">
               <button type="button" id="saveArticleDraft">Entwurf speichern</button>
               <button type="button" id="submitArticleReview">Zur Prüfung einreichen</button>
@@ -1192,6 +1201,99 @@
 
     let allArticles = [];
     let activeArticleId = null;
+    let activeArticleSourceSubmissionId = null;
+    let activeArticleMedia = [];
+    let activeSourceMedia = [];
+
+    async function loadArticleMedia(articleId, sourceSubmissionId) {
+      const list=$("articleMediaList"), wrap=$("articleSourceMediaWrap"), select=$("articleSourceMediaSelect");
+      list.innerHTML='<div class="loading">Bildmaterial wird geladen …</div>';
+      wrap.classList.add("hidden"); select.innerHTML='<option value="">Bild auswählen …</option>';
+      const {data:links,error}=await supabase.from("chronicle_article_media")
+        .select("id,article_id,media_id,storage_path,caption,sort_order").eq("article_id",articleId).order("sort_order");
+      if(error) throw error;
+      activeArticleMedia=links||[];
+      let html=[];
+      for(let i=0;i<activeArticleMedia.length;i++){
+        const m=activeArticleMedia[i];
+        const {data:signed,error:signedError}=await supabase.storage.from("heimburg-private").createSignedUrl(m.storage_path,1800);
+        const image=signed?.signedUrl&&/^https:\/\//i.test(signed.signedUrl)
+          ?'<img src="'+safeText(signed.signedUrl)+'" alt="Chronikbild" style="width:112px;height:82px;object-fit:cover;border-radius:8px">'
+          :'<div class="work-meta">Vorschau nicht verfügbar</div>';
+        html.push('<div class="work-item" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0">'+image+
+          '<div style="flex:1;min-width:180px"><label>Bildunterschrift<input type="text" maxlength="500" data-media-caption="'+safeText(m.id)+'" value="'+safeText(m.caption||"")+'"></label>'+
+          '<div class="work-meta">Bild '+(i+1)+' von '+activeArticleMedia.length+'</div></div>'+
+          '<div class="work-actions"><button type="button" class="button-light" data-media-up="'+safeText(m.id)+'" '+(i===0?"disabled":"")+'>↑</button>'+
+          '<button type="button" class="button-light" data-media-down="'+safeText(m.id)+'" '+(i===activeArticleMedia.length-1?"disabled":"")+'>↓</button>'+
+          '<button type="button" class="button-light" data-media-save="'+safeText(m.id)+'">Text speichern</button>'+
+          '<button type="button" class="button-light" data-media-remove="'+safeText(m.id)+'">Vom Beitrag lösen</button></div></div>');
+      }
+      list.innerHTML=html.length?html.join(""):'<div class="work-empty">Noch keine Bilder mit diesem Beitrag verknüpft.</div>';
+      if(sourceSubmissionId){
+        const {data:source,error:sourceError}=await supabase.from("submission_media")
+          .select("id,original_filename,storage_path,mime_type,caption,sort_order")
+          .eq("submission_id",sourceSubmissionId).ilike("mime_type","image/%").order("sort_order");
+        if(sourceError) throw sourceError;
+        const linked=new Set(activeArticleMedia.map(m=>m.media_id));
+        activeSourceMedia=(source||[]).filter(m=>!linked.has(m.id));
+        if(activeSourceMedia.length){
+          select.innerHTML='<option value="">Bild auswählen …</option>'+activeSourceMedia.map(m=>'<option value="'+safeText(m.id)+'">'+safeText(m.original_filename||"Bild")+'</option>').join("");
+          wrap.classList.remove("hidden");
+        }
+      }
+    }
+
+    async function refreshArticleMedia(){
+      if(!activeArticleId)return;
+      try{await loadArticleMedia(activeArticleId,activeArticleSourceSubmissionId);}
+      catch(error){$("articleMediaList").innerHTML='<div class="work-empty">Bildmaterial konnte nicht geladen werden: '+safeText(error.message)+'</div>';}
+    }
+    async function mutateArticleMedia(action,id){
+      const item=activeArticleMedia.find(m=>m.id===id); if(!item)return;
+      try{
+        if(action==="save"){
+          const input=document.querySelector('[data-media-caption="'+CSS.escape(id)+'"]');
+          const {error}=await supabase.from("chronicle_article_media").update({caption:input.value.trim()||null}).eq("id",id).eq("article_id",activeArticleId);
+          if(error)throw error;
+        } else if(action==="remove"){
+          if(!confirm("Bild nur von diesem Chronikbeitrag lösen? Das Original bleibt erhalten."))return;
+          const {error}=await supabase.from("chronicle_article_media").delete().eq("id",id).eq("article_id",activeArticleId);
+          if(error)throw error;
+        } else {
+          const index=activeArticleMedia.findIndex(m=>m.id===id), next=index+(action==="up"?-1:1);
+          if(next<0||next>=activeArticleMedia.length)return;
+          const other=activeArticleMedia[next];
+          const {error}=await supabase.from("chronicle_article_media").update({sort_order:other.sort_order}).eq("id",item.id).eq("article_id",activeArticleId);
+          if(error)throw error;
+          const {error:swapError}=await supabase.from("chronicle_article_media").update({sort_order:item.sort_order}).eq("id",other.id).eq("article_id",activeArticleId);
+          if(swapError)throw swapError;
+        }
+        await refreshArticleMedia();
+      }catch(error){showWorkNotice("Bildänderung fehlgeschlagen: "+error.message,"error");}
+    }
+    $("articleMediaList").addEventListener("click",event=>{
+      const b=event.target.closest("button");if(!b)return;
+      if(b.dataset.mediaSave)mutateArticleMedia("save",b.dataset.mediaSave);
+      if(b.dataset.mediaRemove)mutateArticleMedia("remove",b.dataset.mediaRemove);
+      if(b.dataset.mediaUp)mutateArticleMedia("up",b.dataset.mediaUp);
+      if(b.dataset.mediaDown)mutateArticleMedia("down",b.dataset.mediaDown);
+    });
+    $("addArticleSourceMedia").addEventListener("click",async()=>{
+      const media=activeSourceMedia.find(m=>m.id===$("articleSourceMediaSelect").value);
+      if(!media||!activeArticleId)return;
+      const button=$("addArticleSourceMedia");button.disabled=true;
+      try{
+        const {error}=await supabase.from("chronicle_article_media").insert({
+          article_id:activeArticleId,media_id:media.id,storage_path:media.storage_path,
+          caption:media.caption||null,sort_order:activeArticleMedia.length?Math.max(...activeArticleMedia.map(m=>Number(m.sort_order)||0))+1:0
+        });
+        if(error)throw error;
+        await refreshArticleMedia();
+        showWorkNotice("Das Originalbild wurde mit dem Chronikbeitrag verknüpft. Die Einsendung bleibt unverändert.","success");
+      }catch(error){showWorkNotice("Bild konnte nicht hinzugefügt werden: "+error.message,"error");}
+      finally{button.disabled=false;}
+    });
+
 
     const articleStatusLabels = {
       draft: "Entwurf", in_review: "In redaktioneller Prüfung",
@@ -1269,6 +1371,8 @@
 
     function resetArticleForm() {
       activeArticleId=null;
+      activeArticleSourceSubmissionId=null; activeArticleMedia=[]; activeSourceMedia=[];
+      $("articleMediaList").innerHTML='<div class="work-meta">Bitte zuerst den Entwurf speichern.</div>'; $("articleSourceMediaWrap").classList.add("hidden");
       $("articleFormHeading").textContent="Neuer Chronikbeitrag";
       ["articleTitle","articleSubtitle","articleCategory","articleDate","articleLocation","articleText"].forEach(id=>$(id).value="");
       $("articleFormWrap").classList.remove("hidden");
@@ -1283,10 +1387,12 @@
         return;
       }
       const {data,error}=await supabase.from("chronicle_articles")
-        .select("id,title,subtitle,article_text,category,historical_date,location,status,author_id")
+        .select("id,title,subtitle,article_text,category,historical_date,location,status,author_id,source_submission_id")
         .eq("id",id).single();
       if(error) { showWorkNotice("Beitrag konnte nicht geöffnet werden: "+error.message,"error");return; }
       activeArticleId=data.id;
+      activeArticleSourceSubmissionId=data.source_submission_id||null;
+      await loadArticleMedia(activeArticleId,activeArticleSourceSubmissionId);
       $("articleFormHeading").textContent="Chronikbeitrag bearbeiten";
       $("articleTitle").value=data.title||"";
       $("articleSubtitle").value=data.subtitle||"";
@@ -1329,6 +1435,7 @@
           if(!result.error) activeArticleId=result.data.id;
         }
         if(result.error) throw result.error;
+        if(!activeArticleMedia.length) await loadArticleMedia(activeArticleId,activeArticleSourceSubmissionId);
         const {error:historyError}=await supabase.from("chronicle_article_history").insert({
           article_id:activeArticleId,actor_id:currentUser.id,
           event_type:allArticles.some(a=>a.id===activeArticleId)?"updated":(nextStatus==="in_review"?"submitted_for_review":"created"),
