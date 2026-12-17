@@ -1342,7 +1342,7 @@
       if(error){designNotice("Stimme konnte nicht gespeichert werden: "+error.message,"error");return;}
       const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
         supabase.from("chronicle_design_votes").select("voter_id,vote").eq("proposal_id",id),
-        supabase.from("profiles").select("id").eq("role","chronist").eq("account_status","active")
+        supabase.rpc("get_active_chronist_count")
       ]);
       if(voteError||peopleError){designNotice("Stimme gespeichert; Mehrheitsprüfung konnte nicht abgeschlossen werden.","error");return;}
       const yes=allVotes.filter(x=>x.vote==="yes").length;
@@ -1359,7 +1359,7 @@
       ]);
       if(voteError||peopleError){designNotice("Mehrheit konnte nicht geprüft werden.","error");return;}
       const yes=allVotes.filter(x=>x.vote==="yes").length;
-      const threshold=Math.floor(people.length/2)+1;
+      const threshold=Math.floor((people.data||0)/2)+1;
       if(yes<threshold){designNotice("Die erforderliche Mehrheit ist noch nicht erreicht.","error");return;}
       const {error}=await supabase.from("chronicle_design_proposals").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",id);
       if(error){designNotice("Ergebnis konnte nicht bestätigt werden: "+error.message,"error");return;}
