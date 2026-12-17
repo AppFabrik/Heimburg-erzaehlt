@@ -907,7 +907,7 @@
       const search = $("inboxSearch").value.trim().toLocaleLowerCase("de");
       const filtered = allWorkItems.filter(item => {
         if (type !== "all" && item.submission_type !== type) return false;
-        const haystack = [item.title,item.story,item.category,String(item.case_number)].join(" ").toLocaleLowerCase("de");
+        const haystack = [item.title,item.story,item.editorial_title,item.editorial_story,item.category,item.editorial_category,String(item.case_number)].join(" ").toLocaleLowerCase("de");
         return !search || haystack.includes(search);
       });
       const inbox = filtered.filter(item => !item.assigned_to && !["completed","rejected","deleted"].includes(item.status));
