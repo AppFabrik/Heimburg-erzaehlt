@@ -1249,6 +1249,14 @@
         currentProfile = profile;
         showDashboard();
         await refreshWorkLists();
+        renderDesignPreview();
+        document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{
+          selectedChronicleDesign=el.dataset.design;
+          renderDesignPreview();
+        }));
+        $("saveDesignDraft").addEventListener("click",saveDesignProposal);
+        await loadDesignProposals();
+        await initializeChronistChat();
 
       } catch (error) {
         console.error(
