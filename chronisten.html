@@ -600,7 +600,7 @@
               Neue Erinnerungen, Geschichten und Fotos sichten.
               Vorgänge übernehmen und die Bearbeitung beginnen.
             </p>
-            <span class="coming">Im Aufbau</span>
+            <a class="button" href="#centralInbox">Einsendungen öffnen</a>
           </article>
 
           <article class="workspace-card">
@@ -610,7 +610,7 @@
               Eigene Projekte und übernommene Themen persönlich
               bearbeiten, speichern und später fortsetzen.
             </p>
-            <span class="coming">Im Aufbau</span>
+            <a class="button" href="#myWork">Meine Vorgänge öffnen</a>
           </article>
 
           <article class="workspace-card">
@@ -673,6 +673,13 @@
         <div class="eyebrow">Persönliche Aufgaben</div>
         <div class="section-title"><h2>Meine übernommenen Vorgänge</h2><span id="myWorkCount">Wird geladen …</span></div>
         <div id="myWorkList" class="work-list"><div class="loading">Arbeitsbereich wird geladen …</div></div>
+      </section>
+
+      <section class="work-panel" id="teamWork">
+        <div class="eyebrow">Transparenz im Team</div>
+        <div class="section-title"><h2>Gemeinsamer Arbeitsbereich</h2><span id="teamWorkCount">Wird geladen …</span></div>
+        <p class="welcome">Hier sehen Sie alle Vorgänge, die bereits von einem Chronisten übernommen wurden. So bleibt sichtbar, woran im Team gearbeitet wird. Öffnen Sie einen Vorgang, um die verfügbaren Informationen einzusehen.</p>
+        <div id="teamWorkList" class="work-list"><div class="loading">Teamvorgänge werden geladen …</div></div>
       </section>
 
       <section class="work-panel hidden" id="workDetail">
@@ -810,6 +817,10 @@
         '<div class="work-empty">Derzeit liegen keine neuen, freien Einsendungen vor.</div>';
       $("myWorkList").innerHTML = mine.length ? mine.map(item=>workCard(item,true)).join("") :
         '<div class="work-empty">Sie haben noch keine Vorgänge übernommen.</div>';
+      const team = filtered.filter(item => item.assigned_to && !["completed","rejected","deleted"].includes(item.status));
+      $("teamWorkCount").textContent = team.length + " Vorgänge im Team";
+      $("teamWorkList").innerHTML = team.length ? team.map(item=>workCard(item,false)).join("") :
+        '<div class="work-empty">Derzeit bearbeitet niemand einen Vorgang.</div>';
       document.querySelectorAll("[data-open-work]").forEach(b=>b.addEventListener("click",()=>openWorkDetail(b.dataset.openWork)));
       document.querySelectorAll("[data-claim-work]").forEach(b=>b.addEventListener("click",()=>claimWork(b.dataset.claimWork,b)));
       document.querySelectorAll("[data-release-work]").forEach(b=>b.addEventListener("click",()=>releaseWork(b.dataset.releaseWork,b)));
@@ -829,6 +840,7 @@
         console.error("Chronisten-Einsendungen:",error);
         $("inboxList").innerHTML='<div class="work-empty">Die Einsendungen konnten nicht geladen werden: '+safeText(error.message)+'</div>';
         $("myWorkList").innerHTML='<div class="work-empty">Bitte prüfen Sie die Datenbankberechtigungen.</div>';
+        $("teamWorkList").innerHTML='<div class="work-empty">Die Teamübersicht ist derzeit nicht verfügbar.</div>';
       }
     }
 
