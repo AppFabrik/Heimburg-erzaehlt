@@ -17,14 +17,39 @@
     .results-meta{font:13px Arial,sans-serif;color:var(--muted);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.article-card{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:22px;display:flex;flex-direction:column;min-height:230px;box-shadow:0 5px 20px #32321e0a}.article-card .cover-link{display:block;margin:-22px -22px 18px}.article-card .cover-link img{width:100%;height:190px;object-fit:cover;border-radius:12px 12px 0 0;background:#e8e1d3}.detail-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0}.detail-gallery figure{margin:0}.detail-gallery img{width:100%;max-height:420px;object-fit:contain;background:#eee8dc;border-radius:8px}.detail-gallery figcaption{font:13px Arial,sans-serif;color:var(--muted);padding:6px 2px}.article-card .meta{font:12px Arial,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}.article-card h2{font-size:22px;line-height:1.25;color:var(--green);margin:9px 0}.article-card .subtitle{font-size:15px;color:var(--muted);margin:0 0 12px}.article-card .excerpt{font-size:15px;margin:0 0 18px;white-space:pre-line}.read-more{margin-top:auto;align-self:flex-start;background:var(--green);color:white;padding:10px 15px;border-radius:6px;text-decoration:none;font:13px Arial,sans-serif}.read-more:hover{background:var(--green-light)}
     .empty,.error{background:var(--paper);border:1px solid var(--border);padding:24px;border-radius:10px;text-align:center;color:var(--muted)}.error{color:#8e3028}
     .detail{max-width:850px;margin:0 auto;background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:clamp(22px,5vw,48px)}.back{display:inline-block;margin-bottom:24px;text-decoration:none;font:14px Arial,sans-serif}.detail .meta{font:12px Arial,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.6px}.detail h1{color:var(--green);font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.detail .subtitle{font-size:19px;color:var(--muted);margin:0 0 24px}.detail .body{font-size:18px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.detail .body p{margin:0 0 1.2em}
-    footer{background:var(--green);color:#fff;text-align:center;padding:26px 18px;font:13px Arial,sans-serif}footer a{color:#fff}
+
+    .participate{margin:54px auto 42px;max-width:920px;background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:clamp(22px,4vw,38px);box-shadow:0 5px 20px #32321e0a}
+    .participate h2,.contact-panel h2{color:var(--green);font-size:clamp(25px,4vw,32px);margin:5px 0 8px}
+    .participate p,.contact-panel p{color:var(--muted);margin:0 0 18px}
+    .action-card{background:#f5f1e7;border:1px solid var(--border);border-radius:10px;padding:20px;margin-top:18px}
+    .action-card h3{margin:0 0 6px;color:var(--green);font-size:21px}
+    .action-card p{margin:0 0 14px}
+    .action-button{display:inline-block;border:0;border-radius:7px;background:var(--green);color:white;padding:12px 18px;font:14px Arial,sans-serif;cursor:pointer}
+    .action-button:hover{background:var(--green-light)}
+    .public-form{display:none;margin-top:20px;border-top:1px solid var(--border);padding-top:22px}
+    .public-form.open{display:block}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .field{display:flex;flex-direction:column;gap:6px;font:14px Arial,sans-serif}
+    .field.full{grid-column:1/-1}
+    .field label,.consent label{font-weight:bold;color:var(--green)}
+    .field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:7px;background:#fff;padding:12px;font:15px Arial,sans-serif;color:var(--text);min-height:44px}
+    .field textarea{min-height:130px;resize:vertical}
+    .consent{margin:18px 0;padding:14px;border:1px solid var(--border);border-radius:8px;font:14px/1.5 Arial,sans-serif}
+    .consent label{display:flex;gap:10px;align-items:flex-start;font-weight:normal}
+    .consent input{margin-top:4px}
+    .form-status{display:none;margin:18px 0;padding:16px;border-radius:8px;font:15px/1.5 Arial,sans-serif}
+    .form-status.success{display:block;background:#e8f2e8;border:1px solid #b8d2b8;color:#245b34}
+    .form-status.error{display:block;background:#f8e9e6;border:1px solid #e4c0b9;color:#8e3028}
+    .contact-panel{margin:30px auto 0;max-width:920px;background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:clamp(22px,4vw,38px)}
+    @media(max-width:580px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+\n    footer{background:var(--green);color:#fff;text-align:center;padding:26px 18px;font:13px Arial,sans-serif}footer a{color:#fff}
     @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){header{padding:14px 18px}.grid{grid-template-columns:1fr}main{padding:32px 16px 52px}nav{gap:12px}.toolbar select{flex:1}}
   </style>
 </head>
 <body>
   <div class="site-header"><div class="topbar">ORTSCHRONIK HEIMBURG</div><header>
     <div class="brand">Heimburg erzählt<small>Die digitale Ortschronik von Heimburg</small></div>
-    <nav><a href="./index.html">Startseite</a><a href="./index.html#mitmachen">Mitmachen</a><a href="./index.html#projekt">Über das Archiv</a></nav>
+    <nav><a href="./index.html">Startseite</a><a href="#mitgestalten">Chronik mitgestalten</a><a href="#kontakt">Kontakt</a><a href="./index.html#projekt">Über das Archiv</a></nav>
   </header></div>
   <main>
     <section class="intro"><div class="eyebrow">Geschichte bewahren · Erinnerungen teilen</div><h1>Die Online-Chronik</h1><p>Entdecken Sie veröffentlichte Geschichten, historische Ereignisse und Erinnerungen aus Heimburg. Die Beiträge werden von den Ortschronisten redaktionell zusammengestellt und nach Prüfung veröffentlicht.</p></section>
@@ -33,7 +58,63 @@
       <p class="results-meta" id="resultsMeta" aria-live="polite">Beiträge werden geladen …</p>
       <div class="grid" id="articleGrid"><div class="empty">Die Chronik wird geladen …</div></div>
     </div>
-    <article id="detailView" class="detail" hidden></article>
+    <article id="detailView" class="detail" hidden></article>\n
+    <section class="participate" id="mitgestalten">
+      <div class="eyebrow">Mitmachen und Geschichte bewahren</div>
+      <h2>Heimburgs Chronik mitgestalten</h2>
+      <p>Alte Fotos, Dokumente, persönliche Erinnerungen oder Geschichten aus Heimburg – helfen Sie mit, unsere Ortsgeschichte für kommende Generationen zu bewahren. Sie können alles gemeinsam in einer Einsendung übermitteln.</p>
+      <div class="action-card">
+        <h3>Beiträge für unsere Chronik einreichen</h3>
+        <p>Fotos, Dokumente und Geschichten können in einem einzigen Formular eingereicht werden. Bilder sind optional; mehrere Bilder können gemeinsam hochgeladen werden.</p>
+        <button class="action-button" type="button" id="toggleContribution">Beitrag einreichen</button>
+      </div>
+      <form class="public-form" id="contributionForm" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="field full"><label for="c_title">Überschrift Ihrer Erinnerung *</label><input id="c_title" name="title" maxlength="180" required placeholder="z. B. Unser Schulweg in den 1960er-Jahren"></div>
+          <div class="field full"><label for="c_story">Ihre Geschichte / Beschreibung *</label><textarea id="c_story" name="story" required maxlength="20000" placeholder="Was möchten Sie über Heimburg erzählen?"></textarea></div>
+          <div class="field"><label for="c_category">Kategorie *</label><select id="c_category" name="category" required><option value="">Bitte auswählen</option><option>Alltag und Dorfleben</option><option>Familien und Personen</option><option>Gebäude und Orte</option><option>Arbeit und Handwerk</option><option>Vereine und Gemeinschaft</option><option>Schule und Kindheit</option><option>Feste und Ereignisse</option><option>Natur und Landschaft</option><option>Sonstiges</option></select></div>
+          <div class="field"><label for="c_year_from">Zeitraum – von (Jahr)</label><input id="c_year_from" name="year_from" type="number" min="1000" max="2100"></div>
+          <div class="field"><label for="c_year_to">Zeitraum – bis (Jahr)</label><input id="c_year_to" name="year_to" type="number" min="1000" max="2100"></div>
+          <div class="field"><label for="c_persons">Abgebildete Personen (optional)</label><input id="c_persons" name="depicted_persons" maxlength="1000"></div>
+          <div class="field full"><label for="c_photos">Fotos / Dokumentabbildungen (optional)</label><input id="c_photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Bis zu 10 Bilder, JPG, PNG oder WEBP; maximal 25 MB je Datei und 100 MB insgesamt.</small></div>
+          <div class="field full"><label for="c_provenance">Herkunft der Bilder / Rechtehinweis (optional)</label><textarea id="c_provenance" name="image_provenance" maxlength="5000" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie?"></textarea></div>
+          <div class="field"><label for="c_name">Ihr vollständiger Name *</label><input id="c_name" name="full_name" autocomplete="name" maxlength="200" required></div>
+          <div class="field"><label for="c_email">Ihre E-Mail-Adresse *</label><input id="c_email" name="email" type="email" autocomplete="email" maxlength="320" required></div>
+          <div class="field"><label for="c_phone">Telefonnummer (optional)</label><input id="c_phone" name="phone" type="tel" autocomplete="tel" maxlength="50"></div>
+          <div class="field"><label for="c_contact_mode">Umgang mit Ihren Kontaktdaten</label><select id="c_contact_mode" name="contact_mode"><option value="normal">Normale Einsendung</option><option value="confidential">Vertraulich – nur Administration</option></select></div>
+        </div>
+        <div class="consent"><label><input type="checkbox" name="contact_sharing_consent" value="true"><span>Ich bin einverstanden, dass meine Kontaktdaten den zuständigen Ortschronisten zur Bearbeitung zugänglich gemacht werden. Ohne Einwilligung bleiben sie der Administration vorbehalten.</span></label></div>
+        <div class="consent"><strong>Freiwillige Veröffentlichungsfreigaben</strong><p style="margin:6px 0 10px">Ohne Auswahl wird keine Veröffentlichung freigegeben.</p>
+          <label><input type="checkbox" name="publish_homepage" value="true"><span>Veröffentlichung auf der Homepage „Heimburg erzählt“</span></label>
+          <label><input type="checkbox" name="publish_social_media" value="true"><span>Veröffentlichung in sozialen Medien</span></label>
+          <label><input type="checkbox" name="use_in_printed_publications" value="true"><span>Verwendung in gedruckten Veröffentlichungen</span></label>
+          <label><input type="checkbox" name="use_at_exhibitions" value="true"><span>Verwendung bei Ausstellungen und Veranstaltungen</span></label>
+        </div>
+        <div class="consent"><label><input type="checkbox" name="website" value="filled" tabindex="-1" autocomplete="off" style="position:absolute;left:-10000px"><span>Bitte leer lassen</span></label></div>
+        <div class="form-status" id="contributionStatus" role="status" aria-live="polite"></div>
+        <button class="action-button" type="submit" id="contributionSubmit">Beitrag sicher übermitteln</button>
+      </form>
+    </section>
+    <section class="contact-panel" id="kontakt">
+      <div class="eyebrow">Fragen und Rückmeldungen</div>
+      <h2>Kontakt zu den Ortschronisten</h2>
+      <p>Sie haben eine Frage, einen Hinweis oder eine Rückmeldung zur Chronik? Schreiben Sie uns. Ihre Nachricht wird intern im Chronistenportal bearbeitet und nicht als E-Mail an einzelne Chronisten versendet.</p>
+      <button class="action-button" type="button" id="toggleContact">Nachricht schreiben</button>
+      <form class="public-form" id="contactForm" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="field full"><label for="m_subject">Betreff *</label><input id="m_subject" name="title" maxlength="180" required placeholder="Worum geht es?"></div>
+          <div class="field full"><label for="m_message">Ihre Nachricht *</label><textarea id="m_message" name="story" maxlength="20000" required placeholder="Wie können wir Ihnen weiterhelfen?"></textarea></div>
+          <div class="field"><label for="m_name">Ihr Name *</label><input id="m_name" name="full_name" maxlength="200" autocomplete="name" required></div>
+          <div class="field"><label for="m_email">Ihre E-Mail-Adresse *</label><input id="m_email" name="email" type="email" maxlength="320" autocomplete="email" required></div>
+          <div class="field"><label for="m_phone">Telefon (optional)</label><input id="m_phone" name="phone" type="tel" maxlength="50" autocomplete="tel"></div>
+        </div>
+        <div class="consent"><label><input type="checkbox" name="contact_sharing_consent" value="true" required><span>Ich bin damit einverstanden, dass meine Kontaktdaten den zuständigen Ortschronisten zur Beantwortung meiner Anfrage zugänglich gemacht werden.</span></label></div>
+        <div class="consent"><label><input type="checkbox" name="website" value="filled" tabindex="-1" autocomplete="off" style="position:absolute;left:-10000px"><span>Bitte leer lassen</span></label></div>
+        <div class="form-status" id="contactStatus" role="status" aria-live="polite"></div>
+        <button class="action-button" type="submit" id="contactSubmit">Nachricht sicher übermitteln</button>
+      </form>
+    </section>
+
   </main>
   <footer><strong>Heimburg erzählt</strong><br>Die digitale Ortschronik der Ortschronisten Heimburg<br><a href="./index.html">Zur Startseite</a></footer>
   <script type="module">
@@ -63,7 +144,40 @@
       const gallery=a.media?.length?'<div class="detail-gallery">'+a.media.map(m=>'<figure><img src="'+esc(safeImageUrl(m.url))+'" alt="'+esc(m.caption||a.title)+'" loading="lazy">'+(m.caption?'<figcaption>'+esc(m.caption)+'</figcaption>':"")+'</figure>').join("")+'</div>':"";
       $("detailView").innerHTML='<a class="back" href="./chronik.html">← Zurück zur Übersicht</a><div class="meta">'+[a.category,a.historical_date,a.location].filter(Boolean).map(esc).join(" · ")+'</div><h1>'+esc(a.title)+'</h1>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+gallery+'<div class="body">'+esc(a.article_text)+'</div><p style="font:12px Arial,sans-serif;color:var(--muted);margin-top:32px">Veröffentlicht'+(a.published_at?" am "+esc(dateLabel(a.published_at)):"")+' · Heimburg erzählt</p>';
     }
-    async function init(){
+
+    const SUBMIT_URL="https://zxeadmcgfwzycndvjnaj.supabase.co/functions/v1/submit-entry";
+    const PUBLIC_KEY="sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI";
+    function bindToggle(buttonId,formId){$(buttonId).addEventListener("click",()=>{$(formId).classList.toggle("open");if($(formId).classList.contains("open"))$(formId).scrollIntoView({behavior:"smooth",block:"start"});});}
+    bindToggle("toggleContribution","contributionForm");bindToggle("toggleContact","contactForm");
+    async function sendPublicForm(form,type,statusId,buttonId){
+      const status=$(statusId),button=$(buttonId);status.className="form-status";status.textContent="";
+      const data=new FormData(form);data.set("submission_type",type);data.set("category",type==="contact"?"Kontaktanfrage":data.get("category")||"Beiträge aus der Chronik");
+      data.set("contact_mode",type==="contact"?"normal":data.get("contact_mode")||"normal");
+      data.set("year_from",type==="contact"?"":data.get("year_from")||"");data.set("year_to",type==="contact"?"":data.get("year_to")||"");
+      if(type==="contact"){data.set("archive_internal","true");}
+      const honeypot=form.querySelector('input[name="website"]');data.set("website",honeypot?.checked?"filled":"");
+      if(type==="contribution"){
+        const files=form.querySelector('input[name="photos"]').files;
+        if(files.length>10){status.className="form-status error";status.textContent="Es können höchstens 10 Bilder eingereicht werden.";return;}
+        let total=0;for(const f of files){total+=f.size;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>25*1024*1024){status.className="form-status error";status.textContent="Bitte verwenden Sie JPG, PNG oder WEBP bis maximal 25 MB je Bild.";return;}}
+        if(total>100*1024*1024){status.className="form-status error";status.textContent="Alle Bilder zusammen dürfen höchstens 100 MB groß sein.";return;}
+        const y1=data.get("year_from"),y2=data.get("year_to");if(y1&&y2&&Number(y1)>Number(y2)){status.className="form-status error";status.textContent="Das erste Jahr darf nicht nach dem letzten Jahr liegen.";return;}
+      }
+      button.disabled=true;button.textContent="Wird sicher übermittelt …";
+      try{
+        const response=await fetch(SUBMIT_URL,{method:"POST",headers:{"apikey":PUBLIC_KEY},body:data});
+        const payload=await response.json().catch(()=>({}));
+        if(!response.ok||payload.success!==true)throw new Error(payload.error||"Die Übermittlung ist momentan nicht möglich.");
+        status.className="form-status success";
+        status.innerHTML="<strong>Vielen Dank!</strong><br>"+esc(payload.message||"Ihre Nachricht ist erfolgreich eingegangen.")+"<br>Ihre Vorgangsnummer: <strong>"+esc(payload.case_number)+"</strong><br>Wir kümmern uns um Ihr Anliegen.";
+        form.reset();form.querySelectorAll("input[type=file]").forEach(input=>input.value="");
+        status.scrollIntoView({behavior:"smooth",block:"center"});
+      }catch(error){status.className="form-status error";status.textContent=error.message||"Die Übermittlung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.";}
+      finally{button.disabled=false;button.textContent=type==="contact"?"Nachricht sicher übermitteln":"Beitrag sicher übermitteln";}
+    }
+    $("contributionForm").addEventListener("submit",e=>{e.preventDefault();sendPublicForm(e.currentTarget,"contribution","contributionStatus","contributionSubmit");});
+    $("contactForm").addEventListener("submit",e=>{e.preventDefault();sendPublicForm(e.currentTarget,"contact","contactStatus","contactSubmit");});
+\n    async function init(){
       const params=new URLSearchParams(location.search);const requestedId=params.get("id");
       try{
         const response=await fetch(FEED_URL+(requestedId?"?id="+encodeURIComponent(requestedId):""),{method:"GET",headers:{"apikey":PUBLIC_KEY,"Accept":"application/json"}});
