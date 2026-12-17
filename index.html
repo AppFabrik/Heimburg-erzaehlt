@@ -481,6 +481,19 @@
       .dialog-content { padding: 0 12px 18px; }
       .dialog-content .section { padding-top: 28px; }
     }
+  
+    /* Freigegebene Gestaltung der Online-Chronik */
+    body[data-chronicle-design="heritage"]{font-family:Georgia,serif}
+    body[data-chronicle-design="gallery"]{font-family:Arial,sans-serif}
+    body[data-chronicle-design="gallery"] .hero{border-radius:4px}
+    body[data-chronicle-design="magazine"]{font-family:Georgia,serif}
+    body[data-chronicle-design="magazine"] .hero h1{letter-spacing:-.035em}
+    body[data-chronicle-design="magazine"] .section h2{border-left:4px solid var(--gold);padding-left:14px}
+    body[data-chronicle-design="modern"]{font-family:Arial,sans-serif}
+    body[data-chronicle-design="modern"] .hero,body[data-chronicle-design="modern"] .section{border-radius:4px;box-shadow:none}
+    body[data-chronicle-design="modern"] .button{border-radius:4px}
+    body[data-chronicle-design="modern"] h1,body[data-chronicle-design="modern"] h2{letter-spacing:-.025em}
+
   </style>
 </head>
 <body>
@@ -743,6 +756,7 @@
       try{
         const {data,error}=await publicHomepageClient.from("site_settings").select("settings").eq("id",1).maybeSingle();
         if(error)throw error;const s=data?.settings||{};
+        if(["heritage","gallery","magazine","modern"].includes(s.chronicle_design_key))document.body.dataset.chronicleDesign=s.chronicle_design_key;
         const setText=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.textContent=value;};
         setText(".topbar",s.topbar);setText(".brand-name",s.site_title);setText(".brand-subtitle",s.tagline);
         setText(".hero-label",s.hero_label);setText(".hero h1",s.hero_title);setText(".hero p",s.hero_text);setText(".hero .button",s.hero_button);
