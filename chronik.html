@@ -76,7 +76,7 @@
           <div class="field"><label for="c_year_from">Zeitraum – von (Jahr)</label><input id="c_year_from" name="year_from" type="number" min="1000" max="2100"></div>
           <div class="field"><label for="c_year_to">Zeitraum – bis (Jahr)</label><input id="c_year_to" name="year_to" type="number" min="1000" max="2100"></div>
           <div class="field"><label for="c_persons">Abgebildete Personen (optional)</label><input id="c_persons" name="depicted_persons" maxlength="1000"></div>
-          <div class="field full"><label for="c_photos">Fotos / Dokumentabbildungen (optional)</label><input id="c_photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>Bis zu 10 Bilder, JPG, PNG oder WEBP; maximal 25 MB je Datei und 100 MB insgesamt.</small></div>
+          <div class="field full"><label for="c_photos">Fotos / Dokumentabbildungen (optional)</label><input id="c_photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf" multiple><small>Bis zu 10 Dateien: Fotos als JPG, PNG oder WEBP sowie Dokumente als PDF. Maximal 25 MB je Datei und 100 MB insgesamt.</small></div>
           <div class="field full"><label for="c_provenance">Herkunft der Bilder / Rechtehinweis (optional)</label><textarea id="c_provenance" name="image_provenance" maxlength="5000" placeholder="Wer hat die Bilder aufgenommen? Woher stammen sie?"></textarea></div>
           <div class="field"><label for="c_name">Ihr vollständiger Name *</label><input id="c_name" name="full_name" autocomplete="name" maxlength="200" required></div>
           <div class="field"><label for="c_email">Ihre E-Mail-Adresse *</label><input id="c_email" name="email" type="email" autocomplete="email" maxlength="320" required></div>
@@ -158,9 +158,9 @@
       const honeypot=form.querySelector('input[name="website"]');data.set("website",honeypot?.value||"");
       if(type==="contribution"){
         const files=form.querySelector('input[name="photos"]').files;
-        if(files.length>10){status.className="form-status error";status.textContent="Es können höchstens 10 Bilder eingereicht werden.";return;}
-        let total=0;for(const f of files){total+=f.size;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>25*1024*1024){status.className="form-status error";status.textContent="Bitte verwenden Sie JPG, PNG oder WEBP bis maximal 25 MB je Bild.";return;}}
-        if(total>100*1024*1024){status.className="form-status error";status.textContent="Alle Bilder zusammen dürfen höchstens 100 MB groß sein.";return;}
+        if(files.length>10){status.className="form-status error";status.textContent="Es können höchstens 10 Dateien eingereicht werden.";return;}
+        let total=0;for(const f of files){total+=f.size;if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(f.type)||f.size>25*1024*1024){status.className="form-status error";status.textContent="Erlaubt sind JPG, PNG, WEBP und PDF bis maximal 25 MB je Datei.";return;}}
+        if(total>100*1024*1024){status.className="form-status error";status.textContent="Alle Dateien zusammen dürfen höchstens 100 MB groß sein.";return;}
         const y1=data.get("year_from"),y2=data.get("year_to");if(y1&&y2&&Number(y1)>Number(y2)){status.className="form-status error";status.textContent="Das erste Jahr darf nicht nach dem letzten Jahr liegen.";return;}
       }
       button.disabled=true;button.textContent="Wird sicher übermittelt …";
