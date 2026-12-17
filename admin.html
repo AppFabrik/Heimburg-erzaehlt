@@ -766,6 +766,21 @@
     .collaboration-setting-row p{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5;max-width:680px}
     .collaboration-setting-row label{display:flex;align-items:center;gap:9px;font-weight:bold;color:var(--green)}
 
+    /* Gemeinsamer Redaktionschat auch in der Administration */
+    #adminChatToggle{position:fixed;right:24px;bottom:22px;z-index:1001;width:62px;height:62px;border-radius:50%;font-size:25px;box-shadow:0 6px 22px rgba(0,0,0,.22)}
+    #adminChatPanel{position:fixed;right:24px;bottom:96px;z-index:1000;width:min(390px,calc(100vw - 28px));height:min(560px,calc(100vh - 125px));background:var(--paper);border:1px solid var(--border);border-radius:13px;box-shadow:0 12px 40px rgba(0,0,0,.2);display:flex;flex-direction:column;overflow:hidden}
+    #adminChatPanel.hidden{display:none}
+    .admin-chat-head{padding:15px 17px;background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .admin-chat-head strong{font:20px Georgia,serif}.admin-chat-head small{display:block;margin-top:4px;color:#e5e9e3;font-size:11px}
+    #adminChatOnline{padding:10px 14px;background:#f1eee5;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.6}
+    #adminChatMessages{flex:1;overflow:auto;padding:13px;background:#f8f6ef;display:flex;flex-direction:column;gap:9px}
+    .admin-chat-message{max-width:88%;padding:9px 11px;background:white;border:1px solid var(--border);border-radius:9px;align-self:flex-start;overflow-wrap:anywhere}
+    .admin-chat-message.mine{align-self:flex-end;background:#e8efe7;border-color:#d4e0d2}
+    .admin-chat-message small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.admin-chat-message p{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap}
+    .admin-chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);background:var(--paper)}
+    #adminChatInput{flex:1;min-width:0;min-height:42px;padding:10px;border:1px solid var(--border);border-radius:6px;font:14px Arial,sans-serif}
+    #adminChatStatus{padding:0 13px 9px;color:var(--muted);font-size:11px;background:var(--paper)}
+    @media(max-width:500px){#adminChatToggle{right:15px;bottom:15px}#adminChatPanel{right:10px;bottom:88px}}
   </style>
 </head>
 
@@ -1246,6 +1261,15 @@
 
     </main>
 
+    <button id="adminChatToggle" type="button" class="hidden" aria-label="Redaktionschat öffnen" title="Gemeinsamer Redaktionschat">💬</button>
+    <section id="adminChatPanel" class="hidden" aria-label="Gemeinsamer Redaktionschat">
+      <div class="admin-chat-head"><div><strong>Redaktionschat</strong><small>Gemeinsamer Gruppenraum der Chronisten</small></div><button id="adminChatClose" type="button" class="button-light" style="min-height:34px;padding:6px 10px">Schließen</button></div>
+      <div id="adminChatOnline">Online-Status wird geladen …</div>
+      <div id="adminChatMessages"><div class="loading">Nachrichten werden geladen …</div></div>
+      <div id="adminChatStatus"></div>
+      <form class="admin-chat-compose" id="adminChatForm"><input id="adminChatInput" maxlength="3000" autocomplete="off" placeholder="Nachricht schreiben …" aria-label="Nachricht"><button type="submit">Senden</button></form>
+    </section>
+
     <footer>
       <strong>Heimburg erzählt</strong>
       Das digitale Erinnerungsarchiv der Ortschronisten Heimburg
@@ -1436,6 +1460,37 @@
       showNotice("Einstellung wurde gespeichert. Die Freigabe privater Einzelchats ist damit verwaltet; die Einzelchat-Oberfläche wird in einem folgenden Umsetzungsschritt ergänzt.","success","collaborationSettingsNotice");
     }
 
+    let adminChatOpen=false, adminChatChannel=null, adminPresenceTimer=null;
+    function adminChatStatus(message,isError=false){const el=$("adminChatStatus");if(el){el.textContent=message||"";el.style.color=isError?"#9c4035":"#73766d";}}
+    async function loadAdminChatMessages(){
+      const {data,error}=await supabase.from("chronist_chat_messages").select("id,sender_id,sender_name,message,created_at").order("created_at",{ascending:true}).limit(100);
+      if(error){adminChatStatus("Nachrichten konnten nicht geladen werden: "+error.message,true);return;}
+      const host=$("adminChatMessages");host.innerHTML="";
+      if(!data?.length){host.innerHTML='<div class="work-empty">Noch keine Nachrichten im Gruppenchat.</div>';return;}
+      for(const item of data){const node=document.createElement("article");node.className="admin-chat-message"+(item.sender_id===currentUser.id?" mine":"");const meta=document.createElement("small");meta.textContent=(item.sender_id===currentUser.id?"Sie":item.sender_name)+" · "+new Date(item.created_at).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"});const body=document.createElement("p");body.textContent=item.message;node.append(meta,body);host.append(node);}
+      host.scrollTop=host.scrollHeight;
+    }
+    async function refreshAdminPresence(){
+      const {error}=await supabase.from("chronist_chat_presence").upsert({user_id:currentUser.id,display_name:currentProfile.display_name||"Administrator",last_seen_at:new Date().toISOString()},{onConflict:"user_id"});
+      if(error){adminChatStatus("Online-Status konnte nicht aktualisiert werden.",true);return;}
+      const {data}=await supabase.from("chronist_chat_presence").select("user_id,display_name,last_seen_at").gte("last_seen_at",new Date(Date.now()-90000).toISOString()).order("display_name");
+      const people=data||[];$("adminChatOnline").textContent=people.length+" gerade online: "+(people.map(p=>p.user_id===currentUser.id?"Sie":p.display_name).join(", ")||"noch niemand");
+    }
+    async function sendAdminChatMessage(event){
+      event.preventDefault();const input=$("adminChatInput"),message=input.value.trim();if(!message)return;input.disabled=true;
+      const {error}=await supabase.from("chronist_chat_messages").insert({sender_id:currentUser.id,sender_name:currentProfile.display_name||"Administrator",message});
+      input.disabled=false;if(error){adminChatStatus("Nachricht konnte nicht gesendet werden: "+error.message,true);return;}
+      input.value="";adminChatStatus("Nachricht gesendet.");await loadAdminChatMessages();
+    }
+    async function initializeAdminChat(){
+      $("adminChatToggle").classList.remove("hidden");
+      $("adminChatToggle").addEventListener("click",async()=>{adminChatOpen=!adminChatOpen;$("adminChatPanel").classList.toggle("hidden",!adminChatOpen);if(adminChatOpen){await loadAdminChatMessages();await refreshAdminPresence();$("adminChatInput").focus();}});
+      $("adminChatClose").addEventListener("click",()=>{adminChatOpen=false;$("adminChatPanel").classList.add("hidden");});
+      $("adminChatForm").addEventListener("submit",sendAdminChatMessage);
+      await refreshAdminPresence();adminPresenceTimer=window.setInterval(refreshAdminPresence,30000);
+      adminChatChannel=supabase.channel("chronist-chat-live-admin").on("postgres_changes",{event:"INSERT",schema:"public",table:"chronist_chat_messages"},()=>{if(adminChatOpen)loadAdminChatMessages();}).on("postgres_changes",{event:"*",schema:"public",table:"chronist_chat_presence"},()=>{if(adminChatOpen)refreshAdminPresence();}).subscribe();
+    }
+
     async function initializeDashboard() {
       showLoading();
 
@@ -1523,6 +1578,7 @@
           profile.display_name || user.email || "Administrator";
 
         showDashboard();
+        await initializeAdminChat();
         await loadMetrics();
 
       } catch (error) {
