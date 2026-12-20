@@ -42,8 +42,10 @@
     .form-status.error{display:block;background:#f8e9e6;border:1px solid #e4c0b9;color:#8e3028}
     .contact-panel{margin:30px auto 0;max-width:920px;background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:clamp(22px,4vw,38px)}
     @media(max-width:580px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
-\n    footer{background:var(--green);color:#fff;text-align:center;padding:26px 18px;font:13px Arial,sans-serif}footer a{color:#fff}
-    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){header{padding:14px 18px}.grid{grid-template-columns:1fr}main{padding:32px 16px 52px}nav{gap:12px}.toolbar select{flex:1}}
+
+    footer{background:var(--green);color:#fff;text-align:center;padding:26px 18px;font:13px Arial,sans-serif}footer a{color:#fff}
+    body.embed{background:transparent}body.embed .site-header,body.embed footer{display:none}body.embed main{width:100%;max-width:none;margin:0;padding:24px clamp(12px,2.2vw,34px) 36px}body.embed .participate,body.embed .contact-panel{max-width:none;margin-left:0;margin-right:0}body.embed .detail{max-width:none}body.embed .intro{max-width:1000px}body.embed .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){header{padding:14px 18px}.grid{grid-template-columns:1fr}main{padding:32px 16px 52px}nav{gap:12px}.toolbar select{flex:1}body.embed main{padding:18px 10px 28px}}
   </style>
 </head>
 <body>
@@ -58,7 +60,8 @@
       <p class="results-meta" id="resultsMeta" aria-live="polite">Beiträge werden geladen …</p>
       <div class="grid" id="articleGrid"><div class="empty">Die Chronik wird geladen …</div></div>
     </div>
-    <article id="detailView" class="detail" hidden></article>\n
+    <article id="detailView" class="detail" hidden></article>
+
     <section class="participate" id="mitgestalten">
       <div class="eyebrow">Mitmachen und Geschichte bewahren</div>
       <h2>Heimburgs Chronik mitgestalten</h2>
@@ -119,14 +122,17 @@
   <footer><strong>Heimburg erzählt</strong><br>Die digitale Ortschronik der Ortschronisten Heimburg<br><a href="./index.html">Zur Startseite</a></footer>
   <script type="module">
     import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
-    const db=createClient("https://zxeadmcgfwzycndvjnaj.supabase.co","sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI");
     const $=id=>document.getElementById(id);
+    const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
+    if(EMBED_MODE)document.body.classList.add("embed");
+    function reportEmbedHeight(){if(!EMBED_MODE||window.parent===window)return;const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);window.parent.postMessage({type:"heimburg-chronik-height",height:h},"*");}
+    if(EMBED_MODE){const ro=new ResizeObserver(()=>requestAnimationFrame(reportEmbedHeight));ro.observe(document.documentElement);window.addEventListener("load",reportEmbedHeight);window.addEventListener("resize",reportEmbedHeight);setTimeout(reportEmbedHeight,300);setTimeout(reportEmbedHeight,1000);}
     const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const excerpt=value=>{const s=String(value??"").trim();return s.length>190?s.slice(0,187).trim()+" …":s};
     const dateLabel=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"long",year:"numeric"}).format(d)};
     let articles=[];
     const FEED_URL="https://zxeadmcgfwzycndvjnaj.supabase.co/functions/v1/public-chronicle-feed";
-    const PUBLIC_KEY="sb_publishable_IC0QqJwgJIPdDQzxuNE_Fg_JCMzpqxI";
+
     const safeImageUrl=value=>{try{const u=new URL(String(value||""));return u.protocol==="https:"?u.href:"";}catch{return "";}};
     function render(){
       const term=$("searchInput").value.trim().toLocaleLowerCase("de");
@@ -134,15 +140,15 @@
       const filtered=articles.filter(a=>(!category||a.category===category)&&(!term||[a.title,a.subtitle,a.article_text,a.category,a.historical_date,a.location].some(v=>String(v||"").toLocaleLowerCase("de").includes(term))));
       $("resultsMeta").textContent=filtered.length+" "+(filtered.length===1?"Beitrag":"Beiträge")+" gefunden";
       $("articleGrid").innerHTML=filtered.length?filtered.map(a=>{
-        const cover=a.media?.[0]?.url?'<a class="cover-link" href="./chronik.html?id='+encodeURIComponent(a.id)+'"><img src="'+esc(safeImageUrl(a.media[0].url))+'" alt="'+esc(a.media[0].caption||a.title)+'" loading="lazy"></a>':"";
-        return '<article class="article-card">'+cover+'<div class="meta">'+[a.category,a.historical_date].filter(Boolean).map(esc).join(" · ")+'</div><h2>'+esc(a.title)+'</h2>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+'<p class="excerpt">'+esc(excerpt(a.article_text))+'</p><a class="read-more" href="./chronik.html?id='+encodeURIComponent(a.id)+'">Beitrag lesen</a></article>';
+        const cover=a.media?.[0]?.url?'<a class="cover-link" href="./chronik.html?id='+encodeURIComponent(a.id)+(EMBED_MODE?"&embed=1":"")+'"><img src="'+esc(safeImageUrl(a.media[0].url))+'" alt="'+esc(a.media[0].caption||a.title)+'" loading="lazy"></a>':"";
+        return '<article class="article-card">'+cover+'<div class="meta">'+[a.category,a.historical_date].filter(Boolean).map(esc).join(" · ")+'</div><h2>'+esc(a.title)+'</h2>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+'<p class="excerpt">'+esc(excerpt(a.article_text))+'</p><a class="read-more" href="./chronik.html?id='+encodeURIComponent(a.id)+(EMBED_MODE?"&embed=1":"")+'">Beitrag lesen</a></article>';
       }).join(""):'<div class="empty">Keine passenden Beiträge gefunden.</div>';
     }
     function renderDetail(a){
       $("listView").hidden=true;$("detailView").hidden=false;
       document.title=a.title+" – Heimburg erzählt";
       const gallery=a.media?.length?'<div class="detail-gallery">'+a.media.map(m=>'<figure><img src="'+esc(safeImageUrl(m.url))+'" alt="'+esc(m.caption||a.title)+'" loading="lazy">'+(m.caption?'<figcaption>'+esc(m.caption)+'</figcaption>':"")+'</figure>').join("")+'</div>':"";
-      $("detailView").innerHTML='<a class="back" href="./chronik.html">← Zurück zur Übersicht</a><div class="meta">'+[a.category,a.historical_date,a.location].filter(Boolean).map(esc).join(" · ")+'</div><h1>'+esc(a.title)+'</h1>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+gallery+'<div class="body">'+esc(a.article_text)+'</div><p style="font:12px Arial,sans-serif;color:var(--muted);margin-top:32px">Veröffentlicht'+(a.published_at?" am "+esc(dateLabel(a.published_at)):"")+' · Heimburg erzählt</p>';
+      $("detailView").innerHTML='<a class="back" href="./chronik.html'+(EMBED_MODE?"?embed=1":"")+'">← Zurück zur Übersicht</a><div class="meta">'+[a.category,a.historical_date,a.location].filter(Boolean).map(esc).join(" · ")+'</div><h1>'+esc(a.title)+'</h1>'+(a.subtitle?'<p class="subtitle">'+esc(a.subtitle)+'</p>':"")+gallery+'<div class="body">'+esc(a.article_text)+'</div><p style="font:12px Arial,sans-serif;color:var(--muted);margin-top:32px">Veröffentlicht'+(a.published_at?" am "+esc(dateLabel(a.published_at)):"")+' · Heimburg erzählt</p>';
     }
 
     const SUBMIT_URL="https://zxeadmcgfwzycndvjnaj.supabase.co/functions/v1/submit-entry";
@@ -177,7 +183,8 @@
     }
     $("contributionForm").addEventListener("submit",e=>{e.preventDefault();sendPublicForm(e.currentTarget,"contribution","contributionStatus","contributionSubmit");});
     $("contactForm").addEventListener("submit",e=>{e.preventDefault();sendPublicForm(e.currentTarget,"contact","contactStatus","contactSubmit");});
-\n    async function init(){
+
+    async function init(){
       const params=new URLSearchParams(location.search);const requestedId=params.get("id");
       try{
         const response=await fetch(FEED_URL+(requestedId?"?id="+encodeURIComponent(requestedId):""),{method:"GET",headers:{"apikey":PUBLIC_KEY,"Accept":"application/json"}});
