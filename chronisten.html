@@ -531,6 +531,15 @@
 
     body.portal-subview main>.welcome,body.portal-subview main>#dashboardNotice,body.portal-subview main>section:not(.portal-active){display:none!important}
     .portal-back{margin:0 0 18px}
+
+    .design-layout-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+    .design-layout-choice{border:1px solid var(--border);border-radius:9px;padding:13px;background:#fff;text-align:left;cursor:pointer;color:var(--text)}
+    .design-layout-choice.selected{outline:3px solid #6b856b;border-color:#6b856b;background:#f2f5ef}
+    .design-layout-choice strong{display:block;color:var(--green);font:17px Georgia,serif;margin-bottom:5px}
+    .design-layout-choice span{font-size:12px;color:var(--muted);line-height:1.4}
+    .design-preview{height:540px}
+    @media(max-width:850px){.design-layout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:580px){.design-layout-grid{grid-template-columns:1fr}.design-preview{height:460px}}
 </style>
 </head>
 
@@ -781,7 +790,15 @@
         <button type="button" class="design-choice" data-design="magazine"><strong>3 · Heimat-Magazin</strong><span>Redaktioneller Magazinaufbau mit Titelgeschichten und Archivrubriken.</span></button>
         <button type="button" class="design-choice" data-design="modern"><strong>4 · Klar & modern</strong><span>Reduziertes Layout, gut lesbare Inhalte und deutliche Navigation.</span></button>
       </div>
-      <iframe id="chronicleDesignPreview" class="design-preview" title="Live-Vorschau der ausgewählten Chronikgestaltung" sandbox=""></iframe>
+      <h3>Darstellungsform der Beiträge</h3>
+      <p class="design-intro">Hier wählen Sie die tatsächliche Anordnung der veröffentlichten Beiträge.</p>
+      <div class="design-layout-grid" id="designLayoutChoices">
+        <button type="button" class="design-layout-choice selected" data-layout="grid"><strong>Kartenraster</strong><span>Übersichtliche Kacheln in mehreren Spalten.</span></button>
+        <button type="button" class="design-layout-choice" data-layout="album"><strong>Fotoalbum</strong><span>Große Bildflächen mit Albumwirkung.</span></button>
+        <button type="button" class="design-layout-choice" data-layout="carousel"><strong>Karussell</strong><span>Beiträge horizontal durchblättern.</span></button>
+        <button type="button" class="design-layout-choice" data-layout="slider"><strong>Slider</strong><span>Ein hervorgehobener Beitrag mit Vor- und Zurück-Navigation.</span></button>
+      </div>
+      <iframe id="chronicleDesignPreview" class="design-preview" title="Live-Vorschau der ausgewählten Chronikgestaltung und Darstellungsform" sandbox=""></iframe>
       <div class="design-actions">
         <button type="button" id="saveChronicleDesign">Diese Gestaltung dauerhaft übernehmen</button>
       </div>
@@ -1539,7 +1556,7 @@
         await refreshWorkLists();
         await refreshArticles();
         await loadPrintWorkshop();
-        await loadChronicleDesign();
+        await loadChronicleDesign();\n        document.querySelectorAll(".design-layout-choice").forEach(el=>el.addEventListener("click",()=>{selectedChronicleLayout=el.dataset.layout;renderDesignPreview();}));
         document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{
           selectedChronicleDesign=el.dataset.design;
           renderDesignPreview();
@@ -1567,19 +1584,22 @@
       magazine:{name:"Heimat-Magazin",bg:"#f7f3ed",ink:"#292c29",accent:"#7b4637",surface:"#fffdf9",font:"Georgia,serif",layout:"magazine"},
       modern:{name:"Klar & modern",bg:"#f5f7f6",ink:"#202c2b",accent:"#27645c",surface:"#ffffff",font:"Arial,sans-serif",layout:"modern"}
     };
-    let selectedChronicleDesign="heritage";
+    let selectedChronicleDesign="heritage";\n    let selectedChronicleLayout="grid";
     function designDocument(key){
       const d=designCatalog[key]||designCatalog.heritage;
-      const isGallery=d.layout==="gallery",isMagazine=d.layout==="magazine",isModern=d.layout==="modern";
-      return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-      *{box-sizing:border-box}body{margin:0;background:${d.bg};color:${d.ink};font-family:${d.font}}header{padding:22px 6%;background:${d.accent};color:white}header small{letter-spacing:.13em;text-transform:uppercase;font:11px Arial}header h1{font-size:clamp(25px,4vw,42px);margin:9px 0 5px}nav{padding:12px 6%;background:${d.surface};font:12px Arial;color:${d.accent};display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #ddd}main{max-width:1100px;margin:28px auto;padding:0 22px}.hero{background:${d.surface};padding:25px;border-radius:${isModern?"4px":"12px"};display:grid;grid-template-columns:${isGallery?"1fr":"1.1fr .9fr"};gap:20px;align-items:center}.hero h2{font-size:clamp(22px,3vw,34px);margin:0 0 12px}.photo{min-height:180px;background:linear-gradient(135deg,#9b9b7c,#d7c8a9 48%,#64735e);border-radius:${isModern?"3px":"8px"};display:grid;place-items:center;color:white;font:13px Arial;text-shadow:0 1px 3px #333}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:18px}.card{background:${d.surface};padding:16px;border-radius:${isModern?"3px":"9px"};border:1px solid #ddd}.card b{color:${d.accent};display:block;margin-bottom:7px}.card p{font:13px/1.5 Arial;color:#555;margin:0}@media(max-width:600px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}</style>
-      <header><small>Stadt Blankenburg · Ortschronisten Heimburg</small><h1>Heimburg erzählt</h1><div>Seit 770 Jahren ein Stück Heimat.</div></header>
-      <nav>Startseite　 ·　 Geschichte　 ·　 Menschen　 ·　 Bilder　 ·　 Zeitzeugen　 ·　 Archiv</nav>
-      <main><section class="hero"><div><h2>${isMagazine?"Geschichten, die unseren Ort geprägt haben":"Heimatgeschichte entdecken und bewahren"}</h2><p>Erinnerungen, historische Aufnahmen und Geschichten aus Heimburg – gemeinsam gesammelt und erzählt.</p></div><div class="photo">Platzhalter für ein historisches Ortsmotiv</div></section>
-      <section class="cards"><article class="card"><b>Ortsgeschichte</b><p>Von den Anfängen bis in die Gegenwart.</p></article><article class="card"><b>Menschen & Erinnerungen</b><p>Persönliche Geschichten aus Heimburg.</p></article><article class="card"><b>Historische Bilder</b><p>Aufnahmen und Dokumente aus dem Ort.</p></article></section></main></html>`;
+      const layout=selectedChronicleLayout;
+      const items=[["1256 · Die Anfänge Heimburgs","Von der ersten urkundlichen Erwähnung bis zur Entwicklung des Ortes."],["Menschen und ihre Geschichten","Erinnerungen an Familien, Vereine und das tägliche Leben."],["Historische Ansichten","Alte Fotografien und Dokumente aus Heimburg."],["770 Jahre Heimat","Einblicke in Wandel, Tradition und Zusammenhalt."]];
+      const makeCard=(x,i)=>'<article class="card"><div class="photo">Historisches Bild '+(i+1)+'</div><div class="copy"><small>Heimburg · Geschichte</small><h2>'+x[0]+'</h2><p>'+x[1]+'</p><a>Beitrag lesen →</a></div></article>';
+      let content='';
+      if(layout==='album')content='<div class="album">'+items.map(makeCard).join('')+'</div>';
+      else if(layout==='carousel')content='<div class="carousel"><button id="prev">‹</button><div class="track" id="track">'+items.map(makeCard).join('')+'</div><button id="next">›</button></div>';
+      else if(layout==='slider')content='<div class="slider"><button id="prev">‹</button><div id="slide">'+makeCard(items[0],0)+'</div><button id="next">›</button></div><p id="slideCount">1 / '+items.length+'</p>';
+      else content='<div class="grid">'+items.map(makeCard).join('')+'</div>';
+      const css='*{box-sizing:border-box}body{margin:0;background:'+d.bg+';color:'+d.ink+';font-family:'+d.font+'}header{padding:18px 5%;background:'+d.accent+';color:white}header h1{margin:8px 0}nav{padding:12px 5%;background:'+d.surface+';color:'+d.accent+'}main{padding:18px 3%;max-width:1100px;margin:auto}.intro,.card{background:'+d.surface+';border:1px solid #ddd;border-radius:9px}.intro{padding:18px;margin-bottom:15px}.grid,.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{overflow:hidden}.photo{height:130px;background:linear-gradient(135deg,#9b9b7c,#d7c8a9 48%,#64735e);display:grid;place-items:center;color:white;font:12px Arial}.copy{padding:12px}.copy h2{font-size:17px}.copy p{font:13px/1.45 Arial}.copy small{color:'+d.accent+'}.carousel,.slider{display:flex;align-items:center;gap:10px}.carousel button,.slider button{background:'+d.accent+';color:white;border:0;border-radius:50%;width:38px;height:38px;font-size:23px}.track{display:flex;overflow:hidden;gap:12px;flex:1}.track .card{min-width:72%}.slider #slide{flex:1}.slider .card{display:grid;grid-template-columns:1fr 1fr}.slider .photo{height:100%;min-height:180px}@media(max-width:560px){.grid,.album{grid-template-columns:1fr}.slider .card{grid-template-columns:1fr}}';
+      return '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><header><small>Stadt Blankenburg · Ortschronisten Heimburg</small><h1>Heimburg erzählt</h1>Seit 770 Jahren ein Stück Heimat.</header><nav>Startseite · Geschichte · Menschen · Bilder · Zeitzeugen · Archiv</nav><main><section class="intro"><h2>Heimatgeschichte entdecken und bewahren</h2><p>Erinnerungen, historische Aufnahmen und Geschichten aus Heimburg.</p></section>'+content+'</main><script>const items='+JSON.stringify(items)+';if('+JSON.stringify(layout)+'==="carousel"){document.getElementById("prev").onclick=()=>document.getElementById("track").scrollBy({left:-280,behavior:"smooth"});document.getElementById("next").onclick=()=>document.getElementById("track").scrollBy({left:280,behavior:"smooth"});}if('+JSON.stringify(layout)+'==="slider"){let i=0;function draw(){const x=items[i];document.getElementById("slide").innerHTML="<article class=card><div class=photo>Historisches Bild</div><div class=copy><h2>"+x[0]+"</h2><p>"+x[1]+"</p></div></article>";document.getElementById("slideCount").textContent=(i+1)+" / "+items.length;}document.getElementById("prev").onclick=()=>{i=(i+items.length-1)%items.length;draw()};document.getElementById("next").onclick=()=>{i=(i+1)%items.length;draw()};}</script></html>';
     }
     function renderDesignPreview(){
-      $("chronicleDesignPreview").srcdoc=designDocument(selectedChronicleDesign);
+      $("chronicleDesignPreview").srcdoc=designDocument(selectedChronicleDesign);\n      document.querySelectorAll(".design-layout-choice").forEach(el=>el.classList.toggle("selected",el.dataset.layout===selectedChronicleLayout));
       document.querySelectorAll(".design-choice").forEach(el=>el.classList.toggle("selected",el.dataset.design===selectedChronicleDesign));
     }
     function designNotice(message,type="info"){
@@ -1588,7 +1608,7 @@
     async function loadChronicleDesign(){
       const {data,error}=await supabase.from("site_settings").select("settings").eq("id",1).single();
       if(error){designNotice("Die gespeicherte Chronikgestaltung konnte nicht geladen werden: "+error.message,"error");renderDesignPreview();return;}
-      const saved=data?.settings?.chronicle_design_key;
+      const saved=data?.settings?.chronicle_design_key;\n      selectedChronicleLayout=["grid","album","carousel","slider"].includes(data?.settings?.chronicle_layout_key)?data.settings.chronicle_layout_key:"grid";
       selectedChronicleDesign=designCatalog[saved]?saved:"heritage";
       renderDesignPreview();
       designNotice("Aktuell dauerhaft ausgewählt: "+designCatalog[selectedChronicleDesign].name+".","success");
@@ -1599,7 +1619,7 @@
       try{
         const {data,error}=await supabase.rpc("set_chronicle_design",{p_design_key:selectedChronicleDesign});
         if(error)throw error;
-        if(!data?.success)throw new Error("Die Gestaltung wurde nicht bestätigt.");
+        if(!data?.success)throw new Error("Die Gestaltung wurde nicht bestätigt.");\n        const layoutResult=await supabase.rpc("set_chronicle_layout",{p_layout_key:selectedChronicleLayout});\n        if(layoutResult.error)throw layoutResult.error;
         designNotice("Gespeichert! Die öffentliche Onlinechronik verwendet jetzt dauerhaft: "+designCatalog[selectedChronicleDesign].name+".","success");
       }catch(error){
         designNotice("Die Gestaltung konnte nicht gespeichert werden: "+(error.message||"Unbekannter Fehler"),"error");
