@@ -1050,6 +1050,7 @@
       if(!item) return;
       activeWorkItem=item;
       $("workDetail").classList.remove("hidden");
+      if(document.body.classList.contains("portal-subview")){document.querySelectorAll("main>.portal-active").forEach(el=>el.classList.remove("portal-active"));$("workDetail").classList.add("portal-active");}
       $("workDetailBody").innerHTML='<div class="loading">Vorgangsdaten werden geladen …</div>';
       $("detailHeading").textContent="Vorgang #"+item.case_number+" · "+(item.title||"Ohne Titel");
       $("workDetail").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1238,7 +1239,7 @@
     $("inboxType").addEventListener("change",renderWorkLists);
     $("inboxSearch").addEventListener("input",renderWorkLists);
     $("refreshWork").addEventListener("click",refreshWorkLists);
-    $("closeWorkDetail").addEventListener("click",()=>{$("workDetail").classList.add("hidden");$("centralInbox").scrollIntoView({behavior:"smooth"});});
+    $("closeWorkDetail").addEventListener("click",()=>{$("workDetail").classList.add("hidden");$("workDetail").classList.remove("portal-active");if(document.body.classList.contains("portal-subview")&&portalCurrentSection){$(portalCurrentSection).classList.add("portal-active");$(portalCurrentSection).scrollIntoView({behavior:"smooth"});}else $("centralInbox").scrollIntoView({behavior:"smooth"});});
 
     let allArticles = [];
     let activeArticleId = null;
@@ -1829,6 +1830,7 @@ function exportPrintProject(){const items=printSelectedIds().map(id=>printArticl
     });
 
 
+    let portalCurrentSection=null;
     const portalSections=["centralInbox","myWork","teamWork","chronicleEditor","printWorkshop","chronicleDesignLab"];
     function showPortalSection(id){
       const target=$(id);if(!target)return;
@@ -1840,7 +1842,7 @@ function exportPrintProject(){const items=printSelectedIds().map(id=>printArticl
       window.scrollTo({top:0});
       if(id==="chronicleDesignLab")renderDesignPreview();
     }
-    function showPortalOverview(){document.body.classList.remove("portal-subview");document.querySelectorAll(".portal-active").forEach(el=>el.classList.remove("portal-active"));window.scrollTo({top:0});}
+    function showPortalOverview(){portalCurrentSection=null;document.body.classList.remove("portal-subview");document.querySelectorAll(".portal-active").forEach(el=>el.classList.remove("portal-active"));window.scrollTo({top:0});}
     document.addEventListener("click",event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const id=link.getAttribute("href").slice(1);if(portalSections.includes(id)){event.preventDefault();showPortalSection(id);}});
 
     const CHRONISTEN_EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
