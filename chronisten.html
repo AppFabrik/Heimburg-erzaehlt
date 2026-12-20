@@ -528,6 +528,9 @@
     body.embed #loadingView{padding:24px}
     body.embed .access-denied{max-width:none;margin:24px auto}
     @media(max-width:580px){body.embed main{padding:18px 10px 28px}}
+
+    body.portal-subview main>.welcome,body.portal-subview main>#dashboardNotice,body.portal-subview main>section:not(.portal-active){display:none!important}
+    .portal-back{margin:0 0 18px}
 </style>
 </head>
 
@@ -1787,7 +1790,20 @@ function exportPrintProject(){const items=printSelectedIds().map(id=>printArticl
     });
 
 
-    const CHRONISTEN_EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
+    const portalSections=["centralInbox","myWork","teamWork","chronicleEditor","printWorkshop","chronicleDesignLab"];
+    function showPortalSection(id){
+      const target=$(id);if(!target)return;
+      document.body.classList.add("portal-subview");
+      document.querySelectorAll("main>.portal-active").forEach(el=>el.classList.remove("portal-active"));
+      target.classList.add("portal-active");
+      let back=target.querySelector(":scope > .portal-back");
+      if(!back){back=document.createElement("button");back.type="button";back.className="button-light portal-back";back.textContent="Zurueck zur Arbeitsbereich-Uebersicht";back.addEventListener("click",showPortalOverview);target.insertBefore(back,target.firstChild);}
+      window.scrollTo({top:0});
+      if(id==="chronicleDesignLab")renderDesignPreview();
+    }
+    function showPortalOverview(){document.body.classList.remove("portal-subview");document.querySelectorAll(".portal-active").forEach(el=>el.classList.remove("portal-active"));window.scrollTo({top:0});}
+    document.addEventListener("click",event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const id=link.getAttribute("href").slice(1);if(portalSections.includes(id)){event.preventDefault();showPortalSection(id);}});
+\n    const CHRONISTEN_EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
     if(CHRONISTEN_EMBED_MODE){
       document.body.classList.add("embed");
       const reportChronistenEmbedHeight=()=>{
