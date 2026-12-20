@@ -152,7 +152,9 @@
         const response=await fetch(SETTINGS_URL,{headers:{apikey:PUBLIC_KEY,Accept:"application/json"}});
         if(!response.ok)throw new Error("HTTP "+response.status);
         const rows=await response.json();
-        const key=rows?.[0]?.settings?.chronicle_design_key;\n        const layout=rows?.[0]?.settings?.chronicle_layout_key;\n        document.body.dataset.chronicleLayout=["grid","album","carousel","slider"].includes(layout)?layout:"grid";
+        const key=rows?.[0]?.settings?.chronicle_design_key;
+        const layout=rows?.[0]?.settings?.chronicle_layout_key;
+        document.body.dataset.chronicleLayout=["grid","album","carousel","slider"].includes(layout)?layout:"grid";
         document.body.dataset.chronicleTheme=["heritage","gallery","magazine","modern"].includes(key)?key:"heritage";
       }catch(error){console.warn("Chronikgestaltung konnte nicht geladen werden; Standarddesign wird verwendet.",error);document.body.dataset.chronicleTheme="heritage";document.body.dataset.chronicleLayout="grid";}
     }
