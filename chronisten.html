@@ -764,7 +764,7 @@
   
     <section class="work-panel" id="printWorkshop"><div class="eyebrow">Publikationen vorbereiten</div><div class="section-title"><h2>Druckwerkstatt</h2><span id="printProjectCount">Gespeicherte Projekte</span></div><p class="welcome">Stellen Sie freigegebene Chronikbeiträge zu einer Druckausgabe zusammen. Projekte können gespeichert, später erneut geöffnet und als druckfertige PDF-Datei ausgegeben werden. Die PDF-Erstellung erfolgt über den Druckdialog des Browsers („Als PDF speichern“).</p><div class="print-layout"><div class="print-box"><h3>Gespeicherte Druckprojekte</h3><div id="printProjectList" class="work-list"><div class="loading">Projekte werden geladen …</div></div></div><div class="print-box"><h3 id="printFormHeading">Neues Druckprojekt</h3><div class="detail-fields"><label>Titel der Ausgabe<input id="printTitle" maxlength="180" placeholder="z. B. Heimburger Ortsgeschichte – Ausgabe 1"></label><label>Kurze Beschreibung<textarea id="printDescription" rows="2"></textarea></label><label>Gestaltung<select id="printStyle"><option value="heritage">Historisch-warm</option><option value="clean">Klar & sachlich</option><option value="magazine">Magazin</option></select></label><div><strong style="font-size:13px;color:var(--green)">Beiträge auswählen</strong><div id="printArticleChoices" style="margin-top:8px">Beiträge werden geladen …</div></div><div class="work-actions"><button type="button" id="savePrintProject">Druckprojekt speichern</button><button type="button" class="button-light" id="newPrintProject">Neues Projekt</button></div><div id="printNotice" class="notice"></div></div></div></div><div class="print-box" style="margin-top:16px"><div class="section-title"><h3 style="margin:0">Druckvorschau</h3><button type="button" id="printExport" disabled>PDF / Drucken</button></div><div id="printPreview" class="print-preview"><p class="work-meta">Wählen Sie Beiträge aus, um eine Vorschau zu sehen.</p></div></div></section><section class="work-panel" id="chronicleDesignLab">
       <h2>Gestaltung der Online-Chronik</h2>
-      <p class="design-intro">Hier können verschiedene Gestaltungsideen ausprobiert werden. Die Vorschau ist zunächst unverbindlich. Erst „Entwurf speichern“ legt einen Vorschlag für das Redaktionsteam ab. Eine Abstimmung startet anschließend der Administrator.</p>
+      <p class="design-intro">Wählen Sie eine der vier Gestaltungen aus und sehen Sie sich die Live-Vorschau an. Die ausgewählte Gestaltung wird dauerhaft für die öffentliche Onlinechronik gespeichert und bleibt auch bei neuen Beiträgen aktiv, bis Sie sie wieder ändern.</p>
       <div class="design-grid" id="designChoices">
         <button type="button" class="design-choice selected" data-design="heritage"><strong>1 · Historisch-warm</strong><span>Creme, dunkles Grün, klassische Typografie und große historische Bilder.</span></button>
         <button type="button" class="design-choice" data-design="gallery"><strong>2 · Bildergalerie</strong><span>Bildstarke Chronik mit großzügigen Fotoflächen und klaren Themenkacheln.</span></button>
@@ -773,13 +773,10 @@
       </div>
       <iframe id="chronicleDesignPreview" class="design-preview" title="Live-Vorschau der ausgewählten Chronikgestaltung" sandbox=""></iframe>
       <div class="design-actions">
-        <input id="designProposalTitle" maxlength="100" placeholder="Titel für diesen Gestaltungsvorschlag">
-        <button type="button" id="saveDesignDraft">Entwurf speichern</button>
+        <button type="button" id="saveChronicleDesign">Diese Gestaltung dauerhaft übernehmen</button>
       </div>
       <div id="designLabNotice" class="notice"></div>
-      <h3 style="margin-top:24px;color:var(--green)">Vorschläge und Abstimmungen</h3>
-      <p class="design-intro">Jede aktive Chronistin und jeder aktive Chronist hat eine Stimme. Angenommen ist ein Vorschlag erst bei mehr als 50 Prozent Zustimmung aller aktiven Chronisten – nicht nur der Teilnehmenden.</p>
-      <div id="designProposalList"><div class="work-empty">Vorschläge werden geladen …</div></div>
+      <p class="design-intro">Die Auswahl gilt für die gesamte öffentliche Onlinechronik. Sie muss nicht für jeden einzelnen Beitrag erneut getroffen werden.</p>
     </section>
 
     <section class="personal-panel">
@@ -1532,13 +1529,12 @@
         await refreshWorkLists();
         await refreshArticles();
         await loadPrintWorkshop();
-        renderDesignPreview();
+        await loadChronicleDesign();
         document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{
           selectedChronicleDesign=el.dataset.design;
           renderDesignPreview();
         }));
-        $("saveDesignDraft").addEventListener("click",saveDesignProposal);
-        await loadDesignProposals();
+        $("saveChronicleDesign").addEventListener("click",saveChronicleDesign);
         await initializeChronistChat();
 
       } catch (error) {
@@ -1579,102 +1575,27 @@
     function designNotice(message,type="info"){
       const el=$("designLabNotice");el.textContent=message;el.className="notice "+type;
     }
-    async function saveDesignProposal(){
-      const title=$("designProposalTitle").value.trim()||designCatalog[selectedChronicleDesign].name+" – Gestaltungsvorschlag";
-      const {error}=await supabase.from("chronicle_design_proposals").insert({
-        title,description:"Gestaltungsvorschlag aus der Chronistenredaktion.",
-        design_key:selectedChronicleDesign,preview_settings:{version:1},created_by:currentUser.id,status:"draft"
-      });
-      if(error){designNotice("Entwurf konnte nicht gespeichert werden: "+error.message,"error");return;}
-      $("designProposalTitle").value="";designNotice("Der Entwurf wurde gespeichert. Der Administrator kann ihn nun zur Abstimmung freigeben.","success");await loadDesignProposals();
+    async function loadChronicleDesign(){
+      const {data,error}=await supabase.from("site_settings").select("settings").eq("id",1).single();
+      if(error){designNotice("Die gespeicherte Chronikgestaltung konnte nicht geladen werden: "+error.message,"error");renderDesignPreview();return;}
+      const saved=data?.settings?.chronicle_design_key;
+      selectedChronicleDesign=designCatalog[saved]?saved:"heritage";
+      renderDesignPreview();
+      designNotice("Aktuell dauerhaft ausgewählt: "+designCatalog[selectedChronicleDesign].name+".","success");
     }
-    async function loadDesignProposals(){
-      const [p,v,profiles]=await Promise.all([
-        supabase.from("chronicle_design_proposals").select("id,title,description,design_key,status,created_by,created_at").order("created_at",{ascending:false}),
-        supabase.from("chronicle_design_votes").select("proposal_id,voter_id,vote"),
-        supabase.rpc("get_active_chronist_count")
-      ]);
-      if(p.error||v.error||profiles.error){$("designProposalList").textContent="Die Vorschläge konnten nicht geladen werden.";return;}
-      const total=profiles.data||0, votes=v.data;
-      const host=$("designProposalList");host.innerHTML="";
-      if(!p.data.length){host.innerHTML='<div class="work-empty">Noch keine Gestaltungsvorschläge vorhanden.</div>';return;}
-      p.data.forEach(item=>{
-        const mine=votes.find(x=>x.proposal_id===item.id&&x.voter_id===currentUser.id);
-        const yes=votes.filter(x=>x.proposal_id===item.id&&x.vote==="yes").length;
-        const no=votes.filter(x=>x.proposal_id===item.id&&x.vote==="no").length;
-        const percent=total?Math.min(100,yes/total*100):0;
-        const d=designCatalog[item.design_key]||designCatalog.heritage;
-        const card=document.createElement("article");card.className="proposal-card";
-        const heading=document.createElement("h3");heading.textContent=item.title;
-        const meta=document.createElement("div");meta.className="proposal-meta";meta.textContent=d.name+" · "+({draft:"Entwurf",voting:"Abstimmung läuft",accepted:"Mehrheit erreicht",rejected:"Abgelehnt",published:"Veröffentlicht"}[item.status]||item.status);
-        const detail=document.createElement("p");detail.textContent=item.description||"Gestaltungsvorschlag für die Online-Chronik.";
-        const numbers=document.createElement("div");numbers.className="proposal-meta";numbers.textContent=yes+" Ja · "+no+" Nein · "+total+" aktive Chronisten insgesamt";
-        const track=document.createElement("div");track.className="vote-track";const fill=document.createElement("span");fill.style.width=percent+"%";track.append(fill);
-        card.append(heading,meta,detail,numbers,track);
-        if(item.status==="voting"&&currentProfile.role==="chronist"){
-          const yesBtn=document.createElement("button");yesBtn.type="button";yesBtn.textContent=mine?.vote==="yes"?"✓ Dafür gestimmt":"Dafür stimmen";yesBtn.disabled=mine?.vote==="yes";yesBtn.addEventListener("click",()=>castDesignVote(item.id,"yes"));
-          const noBtn=document.createElement("button");noBtn.type="button";noBtn.className="button-light";noBtn.textContent=mine?.vote==="no"?"✓ Dagegen gestimmt":"Dagegen stimmen";noBtn.disabled=mine?.vote==="no";noBtn.addEventListener("click",()=>castDesignVote(item.id,"no"));
-          card.append(yesBtn,noBtn);
-        }
-        if(currentProfile.role==="admin"&&item.status==="draft"){
-          const start=document.createElement("button");start.type="button";start.textContent="Abstimmung starten";start.addEventListener("click",()=>startDesignVote(item.id));card.append(start);
-        }
-        if(currentProfile.role==="admin"&&item.status==="voting"&&yes>total/2){
-          const approve=document.createElement("button");approve.type="button";approve.textContent="Mehrheit bestätigen";approve.addEventListener("click",()=>confirmDesignMajority(item.id));card.append(approve);
-        }
-        if(currentProfile.role==="admin"&&item.status==="accepted"){
-          const publish=document.createElement("button");publish.type="button";publish.textContent="Gestaltung veröffentlichen";publish.addEventListener("click",()=>publishChronicleDesign(item));card.append(publish);
-          const release=document.createElement("p");release.className="proposal-meta";release.textContent="Die Mehrheit hat zugestimmt. Erst durch die gesonderte Veröffentlichung wird die Gestaltung auf der öffentlichen Chronikseite aktiviert.";card.append(release);
-        }
-        host.append(card);
-      });
-    }
-    async function castDesignVote(id,value){
-      const {error}=await supabase.from("chronicle_design_votes").upsert({proposal_id:id,voter_id:currentUser.id,vote:value},{onConflict:"proposal_id,voter_id"});
-      if(error){designNotice("Stimme konnte nicht gespeichert werden: "+error.message,"error");return;}
-      const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
-        supabase.from("chronicle_design_votes").select("voter_id,vote").eq("proposal_id",id),
-        supabase.rpc("get_active_chronist_count")
-      ]);
-      if(voteError||peopleError){designNotice("Stimme gespeichert; Mehrheitsprüfung konnte nicht abgeschlossen werden.","error");return;}
-      const yes=allVotes.filter(x=>x.vote==="yes").length;
-      const threshold=Math.floor((people.data||0)/2)+1;
-      if(yes>=threshold){
-        designNotice("Die erforderliche Mehrheit ist erreicht. Der Administrator kann das Ergebnis jetzt bestätigen. Die Veröffentlichung bleibt ein separater Schritt.","success");
-      }else designNotice("Ihre Stimme wurde gezählt.","success");
-      await loadDesignProposals();
-    }
-    async function confirmDesignMajority(id){
-      const [{data:allVotes,error:voteError},{data:people,error:peopleError}]=await Promise.all([
-        supabase.from("chronicle_design_votes").select("vote").eq("proposal_id",id),
-        supabase.rpc("get_active_chronist_count")
-      ]);
-      if(voteError||peopleError){designNotice("Mehrheit konnte nicht geprüft werden.","error");return;}
-      const yes=allVotes.filter(x=>x.vote==="yes").length;
-      const threshold=Math.floor((people.data||0)/2)+1;
-      if(yes<threshold){designNotice("Die erforderliche Mehrheit ist noch nicht erreicht.","error");return;}
-      const {error}=await supabase.from("chronicle_design_proposals").update({status:"accepted",updated_at:new Date().toISOString()}).eq("id",id);
-      if(error){designNotice("Ergebnis konnte nicht bestätigt werden: "+error.message,"error");return;}
-      designNotice("Mehrheit bestätigt. Die Veröffentlichung ist weiterhin ein gesonderter Schritt.","success");await loadDesignProposals();
-    }
-
-    async function publishChronicleDesign(item){
-      if(currentProfile.role!=="admin")return;
-      const {data:settingsRow,error:readError}=await supabase.from("site_settings").select("settings").eq("id",1).single();
-      if(readError){designNotice("Bisherige Seiteneinstellungen konnten nicht gelesen werden: "+readError.message,"error");return;}
-      const settings={...(settingsRow.settings||{}),chronicle_design_key:item.design_key,chronicle_design_proposal_id:item.id};
-      const {error:saveError}=await supabase.from("site_settings").update({settings,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",1);
-      if(saveError){designNotice("Gestaltung konnte nicht veröffentlicht werden: "+saveError.message,"error");return;}
-      const {error:statusError}=await supabase.from("chronicle_design_proposals").update({status:"published",updated_at:new Date().toISOString()}).eq("id",item.id);
-      if(statusError){designNotice("Gestaltung ist gespeichert; der Vorschlagsstatus konnte nicht aktualisiert werden: "+statusError.message,"error");return;}
-      designNotice("Die abgestimmte Gestaltung wurde veröffentlicht. Die öffentliche Chronikseite verwendet sie nach dem Neuladen.","success");
-      await loadDesignProposals();
-    }
-
-    async function startDesignVote(id){
-      const {error}=await supabase.from("chronicle_design_proposals").update({status:"voting",updated_at:new Date().toISOString()}).eq("id",id);
-      if(error){designNotice("Abstimmung konnte nicht gestartet werden: "+error.message,"error");return;}
-      designNotice("Die Abstimmung wurde eröffnet.","success");await loadDesignProposals();
+    async function saveChronicleDesign(){
+      const button=$("saveChronicleDesign");
+      button.disabled=true;button.textContent="Wird gespeichert …";
+      try{
+        const {data,error}=await supabase.rpc("set_chronicle_design",{p_design_key:selectedChronicleDesign});
+        if(error)throw error;
+        if(!data?.success)throw new Error("Die Gestaltung wurde nicht bestätigt.");
+        designNotice("Gespeichert! Die öffentliche Onlinechronik verwendet jetzt dauerhaft: "+designCatalog[selectedChronicleDesign].name+".","success");
+      }catch(error){
+        designNotice("Die Gestaltung konnte nicht gespeichert werden: "+(error.message||"Unbekannter Fehler"),"error");
+      }finally{
+        button.disabled=false;button.textContent="Diese Gestaltung dauerhaft übernehmen";
+      }
     }
 
     let printProjectsCache=[],printArticlesCache=[],editingPrintProjectId=null;
