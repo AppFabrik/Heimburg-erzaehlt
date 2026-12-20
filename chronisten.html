@@ -709,6 +709,11 @@
           </article>
 
           <article class="workspace-card">
+            <div class="workspace-icon">🎨</div><h3>Darstellung der Online-Chronik</h3>
+            <p>Karussell, Slider, Fotoalbum oder Kartenansicht auswählen und vorab ansehen.</p>
+            <a class="button" href="#chronicleDesignLab">Darstellung auswählen</a>
+          </article>
+          <article class="workspace-card">
             <div class="workspace-icon">🖨️</div>
             <h3>Druckwerkstatt</h3>
             <p>
@@ -1564,7 +1569,8 @@
         await refreshWorkLists();
         await refreshArticles();
         await loadPrintWorkshop();
-        await loadChronicleDesign();\n        document.querySelectorAll(".design-layout-choice").forEach(el=>el.addEventListener("click",()=>{selectedChronicleLayout=el.dataset.layout;renderDesignPreview();}));
+        await loadChronicleDesign();
+        document.querySelectorAll(".design-layout-choice").forEach(el=>el.addEventListener("click",()=>{selectedChronicleLayout=el.dataset.layout;renderDesignPreview();}));
         document.querySelectorAll(".design-choice").forEach(el=>el.addEventListener("click",()=>{
           selectedChronicleDesign=el.dataset.design;
           renderDesignPreview();
@@ -1592,7 +1598,8 @@
       magazine:{name:"Heimat-Magazin",bg:"#f7f3ed",ink:"#292c29",accent:"#7b4637",surface:"#fffdf9",font:"Georgia,serif",layout:"magazine"},
       modern:{name:"Klar & modern",bg:"#f5f7f6",ink:"#202c2b",accent:"#27645c",surface:"#ffffff",font:"Arial,sans-serif",layout:"modern"}
     };
-    let selectedChronicleDesign="heritage";\n    let selectedChronicleLayout="grid";
+    let selectedChronicleDesign="heritage";
+    let selectedChronicleLayout="grid";
     function designDocument(key){
       const d=designCatalog[key]||designCatalog.heritage;
       const layout=selectedChronicleLayout;
@@ -1607,7 +1614,8 @@
       return '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><header><small>Stadt Blankenburg · Ortschronisten Heimburg</small><h1>Heimburg erzählt</h1>Seit 770 Jahren ein Stück Heimat.</header><nav>Startseite · Geschichte · Menschen · Bilder · Zeitzeugen · Archiv</nav><main><section class="intro"><h2>Heimatgeschichte entdecken und bewahren</h2><p>Erinnerungen, historische Aufnahmen und Geschichten aus Heimburg.</p></section>'+content+'</main></html>';
     }
     function renderDesignPreview(){
-      $("chronicleDesignPreview").srcdoc=designDocument(selectedChronicleDesign);\n      document.querySelectorAll(".design-layout-choice").forEach(el=>el.classList.toggle("selected",el.dataset.layout===selectedChronicleLayout));
+      $("chronicleDesignPreview").srcdoc=designDocument(selectedChronicleDesign);
+      document.querySelectorAll(".design-layout-choice").forEach(el=>el.classList.toggle("selected",el.dataset.layout===selectedChronicleLayout));
       document.querySelectorAll(".design-choice").forEach(el=>el.classList.toggle("selected",el.dataset.design===selectedChronicleDesign));
     }
     function designNotice(message,type="info"){
@@ -1616,7 +1624,8 @@
     async function loadChronicleDesign(){
       const {data,error}=await supabase.from("site_settings").select("settings").eq("id",1).single();
       if(error){designNotice("Die gespeicherte Chronikgestaltung konnte nicht geladen werden: "+error.message,"error");renderDesignPreview();return;}
-      const saved=data?.settings?.chronicle_design_key;\n      selectedChronicleLayout=["grid","album","carousel","slider"].includes(data?.settings?.chronicle_layout_key)?data.settings.chronicle_layout_key:"grid";
+      const saved=data?.settings?.chronicle_design_key;
+      selectedChronicleLayout=["grid","album","carousel","slider"].includes(data?.settings?.chronicle_layout_key)?data.settings.chronicle_layout_key:"grid";
       selectedChronicleDesign=designCatalog[saved]?saved:"heritage";
       renderDesignPreview();
       designNotice("Aktuell dauerhaft ausgewählt: "+designCatalog[selectedChronicleDesign].name+".","success");
@@ -1627,7 +1636,9 @@
       try{
         const {data,error}=await supabase.rpc("set_chronicle_design",{p_design_key:selectedChronicleDesign});
         if(error)throw error;
-        if(!data?.success)throw new Error("Die Gestaltung wurde nicht bestätigt.");\n        const layoutResult=await supabase.rpc("set_chronicle_layout",{p_layout_key:selectedChronicleLayout});\n        if(layoutResult.error)throw layoutResult.error;
+        if(!data?.success)throw new Error("Die Gestaltung wurde nicht bestätigt.");
+        const layoutResult=await supabase.rpc("set_chronicle_layout",{p_layout_key:selectedChronicleLayout});
+        if(layoutResult.error)throw layoutResult.error;
         designNotice("Gespeichert! Die öffentliche Onlinechronik verwendet jetzt dauerhaft: "+designCatalog[selectedChronicleDesign].name+".","success");
       }catch(error){
         designNotice("Die Gestaltung konnte nicht gespeichert werden: "+(error.message||"Unbekannter Fehler"),"error");
@@ -1831,7 +1842,8 @@ function exportPrintProject(){const items=printSelectedIds().map(id=>printArticl
     }
     function showPortalOverview(){document.body.classList.remove("portal-subview");document.querySelectorAll(".portal-active").forEach(el=>el.classList.remove("portal-active"));window.scrollTo({top:0});}
     document.addEventListener("click",event=>{const link=event.target.closest('a[href^="#"]');if(!link)return;const id=link.getAttribute("href").slice(1);if(portalSections.includes(id)){event.preventDefault();showPortalSection(id);}});
-\n    const CHRONISTEN_EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
+
+    const CHRONISTEN_EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";
     if(CHRONISTEN_EMBED_MODE){
       document.body.classList.add("embed");
       const reportChronistenEmbedHeight=()=>{
