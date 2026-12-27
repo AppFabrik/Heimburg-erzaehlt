@@ -3,211 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#263b31">
-<meta name="description" content="Ein historischer Rundgang durch die Geschichte Heimburgs – von den ersten urkundlichen Spuren bis in die jüngere Vergangenheit.">
-<title>Heimburg – Ein Ort erzählt seine Geschichte</title>
+<meta name="theme-color" content="#244b3e">
+<meta name="description" content="Eine interaktive Zeitreise durch die Geschichte Heimburgs – historische Spuren, Ereignisse und Erinnerungen aus unserem Dorf.">
+<title>Eine Reise durch die Zeit | Heimburg</title>
 <style>
-:root{color-scheme:light;--green:#263b31;--green2:#405746;--paper:#f4efdf;--paper2:#fbf8ef;--ink:#302f27;--muted:#716d60;--brass:#a98750;--line:#d5cbb4;--red:#7c4036}
+:root{color-scheme:light;--forest:#244b3e;--forest2:#356451;--sage:#718a79;--paper:#fffdf8;--gold:#bd9658;--ink:#303a34;--muted:#69746d;--line:#deded2;--pale:#edf0e9}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#e8e1d0;color:var(--ink);font:17px/1.75 Georgia,"Times New Roman",serif}
-button,a{font:inherit}
-#geschichte{max-width:1180px;margin:0 auto;padding:clamp(12px,3vw,34px)}
-.museum{position:relative;background:var(--paper);border:1px solid #d2c7ae;box-shadow:0 12px 45px #342e2117;padding:clamp(18px,4vw,48px)}
-.museum:before{content:"";position:absolute;inset:9px;border:1px solid #c9b994;pointer-events:none}
-.masthead{position:relative;text-align:center;padding:clamp(34px,6vw,72px) 18px 42px;background:var(--green);color:var(--paper2);overflow:hidden}
-.masthead:before,.masthead:after{content:"";position:absolute;left:50%;width:240px;height:1px;background:#b89a68;transform:translateX(-50%)}
-.masthead:before{top:22px}.masthead:after{bottom:22px}
-.museum-mark{display:inline-flex;align-items:center;gap:12px;color:#d4bd91;font:700 10px/1.4 Arial,sans-serif;letter-spacing:3px;text-transform:uppercase}
-.museum-mark:before,.museum-mark:after{content:"";width:28px;height:1px;background:#b89a68}
-.masthead h1{max-width:850px;margin:19px auto 13px;font-size:clamp(37px,6.6vw,76px);line-height:1.04;font-weight:normal;letter-spacing:-1.6px}
-.masthead p{max-width:690px;margin:0 auto;color:#e5dfcf;font-size:clamp(16px,2vw,19px)}
-.masthead .subtitle{margin-top:20px;color:#d4bd91;font:11px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
-.introduction{max-width:790px;margin:0 auto;padding:48px 18px 38px;text-align:center}
-.ornament{display:flex;align-items:center;justify-content:center;gap:13px;color:var(--brass);font-size:18px;margin-bottom:12px}
-.ornament:before,.ornament:after{content:"";width:54px;height:1px;background:var(--brass)}
-.introduction h2,.section-title h2{font-weight:normal;color:var(--green);line-height:1.15}
-.introduction h2{font-size:clamp(27px,4vw,40px);margin:0 0 14px}
-.introduction p{margin:0;color:#625e52}
-.exhibit-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:0 auto 50px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.exhibit-nav a{color:var(--green);text-decoration:none;border:1px solid #cfc3a8;background:#f8f4e8;padding:8px 14px;font:700 11px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
-.exhibit-nav a:hover,.exhibit-nav a:focus{background:var(--green);color:#fff}
-.epoch{position:relative;margin:0 auto 48px;scroll-margin-top:20px}
-.section-title{text-align:center;margin:0 auto 25px}
-.section-title .eyebrow{color:var(--brass);font:700 10px Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase}
-.section-title h2{font-size:clamp(27px,4vw,38px);margin:8px 0}
-.section-title p{max-width:650px;margin:0 auto;color:var(--muted);font-size:15px}
-.epoch-inner{max-width:900px;margin:0 auto}
-.record{display:grid;grid-template-columns:145px 1fr;margin:0 0 17px;background:var(--paper2);border:1px solid var(--line);box-shadow:0 4px 14px #3a30200b}
-.record-date{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:22px 12px;background:#e9e1ce;border-right:1px solid var(--line);text-align:center}
-.record-date strong{font:normal 37px/1 Georgia,"Times New Roman",serif;color:var(--green)}
-.record-date span{margin-top:8px;color:#786849;font:700 9px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
-.record-body{padding:clamp(19px,3vw,29px) clamp(18px,3.2vw,34px)}
-.record-body .category{color:var(--red);font:700 9px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
-.record-body h3{margin:8px 0 9px;color:var(--green);font-size:clamp(21px,2.7vw,27px);line-height:1.2;font-weight:normal}
-.record-body p{margin:0;color:#565247;font-size:16px}
-.record-body:after{content:"";display:block;width:45px;height:1px;background:var(--brass);margin-top:17px}
-.epoch-note{max-width:900px;margin:22px auto 0;padding:17px 22px;border-left:3px solid var(--brass);background:#eee7d7;color:#625c4e;font-size:15px}
-.archive-panel{max-width:900px;margin:54px auto 0;padding:clamp(24px,4vw,40px);border:1px solid #c5b794;background:#eee7d7;text-align:center}
-.archive-panel .eyebrow{color:var(--brass);font:700 10px Arial,sans-serif;letter-spacing:2px;text-transform:uppercase}
-.archive-panel h2{font-weight:normal;color:var(--green);font-size:clamp(25px,3.7vw,34px);line-height:1.2;margin:9px 0 12px}
-.archive-panel p{max-width:720px;margin:0 auto;color:#5e594d}
-.closing{position:relative;max-width:900px;margin:48px auto 8px;padding:clamp(27px,5vw,45px);background:var(--green);color:var(--paper2);text-align:center}
-.closing:before{content:"";position:absolute;inset:9px;border:1px solid #b89a68;pointer-events:none}
-.closing h2{position:relative;font-size:clamp(25px,4vw,35px);font-weight:normal;line-height:1.2;margin:0 0 12px}
-.closing p{position:relative;max-width:720px;margin:0 auto;color:#e5dfcf}
-.footnote{max-width:850px;margin:20px auto 0;text-align:center;color:#777060;font:11px/1.6 Arial,sans-serif}
-@media(max-width:620px){
- body{font-size:16px}#geschichte{padding:7px}.museum{padding:12px}.museum:before{inset:5px}
- .masthead{padding:52px 18px}.masthead:before{top:17px}.masthead:after{bottom:17px}
- .masthead h1{letter-spacing:-.7px}.introduction{padding:37px 9px 30px}
- .exhibit-nav{gap:6px;margin-bottom:38px;padding:13px 0}.exhibit-nav a{padding:8px 9px;font-size:9px;letter-spacing:.7px}
- .record{grid-template-columns:83px 1fr}.record-date{padding:16px 5px}.record-date strong{font-size:27px}.record-date span{font-size:8px;letter-spacing:.8px}
- .record-body{padding:17px 15px}.record-body h3{font-size:21px}.record-body p{font-size:15px}
- .epoch{margin-bottom:39px}.section-title p{padding:0 8px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:root,html,body,body>main,#geschichte{background:transparent!important}
+html,body{width:100%;min-height:100%;margin:0;padding:0}
+body{color:var(--ink);font:16px/1.7 Georgia,"Times New Roman",serif}
+button{font:inherit}
+#geschichte{width:100%;max-width:none;margin:0;padding:clamp(12px,2.2vw,30px)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#1d4035,#315c49 68%,#58745d);color:#fff;border-radius:20px;padding:clamp(28px,6vw,66px);box-shadow:0 16px 38px #1e3c3026}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff24;border-radius:50%;right:-95px;top:-150px;box-shadow:0 0 0 28px #ffffff0a,0 0 0 58px #ffffff08;pointer-events:none}
+.kicker{font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#e3c58f}
+.hero h1{position:relative;z-index:1;font-size:clamp(36px,6vw,62px);line-height:1.04;font-weight:normal;margin:14px 0 18px;max-width:760px}
+.hero p{position:relative;z-index:1;max-width:720px;color:#f1f0e9;font-size:clamp(16px,2vw,19px);margin:0}
+.hero .rule{width:66px;height:3px;background:var(--gold);margin:25px 0 0}
+.intro{max-width:820px;margin:34px auto 38px;text-align:center}
+.intro h2{font-size:clamp(25px,3.5vw,36px);line-height:1.2;color:var(--forest);font-weight:normal;margin:0 0 12px}
+.intro p{margin:0;color:var(--muted)}
+.timeline-wrap{max-width:1040px;margin:0 auto}
+.section-heading{text-align:center;margin:0 auto 26px}
+.section-heading .kicker{color:#987343}
+.section-heading h2{font-weight:normal;color:var(--forest);font-size:clamp(28px,4vw,40px);line-height:1.15;margin:8px 0}
+.section-heading p{color:var(--muted);margin:0}
+.era-label{font:700 11px Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#8a7658;margin:0 0 12px}
+.year-rail{display:flex;gap:10px;overflow-x:auto;padding:7px 3px 17px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.year-button{flex:0 0 auto;min-width:88px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--forest);padding:12px 15px;cursor:pointer;text-align:center;scroll-snap-align:start;transition:background .18s,border-color .18s,transform .18s}
+.year-button strong{display:block;font:700 19px/1.2 Arial,sans-serif}
+.year-button span{display:block;font:11px/1.35 Arial,sans-serif;color:var(--muted);margin-top:5px}
+.year-button:hover{border-color:var(--gold);transform:translateY(-2px)}
+.year-button[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:0 6px 16px #244b3e24}
+.year-button[aria-pressed="true"] span{color:#e2e9e2}
+.story-panel{position:relative;display:grid;grid-template-columns:minmax(125px,190px) 1fr;gap:clamp(20px,4vw,42px);background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,4vw,40px);box-shadow:0 10px 30px #2c382b0b;min-height:255px}
+.story-year{border-right:1px solid var(--line);padding-right:20px}
+.story-year strong{display:block;font:700 clamp(38px,6vw,64px)/1 Arial,sans-serif;color:var(--forest);letter-spacing:-2px}
+.story-year span{display:block;color:#987343;font:700 10px/1.4 Arial,sans-serif;letter-spacing:1.4px;text-transform:uppercase;margin-top:12px}
+.story-content h3{color:var(--forest);font-size:clamp(23px,3vw,31px);font-weight:normal;line-height:1.2;margin:0 0 13px}
+.story-content p{color:#58635c;margin:0;max-width:720px}
+.story-tag{display:inline-block;margin-top:20px;padding:6px 11px;border-radius:20px;background:var(--pale);color:#526b58;font:700 11px Arial,sans-serif;letter-spacing:.3px}
+.story-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.story-controls button{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--forest);padding:10px 15px;cursor:pointer;font:700 12px Arial,sans-serif}
+.story-controls button:hover:not(:disabled){background:var(--pale);border-color:var(--sage)}
+.story-controls button:disabled{opacity:.35;cursor:not-allowed}
+.story-count{color:var(--muted);font:12px Arial,sans-serif}
+.all-events{margin:62px auto 0;max-width:1040px}
+.all-events details{border:1px solid var(--line);border-radius:14px;background:#ffffffa8;padding:0 19px}
+.all-events summary{cursor:pointer;list-style:none;padding:17px 2px;color:var(--forest);font:700 14px Arial,sans-serif}
+.all-events summary::-webkit-details-marker{display:none}
+.all-events summary:after{content:"＋";float:right;color:#987343;font-size:18px}
+.all-events details[open] summary:after{content:"−"}
+.event-list{border-top:1px solid var(--line);padding:8px 0 14px}
+.event-list button{display:grid;grid-template-columns:74px 1fr;gap:15px;width:100%;text-align:left;border:0;border-bottom:1px solid #e8e8df;background:transparent;padding:13px 5px;cursor:pointer;color:var(--ink)}
+.event-list button:last-child{border-bottom:0}
+.event-list button:hover{background:#f4f4ed}
+.event-list strong{font:700 15px Arial,sans-serif;color:var(--forest)}
+.event-list span{font-size:14px}
+.fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:54px auto;max-width:1040px}
+.fact{background:#e8ebe2;border-left:4px solid var(--sage);border-radius:0 12px 12px 0;padding:22px 24px}
+.fact h3{margin:0 0 7px;color:var(--forest);font-size:20px}
+.fact p{margin:0;color:#566159}
+.closing{background:var(--forest);color:#fff;border-radius:18px;padding:clamp(25px,5vw,44px);text-align:center;margin:48px 0 12px}
+.closing h2{font-weight:normal;font-size:clamp(25px,4vw,34px);line-height:1.2;margin:0 0 12px}
+.closing p{max-width:760px;margin:0 auto;color:#e6ebe4}
+.footnote{color:var(--muted);font:12px/1.5 Arial,sans-serif;text-align:center;margin:18px auto 4px;max-width:800px}
+@media(max-width:680px){#geschichte{padding:12px}.hero{border-radius:14px}.intro{margin:28px 8px 30px}.year-button{min-width:78px;padding:11px 12px}.year-button strong{font-size:17px}.story-panel{grid-template-columns:1fr;gap:15px;padding:22px}.story-year{border-right:0;border-bottom:1px solid var(--line);padding:0 0 14px;display:flex;align-items:baseline;gap:12px}.story-year strong{font-size:43px}.story-year span{margin:0}.story-content h3{font-size:23px}.story-controls button{padding:10px 11px}.fact-grid{grid-template-columns:1fr;gap:12px;margin:40px 0}.event-list button{grid-template-columns:60px 1fr;gap:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
 <main id="geschichte">
-<div class="museum">
-  <header class="masthead">
-    <div class="museum-mark">Heimatgeschichte · Harz</div>
-    <h1>Heimburg – Ein Ort erzählt seine Geschichte</h1>
-    <p>Ein Streifzug durch die Jahrhunderte. Entdecken Sie historische Spuren, besondere Ereignisse und Erinnerungen, die unser Dorf bis heute prägen.</p>
-    <div class="subtitle">Historischer Rundgang durch Heimburg</div>
-  </header>
-
-  <section class="introduction">
-    <div class="ornament">✦</div>
-    <h2>Willkommen in Heimburgs Vergangenheit</h2>
-    <p>Jeder Ort bewahrt Geschichten. Manche stehen in alten Urkunden, andere sind mit Gebäuden, Wegen und besonderen Ereignissen verbunden. Dieser Rundgang führt zu ausgewählten Stationen der Heimburger Geschichte – vom Mittelalter bis in die jüngere Vergangenheit.</p>
+  <section class="hero">
+    <div class="kicker">Heimburg · Gestern und Heute</div>
+    <h1>Eine Reise durch die Zeit</h1>
+    <p>Die Geschichte unseres Dorfes – von den ersten urkundlichen Spuren bis zu dem Heimburg, das wir heute kennen. Hinter Straßen, Häusern und vertrauten Plätzen liegen Geschichten von Wandel, Zusammenhalt und Neubeginn.</p>
+    <div class="rule"></div>
   </section>
 
-  <nav class="exhibit-nav" aria-label="Historische Epochen">
-    <a href="#mittelalter">Mittelalter</a>
-    <a href="#siebzehntes">17. Jahrhundert</a>
-    <a href="#achtzehntes">18. Jahrhundert</a>
-    <a href="#neuere-zeit">19. &amp; 20. Jahrhundert</a>
-  </nav>
-
-  <section class="epoch" id="mittelalter">
-    <div class="section-title">
-      <div class="eyebrow">Erster Ausstellungsraum</div>
-      <h2>Die frühen Spuren</h2>
-      <p>Der Beginn der schriftlich überlieferten Ortsgeschichte</p>
-    </div>
-    <div class="epoch-inner">
-      <article class="record">
-        <div class="record-date"><strong>1256</strong><span>13. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Erste urkundliche Erwähnung</div>
-          <h3>Die ersten schriftlichen Spuren</h3>
-          <p>Heimburg wird erstmals urkundlich erwähnt. Als Hörigendorf unterhalb der Burg gehörte die Ansiedlung seit 1265 zum Herrschaftsbereich der Regensteiner Grafen. Die günstige Lage am Zugang zur Elbingeröder Hochfläche und an einem Fernweg über den Harz begünstigte die Entwicklung des Ortes.</p>
-        </div>
-      </article>
-    </div>
+  <section class="intro">
+    <h2>Heimburg im Wandel der Jahrhunderte</h2>
+    <p>Jede Generation hat Spuren hinterlassen. Urkunden, Gebäude und überlieferte Ereignisse erzählen davon, wie sich das Dorf entwickelt hat – und wie eng seine Geschichte mit den Menschen verbunden ist, die hier leben. Wähle eine Jahreszahl und entdecke die jeweilige Station unserer Ortsgeschichte.</p>
   </section>
 
-  <section class="epoch" id="siebzehntes">
-    <div class="section-title">
-      <div class="eyebrow">Zweiter Ausstellungsraum</div>
-      <h2>Schule und Kriegsjahre</h2>
-      <p>Alltag und Bedrängnis in einer bewegten Zeit</p>
+  <section class="timeline-wrap" aria-labelledby="timeline-title">
+    <div class="section-heading">
+      <div class="kicker">Ein Streifzug durch die Jahrhunderte</div>
+      <h2 id="timeline-title">Deine Zeitreise durch Heimburg</h2>
+      <p>Tippe auf eine Jahreszahl, um mehr über dieses Ereignis zu erfahren.</p>
     </div>
-    <div class="epoch-inner">
-      <article class="record">
-        <div class="record-date"><strong>1600</strong><span>17. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Schule und Alltag</div>
-          <h3>Schule im Dorf</h3>
-          <p>Eine Schule in der Oberdorfstraße ist bereits für das Jahr 1600 beurkundet. Bildung und gemeinschaftliches Dorfleben haben damit eine lange Tradition in Heimburg.</p>
-        </div>
-      </article>
-      <article class="record">
-        <div class="record-date"><strong>1638</strong><span>17. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Dreißigjähriger Krieg</div>
-          <h3>Eine schwere Zeit</h3>
-          <p>Während des Dreißigjährigen Krieges wechselten schwedische und kaiserliche Besatzungen mehrfach. Besonders starke Zerstörungen und Verwüstungen trafen Heimburg im Jahr 1638.</p>
-        </div>
-      </article>
+    <p class="era-label">Historische Stationen auswählen</p>
+    <nav class="year-rail" id="yearRail" aria-label="Jahreszahlen der Chronik">
+      <button class="year-button" type="button" data-index="0" aria-pressed="true"><strong>1256</strong><span>Erste Erwähnung</span></button>
+      <button class="year-button" type="button" data-index="1" aria-pressed="false"><strong>1600</strong><span>Schule im Dorf</span></button>
+      <button class="year-button" type="button" data-index="2" aria-pressed="false"><strong>1638</strong><span>Kriegszeit</span></button>
+      <button class="year-button" type="button" data-index="3" aria-pressed="false"><strong>1705</strong><span>Dorfbrand</span></button>
+      <button class="year-button" type="button" data-index="4" aria-pressed="false"><strong>1769</strong><span>Wasserweg</span></button>
+      <button class="year-button" type="button" data-index="5" aria-pressed="false"><strong>1886</strong><span>Wasserleitung</span></button>
+      <button class="year-button" type="button" data-index="6" aria-pressed="false"><strong>1892</strong><span>Schulgebäude</span></button>
+      <button class="year-button" type="button" data-index="7" aria-pressed="false"><strong>1963</strong><span>Schulneubau</span></button>
+    </nav>
+
+    <article class="story-panel" aria-live="polite" aria-atomic="true">
+      <div class="story-year"><strong id="storyYear">1256</strong><span id="storyEra">13. Jahrhundert</span></div>
+      <div class="story-content">
+        <h3 id="storyTitle">Die ersten schriftlichen Spuren</h3>
+        <p id="storyText">Heimburg wird erstmals urkundlich erwähnt. Als Hörigendorf unterhalb der Burg gehörte die Ansiedlung seit 1265 zum Herrschaftsbereich der Regensteiner Grafen. Die günstige Lage am Zugang zur Elbingeröder Hochfläche und an einem Fernweg über den Harz begünstigte die Entwicklung des Ortes.</p>
+        <span class="story-tag" id="storyTag">Erste Erwähnung</span>
+      </div>
+    </article>
+    <div class="story-controls">
+      <button type="button" id="previousEvent" disabled>← Zurück</button>
+      <span class="story-count" id="storyCount">Station 1 von 8</span>
+      <button type="button" id="nextEvent">Weiter →</button>
     </div>
   </section>
 
-  <section class="epoch" id="achtzehntes">
-    <div class="section-title">
-      <div class="eyebrow">Dritter Ausstellungsraum</div>
-      <h2>Neuanfang und Wasserversorgung</h2>
-      <p>Ein Dorf im Wandel – zwischen Wiederaufbau und technischer Entwicklung</p>
-    </div>
-    <div class="epoch-inner">
-      <article class="record">
-        <div class="record-date"><strong>1705</strong><span>18. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Neuanfang</div>
-          <h3>Der große Dorfbrand</h3>
-          <p>Ein verheerender Brand prägte die Ortsgeschichte. Der Wiederaufbau wurde zu einem wichtigen Einschnitt für das Dorf und seine Bewohner.</p>
-        </div>
-      </article>
-      <article class="record">
-        <div class="record-date"><strong>1769</strong><span>18. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Wasserversorgung</div>
-          <h3>Wasser durch den Horstberg</h3>
-          <p>Die Bevölkerung bezog ihr Trinkwasser aus dem Trecktal. Das Wasser floss zunächst durch den Renneckegraben. 1769 wurde ein Stollen durch den Horstberg geschlagen. Anschließend sammelte sich das Wasser im Dorfteich. Auf diesem Weg konnten drei Mühlen versorgt werden, vier weitere lagen außerhalb der Ortslage.</p>
-        </div>
-      </article>
-    </div>
+  <section class="all-events">
+    <details>
+      <summary>Alle Stationen auf einen Blick</summary>
+      <div class="event-list">
+        <button type="button" data-index="0"><strong>1256</strong><span>Die ersten schriftlichen Spuren</span></button>
+        <button type="button" data-index="1"><strong>1600</strong><span>Schule im Dorf</span></button>
+        <button type="button" data-index="2"><strong>1638</strong><span>Eine schwere Zeit</span></button>
+        <button type="button" data-index="3"><strong>1705</strong><span>Der große Dorfbrand</span></button>
+        <button type="button" data-index="4"><strong>1769</strong><span>Wasser durch den Horstberg</span></button>
+        <button type="button" data-index="5"><strong>1886</strong><span>Eine neue Wasserleitung</span></button>
+        <button type="button" data-index="6"><strong>1892</strong><span>Ein neues Schulgebäude</span></button>
+        <button type="button" data-index="7"><strong>1963</strong><span>Schulneubau am Hohlweg</span></button>
+      </div>
+    </details>
   </section>
 
-  <section class="epoch" id="neuere-zeit">
-    <div class="section-title">
-      <div class="eyebrow">Vierter Ausstellungsraum</div>
-      <h2>Aufbruch in die neuere Zeit</h2>
-      <p>Wasserleitung und Schulgebäude erzählen von Veränderungen im Dorfleben</p>
-    </div>
-    <div class="epoch-inner">
-      <article class="record">
-        <div class="record-date"><strong>1886</strong><span>19. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Infrastruktur</div>
-          <h3>Eine neue Wasserleitung</h3>
-          <p>Die Wasserversorgung wurde weiterentwickelt. Die Verlegung der Ortswasserleitung markierte einen wichtigen Schritt für die Versorgung der Haushalte.</p>
-        </div>
-      </article>
-      <article class="record">
-        <div class="record-date"><strong>1892</strong><span>19. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Schulgeschichte</div>
-          <h3>Ein neues Schulgebäude</h3>
-          <p>In der Unterstraße entstand ein Schulgebäude. Das Haus wird heute als Kindertagesstätte genutzt und verbindet damit bis in die Gegenwart Bildung und Dorfleben.</p>
-        </div>
-      </article>
-      <article class="record">
-        <div class="record-date"><strong>1963</strong><span>20. Jahrhundert</span></div>
-        <div class="record-body">
-          <div class="category">Wandel im Dorf</div>
-          <h3>Schulneubau am Hohlweg</h3>
-          <p>Der Schulneubau am Hohlweg konnte bezogen werden. Damit erhielt die schulische Entwicklung Heimburgs ein neues Kapitel.</p>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="archive-panel">
-    <div class="eyebrow">Ein lebendiges Archiv</div>
-    <h2>Die Geschichte ist noch nicht zu Ende erzählt</h2>
-    <p>Die hier gezeigten Stationen sind ein Anfang. Alte Fotografien, Dokumente und die Erinnerungen der Menschen können weitere Kapitel sichtbar machen. So wächst aus einzelnen Spuren nach und nach ein lebendiges Bild unseres Heimatortes.</p>
+  <section class="fact-grid" aria-label="Heimburger Geschichte im Überblick">
+    <article class="fact"><h3>Ein Dorf mit langer Geschichte</h3><p>Die urkundliche Erwähnung im 13. Jahrhundert ist nur der schriftliche Anfang. Die Landschaft rund um Burg, Wege und Siedlung erzählt von einer noch längeren Entwicklung.</p></article>
+    <article class="fact"><h3>Wandel gehört dazu</h3><p>Kriegszeiten, Brände, neue Wasserwege und Schulgebäude veränderten das Leben im Ort. Immer wieder mussten Menschen gemeinsam Lösungen finden und neu beginnen.</p></article>
   </section>
 
   <section class="closing">
-    <h2>Heimatgeschichte bewahren</h2>
-    <p>Was heute selbstverständlich erscheint, war für frühere Generationen oft ein Stück Zukunft. Wer sich mit der Vergangenheit beschäftigt, entdeckt nicht nur, was sich verändert hat, sondern auch, was Heimburg über die Zeiten hinweg geprägt hat.</p>
+    <h2>Geschichte lebt von Erinnerungen</h2>
+    <p>Heimburgs Vergangenheit ist nicht nur in Jahreszahlen zu finden. Sie steckt auch in alten Fotografien, Dokumenten und den Erzählungen der Menschen. Wenn Sie eigene Erinnerungen oder historische Materialien beitragen möchten, helfen Sie mit, diese Geschichte für kommende Generationen zu bewahren.</p>
   </section>
   <p class="footnote">Die dargestellten Stationen geben einen ausgewählten Einblick in die Ortsgeschichte. Die Chronik wird fortlaufend ergänzt und redaktionell weiter erschlossen.</p>
-</div>
 </main>
+<script>
+(function(){
+  const events=[
+    {year:"1256",era:"13. Jahrhundert",title:"Die ersten schriftlichen Spuren",text:"Heimburg wird erstmals urkundlich erwähnt. Als Hörigendorf unterhalb der Burg gehörte die Ansiedlung seit 1265 zum Herrschaftsbereich der Regensteiner Grafen. Die günstige Lage am Zugang zur Elbingeröder Hochfläche und an einem Fernweg über den Harz begünstigte die Entwicklung des Ortes.",tag:"Erste Erwähnung"},
+    {year:"1600",era:"17. Jahrhundert",title:"Schule im Dorf",text:"Eine Schule in der Oberdorfstraße ist bereits für das Jahr 1600 beurkundet. Bildung und gemeinschaftliches Dorfleben haben damit eine lange Tradition in Heimburg.",tag:"Schule und Alltag"},
+    {year:"1638",era:"17. Jahrhundert",title:"Eine schwere Zeit",text:"Während des Dreißigjährigen Krieges wechselten schwedische und kaiserliche Besatzungen mehrfach. Besonders starke Zerstörungen und Verwüstungen trafen Heimburg im Jahr 1638.",tag:"Kriegszeit"},
+    {year:"1705",era:"18. Jahrhundert",title:"Der große Dorfbrand",text:"Ein verheerender Brand prägte die Ortsgeschichte. Der Wiederaufbau wurde zu einem wichtigen Einschnitt für das Dorf und seine Bewohner.",tag:"Neuanfang"},
+    {year:"1769",era:"18. Jahrhundert",title:"Wasser durch den Horstberg",text:"Die Bevölkerung bezog ihr Trinkwasser aus dem Trecktal. Das Wasser floss zunächst durch den Renneckegraben. 1769 wurde ein Stollen durch den Horstberg geschlagen. Anschließend sammelte sich das Wasser im Dorfteich. Auf diesem Weg konnten drei Mühlen versorgt werden, vier weitere lagen außerhalb der Ortslage.",tag:"Wasserversorgung"},
+    {year:"1886",era:"19. Jahrhundert",title:"Eine neue Wasserleitung",text:"Die Wasserversorgung wurde weiterentwickelt. Die Verlegung der Ortswasserleitung markierte einen wichtigen Schritt für die Versorgung der Haushalte.",tag:"Infrastruktur"},
+    {year:"1892",era:"19. Jahrhundert",title:"Ein neues Schulgebäude",text:"In der Unterstraße entstand ein Schulgebäude. Das Haus wird heute als Kindertagesstätte genutzt und verbindet damit bis in die Gegenwart Bildung und Dorfleben.",tag:"Schulgeschichte"},
+    {year:"1963",era:"20. Jahrhundert",title:"Schulneubau am Hohlweg",text:"Der Schulneubau am Hohlweg konnte bezogen werden. Damit erhielt die schulische Entwicklung Heimburgs ein neues Kapitel.",tag:"Wandel im Dorf"}
+  ];
+  const yearButtons=Array.from(document.querySelectorAll(".year-button"));
+  const listButtons=Array.from(document.querySelectorAll(".event-list button"));
+  const year=document.getElementById("storyYear"),era=document.getElementById("storyEra"),title=document.getElementById("storyTitle"),text=document.getElementById("storyText"),tag=document.getElementById("storyTag"),count=document.getElementById("storyCount"),prev=document.getElementById("previousEvent"),next=document.getElementById("nextEvent");
+  let current=0;
+  function show(index){
+    current=Math.max(0,Math.min(events.length-1,index));
+    const item=events[current];
+    year.textContent=item.year;era.textContent=item.era;title.textContent=item.title;text.textContent=item.text;tag.textContent=item.tag;
+    yearButtons.forEach((button,i)=>button.setAttribute("aria-pressed",i===current?"true":"false"));
+    count.textContent="Station "+(current+1)+" von "+events.length;
+    prev.disabled=current===0;next.disabled=current===events.length-1;
+    const active=yearButtons[current];
+    if(active && window.matchMedia("(max-width: 680px)").matches) active.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+  }
+  yearButtons.concat(listButtons).forEach(button=>button.addEventListener("click",()=>show(Number(button.dataset.index))));
+  prev.addEventListener("click",()=>show(current-1));
+  next.addEventListener("click",()=>show(current+1));
+  show(0);
+})();
+</script>
 </body>
 </html>
